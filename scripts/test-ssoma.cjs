@@ -437,6 +437,29 @@ test("audit presentation localizes known actions and states and allowlists chang
   }).action, "Se agregó un participante");
 });
 
+test("audit state objects read only their string status and ignore other values", () => {
+  const event = {
+    ssomaTalkAuditEventId: 3,
+    ssomaTalkId: 2,
+    attendanceTalkId: null,
+    ssomaTalkAttendanceId: null,
+    actorUserId: 9,
+    eventType: "TALK_STATUS_CHANGED",
+    previousState: { status: "DRAFT", signature: "private-signature" },
+    newState: { status: "IN_PROGRESS", storageKey: "private/path", workerId: 99 },
+    changedFields: null,
+    reason: null,
+    serverAt: "2026-10-27T10:00:00.000Z",
+    actor: null,
+  };
+  const item = rules.sanitizeAuditEvent(event);
+  assert.equal(item.previousState, "Borrador");
+  assert.equal(item.newState, "En curso");
+  assert.doesNotMatch(JSON.stringify(item), /signature|private\/path|workerId|storageKey/);
+  assert.equal(rules.sanitizeAuditEvent({ ...event, previousState: { status: 5 }, newState: ["CLOSED"] }).previousState, "");
+  assert.equal(rules.sanitizeAuditEvent({ ...event, previousState: { status: 5 }, newState: ["CLOSED"] }).newState, "");
+});
+
 test("audit timeline keeps server order and renders semantic details without raw event data", () => {
   const timeline = readFileSync("src/modules/SSOMA/AuditTimeline.tsx", "utf8");
   assert.match(timeline, /dateTime=\{item\.timestamp\}/);

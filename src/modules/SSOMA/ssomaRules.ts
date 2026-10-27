@@ -388,6 +388,19 @@ const AUDIT_STATE_LABELS: Record<string, string> = {
   REMOVED: "Retirada",
 };
 
+function auditStateStatus(value: unknown): string {
+  if (typeof value === "string") return value;
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return "";
+  const status = (value as Record<string, unknown>).status;
+  return typeof status === "string" ? status : "";
+}
+
+function auditStateLabel(value: unknown, fallback: string): string {
+  const status = auditStateStatus(value);
+  if (!status) return "";
+  return AUDIT_STATE_LABELS[status.toUpperCase()] ?? fallback;
+}
+
 function auditCategory(eventType: string) {
   const normalized = eventType.toUpperCase();
   if (/DOCUMENT|REVISION|PUBLICATION/.test(normalized)) return { category: "documents", categoryLabel: "Documento" };
@@ -437,8 +450,8 @@ export function sanitizeAuditEvent(event: SsomaAuditEvent) {
     category: presentation.category,
     categoryLabel: presentation.categoryLabel,
     actor: sanitizeAuditValue(event.actor ? `${event.actor.name} ${event.actor.lastName}` : "Usuario no identificado", 120),
-    previousState: event.previousState ? AUDIT_STATE_LABELS[event.previousState.toUpperCase()] ?? "Estado anterior registrado" : "",
-    newState: event.newState ? AUDIT_STATE_LABELS[event.newState.toUpperCase()] ?? "Estado actualizado" : "",
+    previousState: auditStateLabel(event.previousState, "Estado anterior registrado"),
+    newState: auditStateLabel(event.newState, "Estado actualizado"),
     reason: sanitizeAuditValue(event.reason, 500),
     changedFields: safeAuditChangedFields(event.changedFields),
     hasComplexDetails: safeAuditChangedFields(event.changedFields).length > 2 || presentation.category === "documents",

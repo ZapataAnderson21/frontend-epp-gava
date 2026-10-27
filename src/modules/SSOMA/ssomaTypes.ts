@@ -170,8 +170,8 @@ export interface SsomaAuditEvent {
   ssomaTalkAttendanceId: number | null;
   actorUserId: number;
   eventType: string;
-  previousState: string | null;
-  newState: string | null;
+  previousState: unknown;
+  newState: unknown;
   changedFields: unknown;
   reason: string | null;
   serverAt: string;
