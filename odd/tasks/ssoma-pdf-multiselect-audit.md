@@ -26,12 +26,13 @@ Expose activity metadata in the SSOMA form, provide payroll-style eligible batch
 
 ### FE-02 — Add payroll-style participant batch selection
 
-- [ ] Replace the worker list with the established responsive table pattern.
-- [ ] Select/deselect only eligible rows on the current filtered page.
-- [ ] Support indeterminate header state, selected count, clear/cancel, and accessible feedback.
-- [ ] Preserve availability, duplicate prevention, pagination, and server-confirmed batch addition.
-- [ ] Add focused tests.
+- [x] Replace the worker list with the established responsive table pattern.
+- [x] Select/deselect only eligible rows on the current filtered page.
+- [x] Support indeterminate header state, selected count, clear/cancel, and accessible feedback.
+- [x] Preserve availability, duplicate prevention, pagination, and server-confirmed batch addition.
+- [x] Add focused tests.
 - Route: delegated direct; component and test behavior.
+- RED → GREEN: `npm run test:ssoma` failed on missing eligible-selection helpers/table before implementation; then passed with 28 tests.
 
 ### FE-03 — Render a safe vertical audit timeline
 
@@ -55,4 +56,4 @@ Expose activity metadata in the SSOMA form, provide payroll-style eligible batch
 
 ## Next Step
 
-- FE-01 implementation is complete; continue with FE-02. Record its commit identity after committing this unit.
+- FE-01 code committed as `e0b438d`; FE-02 implementation is complete. Record the FE-02 commit identity after committing this unit, then proceed to FE-03.

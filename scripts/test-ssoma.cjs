@@ -366,3 +366,29 @@ test("talk form exposes all activity choices and a bounded conditional Other inp
   assert.match(form, /activityType: talk\.activityType \|\| "TALK"/);
   assert.match(form, /draft\.activityType === "OTHER" \? draft\.otherActivityText/);
 });
+
+test("participant selection applies header toggles only to eligible visible workers", () => {
+  const available = rules.eligibleSsomaWorkerIds(
+    [1, 2, 3, 4],
+    new Map([[1, true], [2, false], [3, true]]),
+    new Set([3]),
+  );
+  assert.deepEqual(available, [1]);
+  assert.deepEqual(rules.toggleEligibleWorkerSelection(new Set([5]), available), new Set([1, 5]));
+  assert.deepEqual(rules.toggleEligibleWorkerSelection(new Set([1, 5]), available), new Set([5]));
+  assert.deepEqual(rules.eligibleSelectionState(new Set([1]), [1, 5]), {
+    checked: false,
+    indeterminate: true,
+  });
+});
+
+test("participant manager presents an accessible payroll-style eligible-worker table", () => {
+  const manager = readFileSync("src/modules/SSOMA/ParticipantManager.tsx", "utf8");
+  for (const text of ["OBREROS", "Ítem", "Nombre y apellido", "Seleccionados", "Cancelar selección"]) {
+    assert.ok(manager.includes(text), `missing participant table affordance: ${text}`);
+  }
+  assert.match(manager, /<table/);
+  assert.match(manager, /indeterminate/);
+  assert.match(manager, /role="status"/);
+  assert.match(manager, /role="alert"/);
+});

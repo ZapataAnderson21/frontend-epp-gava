@@ -130,6 +130,40 @@ export function availabilityByWorkerId(items: SsomaWorkerAvailability[]) {
   return new Map(items.map((item) => [item.workerId, item.available]));
 }
 
+export function eligibleSsomaWorkerIds(
+  visibleWorkerIds: number[],
+  availability: Map<number, boolean>,
+  existingWorkerIds: Set<number>,
+): number[] {
+  return visibleWorkerIds.filter(
+    (workerId) => availability.get(workerId) === true && !existingWorkerIds.has(workerId),
+  );
+}
+
+export function toggleEligibleWorkerSelection(
+  selectedWorkerIds: Set<number>,
+  eligibleWorkerIds: number[],
+): Set<number> {
+  const next = new Set(selectedWorkerIds);
+  const allSelected = eligibleWorkerIds.length > 0 && eligibleWorkerIds.every((id) => next.has(id));
+  eligibleWorkerIds.forEach((id) => {
+    if (allSelected) next.delete(id);
+    else next.add(id);
+  });
+  return next;
+}
+
+export function eligibleSelectionState(
+  selectedWorkerIds: Set<number>,
+  eligibleWorkerIds: number[],
+) {
+  const selectedCount = eligibleWorkerIds.filter((id) => selectedWorkerIds.has(id)).length;
+  return {
+    checked: eligibleWorkerIds.length > 0 && selectedCount === eligibleWorkerIds.length,
+    indeterminate: selectedCount > 0 && selectedCount < eligibleWorkerIds.length,
+  };
+}
+
 export function canSignAttendance(talkStatus: SsomaTalkStatus, attendanceStatus: string) {
   return (talkStatus === "inProgress" || talkStatus === "open") && attendanceStatus === "PENDING";
 }
