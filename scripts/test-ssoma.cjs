@@ -234,10 +234,10 @@ test("audit sanitization keeps approved fields and removes control secrets", () 
     serverAt: "2026-10-26T10:00:00.000Z",
     actor: { userId: 3, name: "Ada", lastName: "Lovelace" },
   });
-  assert.equal(item.action, "revision_published");
+  assert.equal(item.action, "Se publicó una revisión del documento");
   assert.equal(item.actor, "Ada Lovelace");
-  assert.deepEqual(item.documentReferences, ["documentVersionId: 5"]);
-  assert.doesNotMatch(JSON.stringify(item), /signatureBase64|do-not-show|secret-value|private-trace|ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789\+/);
+  assert.deepEqual(item.changedFields, []);
+  assert.doesNotMatch(JSON.stringify(item), /signatureBase64|documentVersionId|do-not-show|secret-value|private-trace|ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789\+/);
   assert.equal(rules.sanitizeAuditValue("event\u0000name"), "event name");
 });
 
@@ -391,4 +391,58 @@ test("participant manager presents an accessible payroll-style eligible-worker t
   assert.match(manager, /indeterminate/);
   assert.match(manager, /role="status"/);
   assert.match(manager, /role="alert"/);
+});
+
+test("audit presentation localizes known actions and states and allowlists changed fields", () => {
+  const item = rules.sanitizeAuditEvent({
+    ssomaTalkAuditEventId: 1,
+    ssomaTalkId: 2,
+    attendanceTalkId: null,
+    ssomaTalkAttendanceId: null,
+    actorUserId: 9,
+    eventType: "SSOMA_TALK_UPDATED",
+    previousState: "DRAFT",
+    newState: "IN_PROGRESS",
+    changedFields: {
+      topic: "Charla inicial",
+      activityType: "TRAINING",
+      signature: "base64secret",
+      storageKey: "private/path",
+      internalJobId: "job-1",
+    },
+    reason: "Cambio solicitado",
+    serverAt: "2026-10-27T10:00:00.000Z",
+    actor: { userId: 9, name: "Ana", lastName: "Pérez" },
+  });
+  assert.equal(item.action, "Se actualizó la charla");
+  assert.equal(item.previousState, "Borrador");
+  assert.equal(item.newState, "En curso");
+  assert.deepEqual(item.changedFields, ["Tema", "Tipo de actividad"]);
+  assert.equal(item.categoryLabel, "Actualización");
+  assert.ok(item.formattedTimestamp.includes("5:00"));
+  assert.doesNotMatch(JSON.stringify(item), /base64secret|private\/path|internalJobId|SSOMA_TALK_UPDATED/);
+  assert.equal(rules.sanitizeAuditEvent({
+    ssomaTalkAuditEventId: 2,
+    ssomaTalkId: 2,
+    attendanceTalkId: null,
+    ssomaTalkAttendanceId: null,
+    actorUserId: 9,
+    eventType: "PARTICIPANT_ADDED",
+    previousState: null,
+    newState: null,
+    changedFields: null,
+    reason: null,
+    serverAt: "2026-10-27T10:00:00.000Z",
+    actor: null,
+  }).action, "Se agregó un participante");
+});
+
+test("audit timeline keeps server order and renders semantic details without raw event data", () => {
+  const timeline = readFileSync("src/modules/SSOMA/AuditTimeline.tsx", "utf8");
+  assert.match(timeline, /dateTime=\{item\.timestamp\}/);
+  assert.match(timeline, /<details/);
+  assert.match(timeline, /item\.changedFields/);
+  assert.match(timeline, /item\.categoryLabel/);
+  assert.doesNotMatch(timeline, /event\.changedFields/);
+  assert.doesNotMatch(timeline, /event\.eventType/);
 });

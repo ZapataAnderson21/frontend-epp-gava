@@ -36,12 +36,13 @@ Expose activity metadata in the SSOMA form, provide payroll-style eligible batch
 
 ### FE-03 — Render a safe vertical audit timeline
 
-- [ ] Map audit actions and states to understandable Spanish labels.
-- [ ] Format timestamps in America/Lima while preserving machine dateTime.
-- [ ] Show actor, state transition, reason, safe changed fields, and expandable complex details.
-- [ ] Distinguish event categories with icon/text cues and mobile-friendly chronology.
-- [ ] Add privacy and rendering tests.
+- [x] Map audit actions and states to understandable Spanish labels.
+- [x] Format timestamps in America/Lima while preserving machine dateTime.
+- [x] Show actor, state transition, reason, safe changed fields, and expandable complex details.
+- [x] Distinguish event categories with icon/text cues and mobile-friendly chronology.
+- [x] Add privacy and rendering tests.
 - Route: delegated direct; component/rule/test behavior.
+- RED → GREEN: audit contract test initially failed on raw event names, unlocalized state/time, and hidden changed fields; four mapping assertions passed after implementation with 30 SSOMA tests.
 
 ### FE-04 — Validate and close
 
@@ -56,4 +57,4 @@ Expose activity metadata in the SSOMA form, provide payroll-style eligible batch
 
 ## Next Step
 
-- FE-01 code committed as `e0b438d`; FE-02 implementation is complete. Record the FE-02 commit identity after committing this unit, then proceed to FE-03.
+- FE-01 commit: `e0b438d`; FE-02 commit: `90fba69`; FE-03 implementation complete, with validation remaining.

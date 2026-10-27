@@ -328,24 +328,120 @@ export function sanitizeAuditValue(value: unknown, maxLength = 500): string {
   }).join("").replace(/\s+/g, " ").trim().slice(0, maxLength);
 }
 
-const SAFE_DOCUMENT_REFERENCE_KEYS = new Set(["documentVersionId", "revisionId", "publicationId", "versionNumber"]);
+const SAFE_AUDIT_FIELD_LABELS: Record<string, string> = {
+  topic: "Tema",
+  activityType: "Tipo de actividad",
+  otherActivityText: "Detalle de otros",
+  trainer: "Facilitador",
+  talkDate: "Fecha",
+  location: "Lugar",
+  targetAudience: "Público objetivo",
+  scheduledTime: "Hora",
+  durationMinutes: "Duración",
+  observations: "Observaciones",
+  responsibleName: "Responsable",
+  responsiblePosition: "Cargo del responsable",
+};
 
-export function safeAuditDocumentReferences(changedFields: unknown): string[] {
+const AUDIT_ACTION_LABELS: Record<string, { action: string; category: string; categoryLabel: string }> = {
+  SSOMA_TALK_CREATED: { action: "Se creó la charla", category: "talk", categoryLabel: "Charla" },
+  TALK_CREATED: { action: "Se creó la charla", category: "talk", categoryLabel: "Charla" },
+  SSOMA_TALK_UPDATED: { action: "Se actualizó la charla", category: "talk", categoryLabel: "Actualización" },
+  TALK_UPDATED: { action: "Se actualizó la charla", category: "talk", categoryLabel: "Actualización" },
+  SSOMA_TALK_STATUS_CHANGED: { action: "Cambió el estado de la charla", category: "talk", categoryLabel: "Estado" },
+  TALK_STATUS_CHANGED: { action: "Cambió el estado de la charla", category: "talk", categoryLabel: "Estado" },
+  TALK_STARTED: { action: "Se inició la charla", category: "talk", categoryLabel: "Charla" },
+  TALK_OPENED: { action: "Se habilitó la charla", category: "talk", categoryLabel: "Charla" },
+  TALK_CLOSED: { action: "Se cerró la charla", category: "talk", categoryLabel: "Cierre" },
+  TALK_ANNULLED: { action: "Se anuló la charla", category: "security", categoryLabel: "Anulación" },
+  PARTICIPANTS_ADDED: { action: "Se agregaron participantes", category: "participants", categoryLabel: "Participantes" },
+  PARTICIPANT_ADDED: { action: "Se agregó un participante", category: "participants", categoryLabel: "Participantes" },
+  ATTENDANCE_ADDED: { action: "Se agregó un participante", category: "participants", categoryLabel: "Participantes" },
+  PARTICIPANT_REMOVED: { action: "Se retiró un participante", category: "participants", categoryLabel: "Participantes" },
+  ATTENDANCE_REMOVED: { action: "Se retiró un participante", category: "participants", categoryLabel: "Participantes" },
+  ATTENDANCE_SIGNED: { action: "Se registró una asistencia", category: "participants", categoryLabel: "Asistencia" },
+  ATTENDANCE_DECLINED: { action: "Se registró el rechazo de firma", category: "participants", categoryLabel: "Asistencia" },
+  SIGNATURE_RECORDED: { action: "Se registró una asistencia", category: "participants", categoryLabel: "Asistencia" },
+  ATTENDANCE_INVALIDATED: { action: "Se invalidó una asistencia", category: "security", categoryLabel: "Invalidación" },
+  DOCUMENT_REVISION_STARTED: { action: "Se inició una revisión del documento", category: "documents", categoryLabel: "Documento" },
+  REVISION_STARTED: { action: "Se inició una revisión del documento", category: "documents", categoryLabel: "Documento" },
+  DOCUMENT_REVISION_PUBLISHED: { action: "Se publicó una revisión del documento", category: "documents", categoryLabel: "Documento" },
+  REVISION_PUBLISHED: { action: "Se publicó una revisión del documento", category: "documents", categoryLabel: "Documento" },
+  DOCUMENT_REVISION_ANNULLED: { action: "Se anuló una revisión del documento", category: "documents", categoryLabel: "Documento" },
+  REVISION_ANNULLED: { action: "Se anuló una revisión del documento", category: "documents", categoryLabel: "Documento" },
+  DOCUMENT_VERSION_PUBLISHED: { action: "Se publicó una versión del documento", category: "documents", categoryLabel: "Documento" },
+};
+
+const AUDIT_STATE_LABELS: Record<string, string> = {
+  DRAFT: "Borrador",
+  IN_PROGRESS: "En curso",
+  INPROGRESS: "En curso",
+  OPEN: "Abierta",
+  CLOSING: "Cierre en curso",
+  CLOSED: "Cerrada",
+  VOIDED: "Invalidada",
+  ANNULLED: "Anulada",
+  PENDING: "Pendiente",
+  SIGNING: "Firma en curso",
+  SIGNED: "Firmada",
+  DECLINED: "Rechazada",
+  REMOVED: "Retirada",
+};
+
+function auditCategory(eventType: string) {
+  const normalized = eventType.toUpperCase();
+  if (/DOCUMENT|REVISION|PUBLICATION/.test(normalized)) return { category: "documents", categoryLabel: "Documento" };
+  if (/ATTENDANCE|SIGNATURE|PARTICIPANT/.test(normalized)) return { category: "participants", categoryLabel: "Participantes" };
+  if (/ANNUL|INVALIDAT|VOID|PERMISSION|AUTH/.test(normalized)) return { category: "security", categoryLabel: "Seguridad" };
+  return { category: "talk", categoryLabel: "Charla" };
+}
+
+function auditActionLabel(eventType: string) {
+  const normalized = eventType.toUpperCase();
+  const known = AUDIT_ACTION_LABELS[normalized];
+  if (known) return known;
+  const category = auditCategory(normalized);
+  const action = category.category === "documents"
+    ? "Se registró un cambio de documento"
+    : category.category === "participants"
+      ? "Se registró un cambio de asistencia"
+      : category.category === "security"
+        ? "Se registró una acción de control"
+        : "Se registró una actualización de la charla";
+  return { ...category, action };
+}
+
+export function formatAuditTimestamp(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Fecha no disponible";
+  return new Intl.DateTimeFormat("es-PE", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "America/Lima",
+  }).format(date);
+}
+
+export function safeAuditChangedFields(changedFields: unknown): string[] {
   if (typeof changedFields !== "object" || changedFields === null || Array.isArray(changedFields)) return [];
-  return Object.entries(changedFields as Record<string, unknown>)
-    .filter(([key, value]) => SAFE_DOCUMENT_REFERENCE_KEYS.has(key) && (typeof value === "number" || typeof value === "string"))
-    .map(([key, value]) => `${key}: ${sanitizeAuditValue(String(value), 80)}`);
+  return Object.keys(changedFields as Record<string, unknown>)
+    .filter((key) => key in SAFE_AUDIT_FIELD_LABELS)
+    .map((key) => SAFE_AUDIT_FIELD_LABELS[key]);
 }
 
 export function sanitizeAuditEvent(event: SsomaAuditEvent) {
+  const presentation = auditActionLabel(event.eventType);
   return {
     timestamp: sanitizeAuditValue(event.serverAt, 64),
-    action: sanitizeAuditValue(event.eventType, 100),
-    actor: sanitizeAuditValue(event.actor ? `${event.actor.name} ${event.actor.lastName}` : `Usuario ${event.actorUserId}`, 120),
-    previousState: sanitizeAuditValue(event.previousState, 80),
-    newState: sanitizeAuditValue(event.newState, 80),
+    formattedTimestamp: formatAuditTimestamp(event.serverAt),
+    action: presentation.action,
+    category: presentation.category,
+    categoryLabel: presentation.categoryLabel,
+    actor: sanitizeAuditValue(event.actor ? `${event.actor.name} ${event.actor.lastName}` : "Usuario no identificado", 120),
+    previousState: event.previousState ? AUDIT_STATE_LABELS[event.previousState.toUpperCase()] ?? "Estado anterior registrado" : "",
+    newState: event.newState ? AUDIT_STATE_LABELS[event.newState.toUpperCase()] ?? "Estado actualizado" : "",
     reason: sanitizeAuditValue(event.reason, 500),
-    documentReferences: safeAuditDocumentReferences(event.changedFields),
+    changedFields: safeAuditChangedFields(event.changedFields),
+    hasComplexDetails: safeAuditChangedFields(event.changedFields).length > 2 || presentation.category === "documents",
   };
 }
 
