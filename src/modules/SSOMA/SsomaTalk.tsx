@@ -20,6 +20,7 @@ import {
   safeSsomaErrorMessage,
   safeDocumentErrorMessage,
   ssomaPermissionFlags,
+  signatureLifecycleGuidance,
   statusLabel,
 } from "./ssomaRules";
 import type { SsomaAttendance, SsomaTalk as SsomaTalkType, SsomaWorker } from "./ssomaTypes";
@@ -191,6 +192,8 @@ export default function SsomaTalk() {
 
   const progress = getAttendanceProgress(talk.attendances.map((attendance) => attendance.status));
   const showProgress = talk.status !== "draft";
+  const pendingSignatureCount = talk.attendances.filter((attendance) => attendance.status === "PENDING").length;
+  const lifecycleGuidance = signatureLifecycleGuidance(talk.status, pendingSignatureCount);
   return <main className="mx-auto w-full max-w-5xl p-4 sm:p-6">
     <Link to="/admin/ssoma" className="text-sm font-semibold text-blue-700 underline">← Todas las charlas</Link>
     {error && <div className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800" role="alert">{error}</div>}
@@ -209,6 +212,17 @@ export default function SsomaTalk() {
         {talk.observations && <div className="sm:col-span-2 lg:col-span-3"><dt className="text-xs font-semibold uppercase text-slate-500">Observaciones</dt><dd className="mt-1 whitespace-pre-wrap text-slate-900">{talk.observations}</dd></div>}
       </dl>
     </section>
+
+    {(canManage || canVoid || lifecycleGuidance) && talk.status !== "closed" && talk.status !== "annulled" && talk.status !== "voided" && <section className="mt-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+      <h2 className="text-lg font-bold text-slate-900">Acciones</h2>
+      <p className="mt-1 text-sm text-slate-600">Cada cambio se confirma y se registra en el historial del servidor.</p>
+      {lifecycleGuidance && <p className="mt-3 rounded-lg bg-blue-50 p-3 text-sm font-medium text-blue-900" role="status">{lifecycleGuidance}</p>}
+      {(canManage && talk.status === "draft" || canManage && talk.status === "inProgress" || canVoid && canAnnulTalk(talk.status)) && <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+        {canManage && talk.status === "draft" && <button type="button" disabled={busy} onClick={() => perform("start")} className="min-h-11 rounded-lg bg-blue-700 px-4 font-semibold text-white disabled:opacity-60">{busy ? "Procesando…" : "Iniciar charla"}</button>}
+        {canManage && talk.status === "inProgress" && <button type="button" disabled={busy} onClick={() => perform("open")} className="min-h-11 rounded-lg bg-blue-700 px-4 font-semibold text-white disabled:opacity-60">{busy ? "Procesando…" : "Abrir charla"}</button>}
+        {canVoid && canAnnulTalk(talk.status) && <button type="button" disabled={busy} onClick={() => perform("annul")} className="min-h-11 rounded-lg border border-red-500 px-4 font-semibold text-red-700 disabled:opacity-60">Anular charla</button>}
+      </div>}
+    </section>}
 
     <ParticipantManager
       talk={talk}
@@ -258,7 +272,6 @@ export default function SsomaTalk() {
       </> : <p className="mt-2 text-sm text-slate-600">El seguimiento de participantes y firmas estará disponible al iniciar la charla.</p>}
     </section>
 
-    {(canManage || canVoid) && talk.status !== "closed" && talk.status !== "annulled" && talk.status !== "voided" && <section className="mt-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6"><h2 className="text-lg font-bold text-slate-900">Acciones</h2><p className="mt-1 text-sm text-slate-600">Cada cambio se confirma y se registra en el historial del servidor.</p><div className="mt-4 flex flex-col gap-2 sm:flex-row">{canManage && talk.status === "draft" && <button type="button" disabled={busy} onClick={() => perform("start")} className="min-h-11 rounded-lg bg-blue-700 px-4 font-semibold text-white disabled:opacity-60">{busy ? "Procesando…" : "Iniciar charla"}</button>}{canManage && talk.status === "inProgress" && <button type="button" disabled={busy} onClick={() => perform("open")} className="min-h-11 rounded-lg bg-blue-700 px-4 font-semibold text-white disabled:opacity-60">{busy ? "Procesando…" : "Abrir charla"}</button>}{canVoid && canAnnulTalk(talk.status) && <button type="button" disabled={busy} onClick={() => perform("annul")} className="min-h-11 rounded-lg border border-red-500 px-4 font-semibold text-red-700 disabled:opacity-60">Anular charla</button>}</div></section>}
     <DocumentCenter talk={talk} onRefresh={refresh} />
     <AuditTimeline talkId={talk.ssomaTalkId} />
   </main>;

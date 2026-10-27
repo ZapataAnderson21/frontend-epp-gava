@@ -309,3 +309,25 @@ test("SSOMA surfaces retain mobile, keyboard, and accessible status affordances"
   assert.doesNotMatch([signature, list, detail, audit].join("\n"), /dangerouslySetInnerHTML/);
   assert.doesNotMatch([signature, list, detail, audit].join("\n"), /localStorage|sessionStorage/);
 });
+
+test("signature lifecycle guidance gives a status-specific next step only when signatures are pending", () => {
+  assert.equal(rules.signatureLifecycleGuidance("draft", 2), "Inicia la charla para habilitar la recolección de firmas");
+  assert.equal(rules.signatureLifecycleGuidance("inProgress", 2), "Registra las firmas pendientes; luego abre la charla para continuar el seguimiento.");
+  assert.equal(rules.signatureLifecycleGuidance("open", 1), "Registra la firma de cada participante pendiente en la lista.");
+  assert.equal(rules.signatureLifecycleGuidance("draft", 0), null);
+  assert.equal(rules.signatureLifecycleGuidance("closed", 2), null);
+});
+
+test("talk start action and signature guidance appear before participants without duplicate starts", () => {
+  const talk = readFileSync("src/modules/SSOMA/SsomaTalk.tsx", "utf8");
+  const startButtons = talk.match(/\{busy \? "Procesando…" : "Iniciar charla"\}/g) ?? [];
+  assert.equal(startButtons.length, 1);
+  assert.ok(talk.indexOf("Iniciar charla") < talk.indexOf("<ParticipantManager"));
+  assert.match(talk, /signatureLifecycleGuidance\(talk\.status, pendingSignatureCount\)/);
+  assert.match(talk, /role="status"/);
+  assert.match(talk, /await transitionSsomaTalk\(talk\.ssomaTalkId, action\); await refresh\(\)/);
+  assert.match(talk, /perform\("open"\)/);
+  const participants = readFileSync("src/modules/SSOMA/ParticipantManager.tsx", "utf8");
+  assert.match(participants, /canSign && \(talk\.status === "inProgress" \|\| talk\.status === "open"\) && attendance\.status === "PENDING"/);
+  assert.match(talk, /const latest = await getSsomaTalk\(talk\.ssomaTalkId\)/);
+});

@@ -128,6 +128,14 @@ export function canSignAttendance(talkStatus: SsomaTalkStatus, attendanceStatus:
   return (talkStatus === "inProgress" || talkStatus === "open") && attendanceStatus === "PENDING";
 }
 
+export function signatureLifecycleGuidance(talkStatus: SsomaTalkStatus, pendingCount: number): string | null {
+  if (pendingCount <= 0) return null;
+  if (talkStatus === "draft") return "Inicia la charla para habilitar la recolección de firmas";
+  if (talkStatus === "inProgress") return "Registra las firmas pendientes; luego abre la charla para continuar el seguimiento.";
+  if (talkStatus === "open") return "Registra la firma de cada participante pendiente en la lista.";
+  return null;
+}
+
 export function canCloseTalk(talkStatus: SsomaTalkStatus) {
   return talkStatus === "open";
 }
