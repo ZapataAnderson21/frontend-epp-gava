@@ -43,18 +43,22 @@ Expose activity metadata in the SSOMA form, provide payroll-style eligible batch
 - [x] Add privacy and rendering tests.
 - Route: delegated direct; component/rule/test behavior.
 - RED → GREEN: audit contract test initially failed on raw event names, unlocalized state/time, and hidden changed fields; four mapping assertions passed after implementation with 30 SSOMA tests.
+- Commit: `d181827` (`feat(ssoma): add localized audit timeline`).
 
 ### FE-04 — Validate and close
 
-- [ ] Run SSOMA and existing tests, TypeScript/build, targeted lint, and diff checks.
-- [ ] Commit each work unit conventionally and record evidence.
+- [x] Run SSOMA and existing tests, TypeScript/build, targeted lint, and diff checks.
+- [x] Commit each work unit conventionally and record evidence.
 
 ## Progress
 
 - Worktree created from `174e35c`; original supplier checkout and prior worktrees remain untouched.
 - Existing batch API already accepts worker ID arrays; selection state already resets on search/page/date changes.
 - Payroll selection provides the page/filter select-all reference pattern.
+- FE-01 commit: `e0b438d`; FE-02 commit: `90fba69`; FE-03 commit: `d181827`.
+- Verification: `npm run test:ssoma` passed (30 tests); `npm run test:drafts` passed (13 tests); `npm run build` passed (TypeScript + Vite, with the existing large-chunk advisory); targeted ESLint passed; `git diff --check` passed.
+- Dependency note: initial `test:drafts` invocation failed because `node_modules/typescript` was absent; `npm ci` restored locked dependencies without modifying package manifests, after which required checks passed.
 
 ## Next Step
 
-- FE-01 commit: `e0b438d`; FE-02 commit: `90fba69`; FE-03 implementation complete, with validation remaining.
+- All frontend work units and required verification are complete; backend integration remains outside this worktree's scope.
