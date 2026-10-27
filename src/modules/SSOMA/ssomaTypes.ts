@@ -15,6 +15,14 @@ export type SsomaAttendanceStatus =
   | "REMOVED"
   | "VOIDED";
 
+export type SsomaActivityType =
+  | "INDUCTION"
+  | "TALK"
+  | "TRAINING"
+  | "PRACTICE"
+  | "DRILL"
+  | "OTHER";
+
 export interface SsomaProjectSummary {
   projectId: number;
   code: string;
@@ -42,6 +50,8 @@ export interface SsomaTalk {
   projectId: number;
   talkDate: string;
   topic: string;
+  activityType: SsomaActivityType;
+  otherActivityText: string | null;
   trainer: string | null;
   location: string | null;
   targetAudience: string | null;
@@ -61,6 +71,8 @@ export interface SsomaTalkDraft {
   projectId: number;
   talkDate: string;
   topic: string;
+  activityType: SsomaActivityType;
+  otherActivityText: string | null;
   trainer?: string | null;
   location?: string | null;
   targetAudience?: string | null;

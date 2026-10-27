@@ -61,6 +61,12 @@ export function validateTalkDraft(draft: SsomaTalkDraft): string[] {
     errors.push("Ingresa una fecha válida.");
   if (!draft.topic.trim()) errors.push("El tema es obligatorio.");
   if (draft.topic.length > 500) errors.push("El tema admite hasta 500 caracteres.");
+  if (draft.activityType === "OTHER") {
+    if (!draft.otherActivityText?.trim()) errors.push("El detalle de otros es obligatorio.");
+    if ((draft.otherActivityText?.length ?? 0) > 12) errors.push("El detalle de otros admite hasta 12 caracteres.");
+  } else if (draft.otherActivityText?.trim()) {
+    errors.push("El detalle solo se permite para la actividad Otros.");
+  }
   if (draft.trainer && draft.trainer.length > 200) errors.push("El facilitador admite hasta 200 caracteres.");
   if (draft.scheduledTime && !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(draft.scheduledTime))
     errors.push("La hora debe tener formato HH:mm.");

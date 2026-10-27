@@ -1,0 +1,58 @@
+# SSOMA PDF, Participant Selection, and Audit Timeline
+
+## Objective
+
+Expose activity metadata in the SSOMA form, provide payroll-style eligible batch participant selection, and render a safe, understandable vertical audit timeline.
+
+## Scope and Constraints
+
+- Branch: `feat/ssoma-pdf-multiselect-audit`.
+- Base includes local signature-flow commit `174e35c`.
+- Reuse existing SSOMA API and payroll selection patterns.
+- Do not expose signatures, storage references, private/internal fields, or raw audit JSON.
+- No push, PR, merge, deployment, backend edit, port change, or unrelated edit.
+- Delivery strategy: `ask-on-risk`; forecast approximately 380 authored lines.
+
+## Tasks
+
+### FE-01 — Add activity inputs
+
+- [x] Add the six activity choices to create/edit hydration and payloads.
+- [x] Show Other text only for OTHER with a live 12-character counter.
+- [x] Validate required/forbidden Other text consistently.
+- [x] Add focused form/rules tests.
+- Route: delegated direct; multi-file form/type/rule behavior.
+- RED → GREEN: `npm run test:ssoma` failed on missing Other validation/options before implementation; then passed with 26 tests.
+
+### FE-02 — Add payroll-style participant batch selection
+
+- [ ] Replace the worker list with the established responsive table pattern.
+- [ ] Select/deselect only eligible rows on the current filtered page.
+- [ ] Support indeterminate header state, selected count, clear/cancel, and accessible feedback.
+- [ ] Preserve availability, duplicate prevention, pagination, and server-confirmed batch addition.
+- [ ] Add focused tests.
+- Route: delegated direct; component and test behavior.
+
+### FE-03 — Render a safe vertical audit timeline
+
+- [ ] Map audit actions and states to understandable Spanish labels.
+- [ ] Format timestamps in America/Lima while preserving machine dateTime.
+- [ ] Show actor, state transition, reason, safe changed fields, and expandable complex details.
+- [ ] Distinguish event categories with icon/text cues and mobile-friendly chronology.
+- [ ] Add privacy and rendering tests.
+- Route: delegated direct; component/rule/test behavior.
+
+### FE-04 — Validate and close
+
+- [ ] Run SSOMA and existing tests, TypeScript/build, targeted lint, and diff checks.
+- [ ] Commit each work unit conventionally and record evidence.
+
+## Progress
+
+- Worktree created from `174e35c`; original supplier checkout and prior worktrees remain untouched.
+- Existing batch API already accepts worker ID arrays; selection state already resets on search/page/date changes.
+- Payroll selection provides the page/filter select-all reference pattern.
+
+## Next Step
+
+- FE-01 implementation is complete; continue with FE-02. Record its commit identity after committing this unit.

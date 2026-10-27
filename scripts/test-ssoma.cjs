@@ -331,3 +331,38 @@ test("talk start action and signature guidance appear before participants withou
   assert.match(participants, /canSign && \(talk\.status === "inProgress" \|\| talk\.status === "open"\) && attendance\.status === "PENDING"/);
   assert.match(talk, /const latest = await getSsomaTalk\(talk\.ssomaTalkId\)/);
 });
+
+test("activity metadata validation requires and limits Other text", () => {
+  const base = {
+    projectId: 1,
+    talkDate: "2026-10-27",
+    topic: "Inducción",
+    activityType: "OTHER",
+    otherActivityText: "",
+  };
+  assert.match(rules.validateTalkDraft(base).join(" "), /otro.*obligatorio/i);
+  assert.match(
+    rules.validateTalkDraft({ ...base, otherActivityText: "1234567890123" }).join(" "),
+    /12 caracteres/i,
+  );
+  assert.deepEqual(
+    rules.validateTalkDraft({ ...base, otherActivityText: "Visita" }),
+    [],
+  );
+  assert.match(
+    rules.validateTalkDraft({ ...base, activityType: "TALK", otherActivityText: "Visita" }).join(" "),
+    /solo.*otros/i,
+  );
+});
+
+test("talk form exposes all activity choices and a bounded conditional Other input", () => {
+  const form = readFileSync("src/modules/SSOMA/SsomaTalkForm.tsx", "utf8");
+  for (const label of ["Inducción", "Charla", "Capacitación", "Entrenamiento", "Simulacro", "Otros"]) {
+    assert.ok(form.includes(label), `missing activity label: ${label}`);
+  }
+  assert.match(form, /maxLength=\{12\}/);
+  assert.match(form, /otherActivityText\?\.length/);
+  assert.match(form, /activityType: "TALK"/);
+  assert.match(form, /activityType: talk\.activityType \|\| "TALK"/);
+  assert.match(form, /draft\.activityType === "OTHER" \? draft\.otherActivityText/);
+});

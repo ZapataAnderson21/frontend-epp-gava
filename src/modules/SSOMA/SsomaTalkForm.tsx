@@ -11,7 +11,7 @@ const today = () => {
   const date = new Date();
   return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
 };
-const blankDraft = (): SsomaTalkDraft => ({ projectId: 0, talkDate: today(), topic: "", trainer: "", location: "", targetAudience: "", scheduledTime: "", durationMinutes: 5, observations: "", responsibleName: "", responsiblePosition: "" });
+const blankDraft = (): SsomaTalkDraft => ({ projectId: 0, talkDate: today(), topic: "", activityType: "TALK", otherActivityText: null, trainer: "", location: "", targetAudience: "", scheduledTime: "", durationMinutes: 5, observations: "", responsibleName: "", responsiblePosition: "" });
 
 export default function SsomaTalkForm() {
   const { id } = useParams();
@@ -34,7 +34,7 @@ export default function SsomaTalkForm() {
     setLoadError("");
     getSsomaTalk(talkId, controller.signal).then((talk) => {
       if (talk.status !== "draft") throw new Error("Solo se pueden editar charlas en borrador.");
-      setDraft({ projectId: talk.projectId, talkDate: talk.talkDate.slice(0, 10), topic: talk.topic, trainer: talk.trainer || "", location: talk.location || "", targetAudience: talk.targetAudience || "", scheduledTime: talk.scheduledTime ? talk.scheduledTime.slice(11, 16) : "", durationMinutes: talk.durationMinutes, observations: talk.observations || "", responsibleName: talk.responsibleName || "", responsiblePosition: talk.responsiblePosition || "" });
+      setDraft({ projectId: talk.projectId, talkDate: talk.talkDate.slice(0, 10), topic: talk.topic, activityType: talk.activityType || "TALK", otherActivityText: talk.otherActivityText || null, trainer: talk.trainer || "", location: talk.location || "", targetAudience: talk.targetAudience || "", scheduledTime: talk.scheduledTime ? talk.scheduledTime.slice(11, 16) : "", durationMinutes: talk.durationMinutes, observations: talk.observations || "", responsibleName: talk.responsibleName || "", responsiblePosition: talk.responsiblePosition || "" });
       setHydrated(true);
     }).catch((caught: unknown) => {
       if (!controller.signal.aborted) {
@@ -60,7 +60,7 @@ export default function SsomaTalkForm() {
     if (errors.length) return;
     setSaving(true);
     try {
-      const payload: SsomaTalkDraft = { ...draft, topic: draft.topic.trim(), trainer: draft.trainer?.trim() || null, location: draft.location?.trim() || null, targetAudience: draft.targetAudience?.trim() || null, scheduledTime: draft.scheduledTime || null, observations: draft.observations?.trim() || null, responsibleName: draft.responsibleName?.trim() || null, responsiblePosition: draft.responsiblePosition?.trim() || null };
+      const payload: SsomaTalkDraft = { ...draft, topic: draft.topic.trim(), otherActivityText: draft.activityType === "OTHER" ? draft.otherActivityText?.trim() || null : null, trainer: draft.trainer?.trim() || null, location: draft.location?.trim() || null, targetAudience: draft.targetAudience?.trim() || null, scheduledTime: draft.scheduledTime || null, observations: draft.observations?.trim() || null, responsibleName: draft.responsibleName?.trim() || null, responsiblePosition: draft.responsiblePosition?.trim() || null };
       const editablePayload = Object.fromEntries(
         Object.entries(payload).filter(([key]) => key !== "projectId"),
       ) as SsomaTalkUpdate;
@@ -91,6 +91,8 @@ export default function SsomaTalkForm() {
       <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">Fecha <input required type="date" value={draft.talkDate} onChange={(event) => setField("talkDate", event.target.value)} className="h-11 rounded-lg border border-slate-300 px-3" /></label>
       <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">Hora <input type="time" value={draft.scheduledTime || ""} onChange={(event) => setField("scheduledTime", event.target.value)} className="h-11 rounded-lg border border-slate-300 px-3" /></label>
       <label className="flex flex-col gap-1 text-sm font-medium text-slate-700 sm:col-span-2">Tema <input required maxLength={500} value={draft.topic} onChange={(event) => setField("topic", event.target.value)} className="h-11 rounded-lg border border-slate-300 px-3" /></label>
+      <label className="flex flex-col gap-1 text-sm font-medium text-slate-700 sm:col-span-2">Tipo de actividad <select required value={draft.activityType} onChange={(event) => { const activityType = event.target.value as SsomaTalkDraft["activityType"]; setField("activityType", activityType); if (activityType !== "OTHER") setField("otherActivityText", null); }} className="h-11 rounded-lg border border-slate-300 bg-white px-3"><option value="INDUCTION">Inducción</option><option value="TALK">Charla</option><option value="TRAINING">Capacitación</option><option value="PRACTICE">Entrenamiento</option><option value="DRILL">Simulacro</option><option value="OTHER">Otros</option></select></label>
+      {draft.activityType === "OTHER" && <label className="flex flex-col gap-1 text-sm font-medium text-slate-700 sm:col-span-2">Detalle de otros <input required maxLength={12} value={draft.otherActivityText || ""} onChange={(event) => setField("otherActivityText", event.target.value)} className="h-11 rounded-lg border border-slate-300 px-3" /><span className="text-xs text-slate-600" aria-live="polite">{draft.otherActivityText?.length ?? 0}/12 caracteres</span></label>}
       <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">Facilitador <input maxLength={200} value={draft.trainer || ""} onChange={(event) => setField("trainer", event.target.value)} className="h-11 rounded-lg border border-slate-300 px-3" /></label>
       <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">Duración (minutos) <input type="number" min={1} max={1440} value={draft.durationMinutes ?? ""} onChange={(event) => setField("durationMinutes", event.target.value ? Number(event.target.value) : null)} className="h-11 rounded-lg border border-slate-300 px-3" /></label>
       <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">Lugar <input maxLength={2000} value={draft.location || ""} onChange={(event) => setField("location", event.target.value)} className="h-11 rounded-lg border border-slate-300 px-3" /></label>
