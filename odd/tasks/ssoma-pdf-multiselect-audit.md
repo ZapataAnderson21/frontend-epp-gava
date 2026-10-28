@@ -65,3 +65,14 @@ Expose activity metadata in the SSOMA form, provide payroll-style eligible batch
 ## Next Step
 
 - Proceed to local manual verification or separately authorized publication; frontend source work is complete and the coordinated backend/frontend contract matches.
+# Refinement task: audit timeline grouping and reasons
+
+- [x] **AUDIT-TIMELINE-02** — Group same-event audit entries within the same displayed minute, localize only known backend system reasons, and remove the visible Lima timezone suffix.
+  - Route: delegated direct (bounded writer).
+  - Acceptance: newest-first order, pagination, singleton presentation, native keyboard-accessible group disclosure with event count, per-event details when expanded, human reasons unchanged, and America/Lima formatting retained without a visible timezone suffix.
+  - Checks: `npm run test:ssoma`; `npm run build`; `npx eslint src/modules/SSOMA/AuditTimeline.tsx src/modules/SSOMA/ssomaRules.ts`; `git diff --check HEAD~1..HEAD` after commit.
+  - RED: `npm run test:ssoma` failed as expected: grouping helper absent and English fixed reason remained untranslated.
+  - GREEN: `npm run test:ssoma` passed (33/33); `npx eslint src/modules/SSOMA/AuditTimeline.tsx src/modules/SSOMA/ssomaRules.ts` passed; `npm run build` passed (Vite emitted the existing large-chunk advisory); `git diff --check` passed before commit.
+  - Runtime harness: N/A — this is a presentation-only React timeline and deterministic SSOMA contract tests cover its grouping/rendering contract.
+  - Rollback boundary: revert the audit timeline grouping/localization refinement in the three task files.
+  - Commit: this feature-branch HEAD work-unit commit (full SHA reported in the task completion).

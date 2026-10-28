@@ -388,6 +388,17 @@ const AUDIT_STATE_LABELS: Record<string, string> = {
   REMOVED: "Retirada",
 };
 
+const AUDIT_SYSTEM_REASONS: Record<string, string> = {
+  "Draft talk created.": "Se creó el borrador de la charla.",
+  "Draft talk edited.": "Se editó el borrador de la charla.",
+  "Participant added to talk.": "Se agregó un participante a la charla.",
+  "Talk started.": "Se inició la charla.",
+  "Talk opened.": "Se habilitó la charla.",
+  "Initial official SSOMA document publication.": "Se publicó la primera versión oficial del documento SSOMA.",
+  "Official SSOMA revision published.": "Se publicó una revisión oficial del documento SSOMA.",
+  "Official document replaced.": "Se reemplazó el documento oficial.",
+};
+
 function auditStateStatus(value: unknown): string {
   if (typeof value === "string") return value;
   if (typeof value !== "object" || value === null || Array.isArray(value)) return "";
@@ -441,6 +452,22 @@ export function safeAuditChangedFields(changedFields: unknown): string[] {
     .map((key) => SAFE_AUDIT_FIELD_LABELS[key]);
 }
 
+export function groupAuditEvents<T extends { eventType: string; formattedTimestamp: string }>(events: T[]) {
+  const groups: Array<{ eventType: string; formattedTimestamp: string; events: T[] }> = [];
+  const groupByKey = new Map<string, (typeof groups)[number]>();
+  for (const event of events) {
+    const key = `${event.eventType}\u0000${event.formattedTimestamp}`;
+    let group = groupByKey.get(key);
+    if (!group) {
+      group = { eventType: event.eventType, formattedTimestamp: event.formattedTimestamp, events: [] };
+      groupByKey.set(key, group);
+      groups.push(group);
+    }
+    group.events.push(event);
+  }
+  return groups;
+}
+
 export function sanitizeAuditEvent(event: SsomaAuditEvent) {
   const presentation = auditActionLabel(event.eventType);
   return {
@@ -452,7 +479,7 @@ export function sanitizeAuditEvent(event: SsomaAuditEvent) {
     actor: sanitizeAuditValue(event.actor ? `${event.actor.name} ${event.actor.lastName}` : "Usuario no identificado", 120),
     previousState: auditStateLabel(event.previousState, "Estado anterior registrado"),
     newState: auditStateLabel(event.newState, "Estado actualizado"),
-    reason: sanitizeAuditValue(event.reason, 500),
+    reason: sanitizeAuditValue(typeof event.reason === "string" ? AUDIT_SYSTEM_REASONS[event.reason] ?? event.reason : event.reason, 500),
     changedFields: safeAuditChangedFields(event.changedFields),
     hasComplexDetails: safeAuditChangedFields(event.changedFields).length > 2 || presentation.category === "documents",
   };

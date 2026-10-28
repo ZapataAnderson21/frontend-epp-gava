@@ -464,8 +464,33 @@ test("audit timeline keeps server order and renders semantic details without raw
   const timeline = readFileSync("src/modules/SSOMA/AuditTimeline.tsx", "utf8");
   assert.match(timeline, /dateTime=\{item\.timestamp\}/);
   assert.match(timeline, /<details/);
-  assert.match(timeline, /item\.changedFields/);
+  assert.match(timeline, /eventItem\.changedFields/);
   assert.match(timeline, /item\.categoryLabel/);
   assert.doesNotMatch(timeline, /event\.changedFields/);
   assert.doesNotMatch(timeline, /event\.eventType/);
+});
+
+test("audit timeline groups same event types at the same displayed minute and preserves singleton events", () => {
+  const events = [
+    { eventType: "PARTICIPANT_ADDED", timestamp: "2026-10-27T10:00:00Z", formattedTimestamp: "27 oct 2026, 5:00 a. m.", id: 1 },
+    { eventType: "PARTICIPANT_ADDED", timestamp: "2026-10-27T10:00:40Z", formattedTimestamp: "27 oct 2026, 5:00 a. m.", id: 2 },
+    { eventType: "TALK_UPDATED", timestamp: "2026-10-27T10:00:40Z", formattedTimestamp: "27 oct 2026, 5:00 a. m.", id: 3 },
+    { eventType: "PARTICIPANT_ADDED", timestamp: "2026-10-27T10:01:00Z", formattedTimestamp: "27 oct 2026, 5:01 a. m.", id: 4 },
+  ];
+  const groups = rules.groupAuditEvents(events);
+  assert.deepEqual(groups.map((group) => group.events.map((event) => event.id)), [[1, 2], [3], [4]]);
+});
+
+test("audit system reasons are localized exactly while human reasons and Lima display remain unchanged", () => {
+  const base = {
+    ssomaTalkAuditEventId: 1, ssomaTalkId: 2, attendanceTalkId: null,
+    ssomaTalkAttendanceId: null, actorUserId: 9, eventType: "SSOMA_TALK_CREATED",
+    previousState: null, newState: null, changedFields: null,
+    serverAt: "2026-10-27T10:00:00.000Z", actor: null,
+  };
+  assert.equal(rules.sanitizeAuditEvent({ ...base, reason: "Draft talk created." }).reason, "Se creó el borrador de la charla.");
+  assert.equal(rules.sanitizeAuditEvent({ ...base, reason: "Cambio solicitado por Ana." }).reason, "Cambio solicitado por Ana.");
+  const timeline = readFileSync("src/modules/SSOMA/AuditTimeline.tsx", "utf8");
+  assert.doesNotMatch(timeline, /\(hora de Lima\)/);
+  assert.match(timeline, /eventos/);
 });
