@@ -479,7 +479,9 @@ export function sanitizeAuditEvent(event: SsomaAuditEvent) {
     actor: sanitizeAuditValue(event.actor ? `${event.actor.name} ${event.actor.lastName}` : "Usuario no identificado", 120),
     previousState: auditStateLabel(event.previousState, "Estado anterior registrado"),
     newState: auditStateLabel(event.newState, "Estado actualizado"),
-    reason: sanitizeAuditValue(typeof event.reason === "string" ? AUDIT_SYSTEM_REASONS[event.reason] ?? event.reason : event.reason, 500),
+    reason: sanitizeAuditValue(typeof event.reason === "string"
+      ? Object.prototype.hasOwnProperty.call(AUDIT_SYSTEM_REASONS, event.reason) ? AUDIT_SYSTEM_REASONS[event.reason] : event.reason
+      : event.reason, 500),
     changedFields: safeAuditChangedFields(event.changedFields),
     hasComplexDetails: safeAuditChangedFields(event.changedFields).length > 2 || presentation.category === "documents",
   };

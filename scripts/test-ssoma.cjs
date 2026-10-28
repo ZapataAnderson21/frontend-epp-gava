@@ -490,6 +490,9 @@ test("audit system reasons are localized exactly while human reasons and Lima di
   };
   assert.equal(rules.sanitizeAuditEvent({ ...base, reason: "Draft talk created." }).reason, "Se creó el borrador de la charla.");
   assert.equal(rules.sanitizeAuditEvent({ ...base, reason: "Cambio solicitado por Ana." }).reason, "Cambio solicitado por Ana.");
+  for (const reason of ["constructor", "toString", "__proto__"]) {
+    assert.equal(rules.sanitizeAuditEvent({ ...base, reason }).reason, reason);
+  }
   const timeline = readFileSync("src/modules/SSOMA/AuditTimeline.tsx", "utf8");
   assert.doesNotMatch(timeline, /\(hora de Lima\)/);
   assert.match(timeline, /eventos/);

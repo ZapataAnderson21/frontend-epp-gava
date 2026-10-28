@@ -76,3 +76,5 @@ Expose activity metadata in the SSOMA form, provide payroll-style eligible batch
   - Runtime harness: N/A — this is a presentation-only React timeline and deterministic SSOMA contract tests cover its grouping/rendering contract.
   - Rollback boundary: revert the audit timeline grouping/localization refinement in the three task files.
   - Commit: this feature-branch HEAD work-unit commit (full SHA reported in the task completion).
+  - Follow-up regression: inherited keys (`constructor`, `toString`, `__proto__`) must remain human reasons; own-property-safe lookup now guards the exact dictionary.
+  - Follow-up RED/GREEN: `npm run test:ssoma` failed before the fix (`constructor` sanitized to empty); after the fix it passed 33/33. `npx eslint src/modules/SSOMA/ssomaRules.ts` and `git diff --check` passed.
