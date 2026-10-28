@@ -61,9 +61,7 @@ export default function SsomaTalkForm() {
     setSaving(true);
     try {
       const payload: SsomaTalkDraft = { ...draft, topic: draft.topic.trim(), otherActivityText: draft.activityType === "OTHER" ? draft.otherActivityText?.trim() || null : null, trainer: draft.trainer?.trim() || null, location: draft.location?.trim() || null, targetAudience: draft.targetAudience?.trim() || null, scheduledTime: draft.scheduledTime || null, observations: draft.observations?.trim() || null, responsibleName: draft.responsibleName?.trim() || null, responsiblePosition: draft.responsiblePosition?.trim() || null };
-      const editablePayload = Object.fromEntries(
-        Object.entries(payload).filter(([key]) => key !== "projectId"),
-      ) as SsomaTalkUpdate;
+      const editablePayload: SsomaTalkUpdate = payload;
       const talk = talkId
         ? await updateSsomaTalk(talkId, editablePayload)
         : await createSsomaTalk(payload);
@@ -87,7 +85,7 @@ export default function SsomaTalkForm() {
     {(error || projectsError) && <div role="alert" className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error || projectsError}</div>}
     {validation.length > 0 && <div role="alert" className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"><p className="font-semibold">Revisa estos datos:</p><ul className="list-inside list-disc">{validation.map((item) => <li key={item}>{item}</li>)}</ul></div>}
     <form onSubmit={submit} className="mt-5 grid gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-2 sm:p-6">
-      {!talkId && <label className="flex flex-col gap-1 text-sm font-medium text-slate-700 sm:col-span-2">Proyecto <select required value={draft.projectId || ""} onChange={(event) => setField("projectId", Number(event.target.value))} className="h-11 rounded-lg border border-slate-300 bg-white px-3"><option value="">Selecciona un proyecto</option>{availableProjects.map((project) => <option key={project.projectId} value={project.projectId}>{project.code} · {project.name}</option>)}</select></label>}
+      <label className="flex flex-col gap-1 text-sm font-medium text-slate-700 sm:col-span-2">Proyecto <select required value={draft.projectId || ""} onChange={(event) => setField("projectId", Number(event.target.value))} className="h-11 rounded-lg border border-slate-300 bg-white px-3"><option value="">Selecciona un proyecto</option>{availableProjects.map((project) => <option key={project.projectId} value={project.projectId}>{project.code} · {project.name}</option>)}</select></label>
       <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">Fecha <input required type="date" value={draft.talkDate} onChange={(event) => setField("talkDate", event.target.value)} className="h-11 rounded-lg border border-slate-300 px-3" /></label>
       <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">Hora <input type="time" value={draft.scheduledTime || ""} onChange={(event) => setField("scheduledTime", event.target.value)} className="h-11 rounded-lg border border-slate-300 px-3" /></label>
       <label className="flex flex-col gap-1 text-sm font-medium text-slate-700 sm:col-span-2">Tema <input required maxLength={500} value={draft.topic} onChange={(event) => setField("topic", event.target.value)} className="h-11 rounded-lg border border-slate-300 px-3" /></label>

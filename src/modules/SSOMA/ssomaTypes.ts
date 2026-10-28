@@ -83,7 +83,7 @@ export interface SsomaTalkDraft {
   responsiblePosition?: string | null;
 }
 
-export type SsomaTalkUpdate = Omit<SsomaTalkDraft, "projectId">;
+export type SsomaTalkUpdate = SsomaTalkDraft;
 
 export interface SsomaPagination {
   currentPage: number;

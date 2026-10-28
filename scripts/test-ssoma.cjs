@@ -45,6 +45,13 @@ test("talk draft validation matches required backend fields and bounds", () => {
   assert.ok(rules.validateTalkDraft({ ...base, durationMinutes: 1441 }).includes("La duración debe estar entre 1 y 1440 minutos."));
 });
 
+test("edit form keeps project reassignment enabled and includes projectId in its PATCH payload", () => {
+  const form = readFileSync("src/modules/SSOMA/SsomaTalkForm.tsx", "utf8");
+  assert.doesNotMatch(form, /!talkId\s*&&\s*<label[^>]*>Proyecto/);
+  assert.match(form, /updateSsomaTalk\(talkId,\s*editablePayload\)/);
+  assert.doesNotMatch(form, /filter\(\(\[key\]\)\s*=>\s*key\s*!==\s*["']projectId["']\)/);
+});
+
 test("revision form normalizes ISO scheduled times to HH:mm and preserves empty values", () => {
   const inputValue = rules.normalizeScheduledTimeForInput("1970-01-01T08:45:00.000Z");
   assert.equal(inputValue, "08:45");
