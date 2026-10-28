@@ -75,6 +75,7 @@ Expose activity metadata in the SSOMA form, provide payroll-style eligible batch
   - GREEN: `npm run test:ssoma` passed (33/33); `npx eslint src/modules/SSOMA/AuditTimeline.tsx src/modules/SSOMA/ssomaRules.ts` passed; `npm run build` passed (Vite emitted the existing large-chunk advisory); `git diff --check` passed before commit.
   - Runtime harness: N/A — this is a presentation-only React timeline and deterministic SSOMA contract tests cover its grouping/rendering contract.
   - Rollback boundary: revert the audit timeline grouping/localization refinement in the three task files.
-  - Commit: this feature-branch HEAD work-unit commit (full SHA reported in the task completion).
+  - Feature commit: `ba887ef1e1ef18ba3785ad21a857ce5e47d713ab` (`feat(ssoma): group audit events by minute`).
   - Follow-up regression: inherited keys (`constructor`, `toString`, `__proto__`) must remain human reasons; own-property-safe lookup now guards the exact dictionary.
   - Follow-up RED/GREEN: `npm run test:ssoma` failed before the fix (`constructor` sanitized to empty); after the fix it passed 33/33. `npx eslint src/modules/SSOMA/ssomaRules.ts` and `git diff --check` passed.
+  - Correction commit: `4b8d0aa725677cb6e35e1d93db007733a183528b` (`fix(ssoma): preserve prototype-key audit reasons`). Independent targeted verification passed.
