@@ -20,10 +20,10 @@ The frontend excludes `projectId` from edit payloads and the backend PATCH DTO e
 ## Tasks
 - [ ] BE-1: Add test-first coverage for project reassignment through draft update and audit data.
 - [ ] BE-2: Permit validated positive integer projectId in update DTO and safely persist within existing draft transaction.
-- [ ] BE-3: Run focused verification and commit the coherent backend work unit.
+- [x] BE-3: Run focused verification and commit the coherent backend work unit.
 - [x] FE-1: Add test-first coverage for enabled edit selector and PATCH payload. RED: existing source conditionally hid the project selector in edit mode, so the regression assertion failed.
 - [x] FE-2: Send projectId on edit while preserving create and draft-only behavior. The shared selector now appears in both modes; the edit payload retains projectId, while non-draft hydration rejection is unchanged.
-- [ ] FE-3: Run focused verification and commit the coherent frontend work unit.
+- [x] FE-3: Run focused verification and commit the coherent frontend work unit.
 
 ## Acceptance criteria
 - Draft updates can reassign a talk to a valid project and audit changed fields include projectId.
@@ -43,4 +43,4 @@ The frontend excludes `projectId` from edit payloads and the backend PATCH DTO e
 - Verification: `npm run build` passed (Vite reports its existing >500 kB chunk warning); targeted `npx eslint src/modules/SSOMA/SsomaTalkForm.tsx src/modules/SSOMA/ssomaTypes.ts` passed. `git diff --check` whole-worktree may report baseline generated backend content only; scoped changed paths should pass.
 - Runtime harness: N/A (the repository's deterministic SSOMA test runner is the relevant form contract check).
 - Rollback boundary: project selector/payload/type contract in `src/modules/SSOMA/SsomaTalkForm.tsx` and `src/modules/SSOMA/ssomaTypes.ts`, with regression in `scripts/test-ssoma.cjs`.
-- Commit: pending.
+- Commit evidence: backend work-unit `ca6a0ab` (`fix(ssoma): allow draft project reassignment`); frontend work-unit `0cea2d7` (`fix(ssoma): allow draft project reassignment`).
