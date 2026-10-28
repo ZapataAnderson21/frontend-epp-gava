@@ -40,7 +40,8 @@ The frontend excludes `projectId` from edit payloads and the backend PATCH DTO e
 - [x] Correction: retain the talk's own project summary as a fallback only when absent from the active-project catalog; other inactive projects remain unavailable.
 - Correction RED: `npm run test:ssoma` failed because `mergeTalkProjectOptions` did not yet exist.
 - Correction GREEN: `npm run test:ssoma` passed (35 tests); regression verifies current inactive fallback, no fallback with no current project, and no duplicate when current is active.
-- Correction checks: targeted ESLint for `SsomaTalkForm.tsx`, `ssomaRules.ts`, and `ssomaTypes.ts` passed; `npx tsc -b` passed; exact-range `git diff --check c9768b3c33b2083a5dfddad6c5975e8bbd4d2a70..HEAD` pending after commit.
+- Correction checks: targeted ESLint for `SsomaTalkForm.tsx`, `ssomaRules.ts`, and `ssomaTypes.ts` passed; `npx tsc -b` passed; exact-range `git diff --check c9768b3c33b2083a5dfddad6c5975e8bbd4d2a70..HEAD` passed.
+- Correction commit: `7d66ee5` (`fix(ssoma): preserve inactive current project`).
 - Initial source evidence: update DTO currently omits `projectId`; form edit path filters it out; draft update already runs transactionally and records `Object.keys(dto)` in audit changed fields.
 - Baseline git state preserved: backend has pre-existing generated Prisma modifications and untracked `.codegraph`; frontend has untracked `.codegraph`.
 - RED: `npm run test:ssoma` failed at the new edit-selector assertion before the form change as expected.
