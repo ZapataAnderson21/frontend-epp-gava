@@ -8,6 +8,7 @@ import type {
   SsomaDocumentVersionSummary,
   SsomaRevisionDraft,
   SsomaAuditEvent,
+  SsomaProjectSummary,
 } from "./ssomaTypes.js";
 
 export const SSOMA_PERMISSION_NAMES = [
@@ -73,6 +74,15 @@ export function validateTalkDraft(draft: SsomaTalkDraft): string[] {
   if (draft.durationMinutes !== null && draft.durationMinutes !== undefined && (!Number.isInteger(draft.durationMinutes) || draft.durationMinutes < 1 || draft.durationMinutes > 1440))
     errors.push("La duración debe estar entre 1 y 1440 minutos.");
   return errors;
+}
+
+export function mergeTalkProjectOptions(
+  activeProjects: SsomaProjectSummary[],
+  currentProject: SsomaProjectSummary | null,
+): SsomaProjectSummary[] {
+  if (!currentProject || activeProjects.some((project) => project.projectId === currentProject.projectId))
+    return activeProjects;
+  return [currentProject, ...activeProjects];
 }
 
 export function normalizeScheduledTimeForInput(value: string | null | undefined): string {
