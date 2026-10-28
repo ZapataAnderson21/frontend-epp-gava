@@ -4,8 +4,8 @@ import { projectApi } from "../../data/apiUrl";
 import type { Project } from "../../data/types";
 import { useFetch } from "../../hooks";
 import { createSsomaTalk, getSsomaTalk, updateSsomaTalk } from "./ssomaApi";
-import { talkFormLoadPhase, validateTalkDraft } from "./ssomaRules";
-import type { SsomaTalkDraft, SsomaTalkUpdate } from "./ssomaTypes";
+import { mergeTalkProjectOptions, talkFormLoadPhase, validateTalkDraft } from "./ssomaRules";
+import type { SsomaProjectSummary, SsomaTalkDraft, SsomaTalkUpdate } from "./ssomaTypes";
 
 const today = () => {
   const date = new Date();
@@ -19,6 +19,7 @@ export default function SsomaTalkForm() {
   const navigate = useNavigate();
   const { data: projects, loading: projectsLoading, error: projectsError } = useFetch<Project[]>(`${projectApi}status/active`);
   const [draft, setDraft] = useState(blankDraft);
+  const [currentProject, setCurrentProject] = useState<SsomaProjectSummary | null>(null);
   const [hydrated, setHydrated] = useState(!talkId);
   const [loadingTalk, setLoadingTalk] = useState(Boolean(talkId));
   const [loadError, setLoadError] = useState("");
@@ -32,8 +33,10 @@ export default function SsomaTalkForm() {
     setLoadingTalk(true);
     setHydrated(false);
     setLoadError("");
+    setCurrentProject(null);
     getSsomaTalk(talkId, controller.signal).then((talk) => {
       if (talk.status !== "draft") throw new Error("Solo se pueden editar charlas en borrador.");
+      setCurrentProject(talk.project);
       setDraft({ projectId: talk.projectId, talkDate: talk.talkDate.slice(0, 10), topic: talk.topic, activityType: talk.activityType || "TALK", otherActivityText: talk.otherActivityText || null, trainer: talk.trainer || "", location: talk.location || "", targetAudience: talk.targetAudience || "", scheduledTime: talk.scheduledTime ? talk.scheduledTime.slice(11, 16) : "", durationMinutes: talk.durationMinutes, observations: talk.observations || "", responsibleName: talk.responsibleName || "", responsiblePosition: talk.responsiblePosition || "" });
       setHydrated(true);
     }).catch((caught: unknown) => {
@@ -50,7 +53,10 @@ export default function SsomaTalkForm() {
     return () => controller.abort();
   }, [talkId]);
 
-  const availableProjects = useMemo(() => projects || [], [projects]);
+  const availableProjects = useMemo(
+    () => mergeTalkProjectOptions(projects || [], currentProject),
+    [projects, currentProject],
+  );
   const setField = <K extends keyof SsomaTalkDraft>(key: K, value: SsomaTalkDraft[K]) => setDraft((current) => ({ ...current, [key]: value }));
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();

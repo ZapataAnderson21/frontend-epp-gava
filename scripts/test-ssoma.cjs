@@ -52,6 +52,18 @@ test("edit form keeps project reassignment enabled and includes projectId in its
   assert.doesNotMatch(form, /filter\(\(\[key\]\)\s*=>\s*key\s*!==\s*["']projectId["']\)/);
 });
 
+test("edit project options retain only the current inactive project as a fallback", () => {
+  const active = [
+    { projectId: 1, code: "A", name: "Active" },
+    { projectId: 2, code: "B", name: "Also active" },
+  ];
+  const inactiveCurrent = { projectId: 9, code: "X", name: "Current inactive" };
+  const options = rules.mergeTalkProjectOptions(active, inactiveCurrent);
+  assert.deepEqual(options, [inactiveCurrent, ...active]);
+  assert.deepEqual(rules.mergeTalkProjectOptions(active, null), active);
+  assert.deepEqual(rules.mergeTalkProjectOptions([...active, inactiveCurrent], inactiveCurrent), [...active, inactiveCurrent]);
+});
+
 test("revision form normalizes ISO scheduled times to HH:mm and preserves empty values", () => {
   const inputValue = rules.normalizeScheduledTimeForInput("1970-01-01T08:45:00.000Z");
   assert.equal(inputValue, "08:45");
