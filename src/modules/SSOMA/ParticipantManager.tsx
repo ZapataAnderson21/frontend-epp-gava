@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   addSsomaParticipants,
   getSsomaWorkerAvailability,
@@ -6,7 +6,13 @@ import {
   removeSsomaParticipant,
   searchSsomaWorkers,
 } from "./ssomaApi";
-import { availabilityByWorkerId, safeSsomaErrorMessage } from "./ssomaRules";
+import {
+  availabilityByWorkerId,
+  eligibleSelectionState,
+  eligibleSsomaWorkerIds,
+  safeSsomaErrorMessage,
+  toggleEligibleWorkerSelection,
+} from "./ssomaRules";
 import type {
   SsomaAttendance,
   SsomaTalk,
@@ -70,6 +76,7 @@ export default function ParticipantManager({
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [reload, setReload] = useState(0);
+  const selectAllRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -115,6 +122,18 @@ export default function ParticipantManager({
     [talk.attendances],
   );
   const canEditRoster = canManage && isMutableTalk(talk);
+  const visibleEligibleIds = useMemo(() => eligibleSsomaWorkerIds(
+    workers?.items.map((worker) => worker.workerId) ?? [],
+    loadingAvailability ? new Map() : availability,
+    existingWorkerIds,
+  ), [availability, existingWorkerIds, loadingAvailability, workers]);
+  const pageSelectionState = eligibleSelectionState(selected, visibleEligibleIds);
+
+  useEffect(() => {
+    if (selectAllRef.current) {
+      selectAllRef.current.indeterminate = pageSelectionState.indeterminate;
+    }
+  }, [pageSelectionState.indeterminate]);
 
   const applySearch = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -129,6 +148,10 @@ export default function ParticipantManager({
       else next.add(workerId);
       return next;
     });
+  };
+
+  const toggleVisibleEligible = () => {
+    setSelected((current) => toggleEligibleWorkerSelection(current, visibleEligibleIds));
   };
 
   const addSelected = async () => {
@@ -222,20 +245,36 @@ export default function ParticipantManager({
         {loadingWorkers && <p className="mt-3 text-sm text-slate-600" role="status">Buscando trabajadores…</p>}
         {!loadingWorkers && workers?.items.length === 0 && <p className="mt-3 rounded-lg bg-slate-50 p-4 text-sm text-slate-600">No se encontraron trabajadores para esa búsqueda.</p>}
         {!loadingWorkers && workers?.items.length ? <>
-          <ul className="mt-3 divide-y divide-slate-100 rounded-lg border border-slate-200">
-            {workers.items.map((worker) => {
+          <div className="mt-3 overflow-x-auto rounded-lg border border-slate-200">
+            <table className="w-full min-w-[38rem] border-collapse text-left text-sm">
+              <caption className="bg-slate-50 px-3 py-2 text-left text-xs font-bold uppercase tracking-wide text-slate-700">OBREROS</caption>
+              <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-600">
+                <tr>
+                  <th scope="col" className="w-12 px-3 py-3">
+                    <input ref={selectAllRef} type="checkbox" aria-label="Seleccionar todos los trabajadores elegibles de esta página" aria-checked={pageSelectionState.indeterminate ? "mixed" : pageSelectionState.checked} checked={pageSelectionState.checked} disabled={visibleEligibleIds.length === 0 || loadingAvailability || saving} onChange={toggleVisibleEligible} className="size-5 accent-blue-700" />
+                  </th>
+                  <th scope="col" className="px-3 py-3">Ítem</th>
+                  <th scope="col" className="px-3 py-3">Nombre y apellido</th>
+                  <th scope="col" className="px-3 py-3">Disponibilidad</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+            {workers.items.map((worker, index) => {
               const state = availabilityFor(worker);
               const selectable = canEditRoster && state === "available" && !loadingAvailability && !saving;
               const checked = selected.has(worker.workerId);
-              return <li key={worker.workerId} className="flex items-center gap-3 p-3">
-                <input type="checkbox" aria-label={`Seleccionar ${worker.fullName}`} checked={checked} disabled={!selectable} onChange={() => toggleWorker(worker.workerId)} className="size-5 accent-blue-700" />
-                <span className="min-w-0 flex-1"><span className="block truncate font-medium text-slate-900">{worker.fullName}</span><span className="text-sm text-slate-600">DNI: {worker.dni}</span></span>
-                <span className={`text-right text-xs font-semibold ${state === "available" ? "text-emerald-700" : state === "unavailable" ? "text-amber-800" : "text-slate-500"}`}>
+              return <tr key={worker.workerId} className="align-middle">
+                <td className="px-3 py-3"><input type="checkbox" aria-label={`Seleccionar ${worker.fullName}`} checked={checked} disabled={!selectable} onChange={() => toggleWorker(worker.workerId)} className="size-5 accent-blue-700" /></td>
+                <td className="px-3 py-3 text-slate-600">{(page - 1) * 25 + index + 1}</td>
+                <td className="max-w-xs truncate px-3 py-3 font-medium text-slate-900">{worker.fullName}</td>
+                <td className="px-3 py-3"><span className={`font-semibold ${state === "available" ? "text-emerald-700" : state === "unavailable" ? "text-amber-800" : "text-slate-600"}`}>
                   {loadingAvailability ? "Verificando…" : state === "available" ? "Disponible" : state === "unavailable" ? "No disponible" : state === "already-added" ? "Ya agregado" : "Disponibilidad sin confirmar"}
-                </span>
-              </li>;
+                </span></td>
+              </tr>;
             })}
-          </ul>
+              </tbody>
+            </table>
+          </div>
           <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm text-slate-600">{workers.pagination.totalItems} resultados · Página {workers.pagination.currentPage} de {Math.max(workers.pagination.totalPages, 1)}</p>
             <div className="flex gap-2">
@@ -243,7 +282,13 @@ export default function ParticipantManager({
               <button type="button" disabled={!workers.pagination.hasNextPage || loadingWorkers} onClick={() => setPage((value) => value + 1)} className="min-h-10 rounded-lg border border-slate-300 px-3 disabled:opacity-50">Siguiente</button>
             </div>
           </div>
-          <button type="button" disabled={selected.size === 0 || saving || loadingAvailability} onClick={addSelected} className="mt-3 min-h-11 w-full rounded-lg bg-blue-700 px-4 font-semibold text-white disabled:opacity-50 sm:w-auto">{saving ? "Guardando…" : `Agregar seleccionados (${selected.size})`}</button>
+          <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm font-medium text-slate-700" aria-live="polite">Seleccionados: {selected.size}</p>
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <button type="button" disabled={selected.size === 0 || saving} onClick={() => setSelected(new Set())} className="min-h-11 rounded-lg border border-slate-300 px-4 font-semibold text-slate-700 disabled:opacity-50">Cancelar selección</button>
+              <button type="button" disabled={selected.size === 0 || saving || loadingAvailability} onClick={addSelected} className="min-h-11 rounded-lg bg-blue-700 px-4 font-semibold text-white disabled:opacity-50">{saving ? "Guardando…" : `Agregar seleccionados (${selected.size})`}</button>
+            </div>
+          </div>
         </> : null}
       </div>}
 

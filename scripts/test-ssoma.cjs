@@ -234,10 +234,10 @@ test("audit sanitization keeps approved fields and removes control secrets", () 
     serverAt: "2026-10-26T10:00:00.000Z",
     actor: { userId: 3, name: "Ada", lastName: "Lovelace" },
   });
-  assert.equal(item.action, "revision_published");
+  assert.equal(item.action, "Se publicó una revisión del documento");
   assert.equal(item.actor, "Ada Lovelace");
-  assert.deepEqual(item.documentReferences, ["documentVersionId: 5"]);
-  assert.doesNotMatch(JSON.stringify(item), /signatureBase64|do-not-show|secret-value|private-trace|ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789\+/);
+  assert.deepEqual(item.changedFields, []);
+  assert.doesNotMatch(JSON.stringify(item), /signatureBase64|documentVersionId|do-not-show|secret-value|private-trace|ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789\+/);
   assert.equal(rules.sanitizeAuditValue("event\u0000name"), "event name");
 });
 
@@ -308,4 +308,192 @@ test("SSOMA surfaces retain mobile, keyboard, and accessible status affordances"
   assert.match(audit, /role="alert"/);
   assert.doesNotMatch([signature, list, detail, audit].join("\n"), /dangerouslySetInnerHTML/);
   assert.doesNotMatch([signature, list, detail, audit].join("\n"), /localStorage|sessionStorage/);
+});
+
+test("signature lifecycle guidance gives a status-specific next step only when signatures are pending", () => {
+  assert.equal(rules.signatureLifecycleGuidance("draft", 2), "Inicia la charla para habilitar la recolección de firmas");
+  assert.equal(rules.signatureLifecycleGuidance("inProgress", 2), "Registra las firmas pendientes; luego abre la charla para continuar el seguimiento.");
+  assert.equal(rules.signatureLifecycleGuidance("open", 1), "Registra la firma de cada participante pendiente en la lista.");
+  assert.equal(rules.signatureLifecycleGuidance("draft", 0), null);
+  assert.equal(rules.signatureLifecycleGuidance("closed", 2), null);
+});
+
+test("talk start action and signature guidance appear before participants without duplicate starts", () => {
+  const talk = readFileSync("src/modules/SSOMA/SsomaTalk.tsx", "utf8");
+  const startButtons = talk.match(/\{busy \? "Procesando…" : "Iniciar charla"\}/g) ?? [];
+  assert.equal(startButtons.length, 1);
+  assert.ok(talk.indexOf("Iniciar charla") < talk.indexOf("<ParticipantManager"));
+  assert.match(talk, /signatureLifecycleGuidance\(talk\.status, pendingSignatureCount\)/);
+  assert.match(talk, /role="status"/);
+  assert.match(talk, /await transitionSsomaTalk\(talk\.ssomaTalkId, action\); await refresh\(\)/);
+  assert.match(talk, /perform\("open"\)/);
+  const participants = readFileSync("src/modules/SSOMA/ParticipantManager.tsx", "utf8");
+  assert.match(participants, /canSign && \(talk\.status === "inProgress" \|\| talk\.status === "open"\) && attendance\.status === "PENDING"/);
+  assert.match(talk, /const latest = await getSsomaTalk\(talk\.ssomaTalkId\)/);
+});
+
+test("activity metadata validation requires and limits Other text", () => {
+  const base = {
+    projectId: 1,
+    talkDate: "2026-10-27",
+    topic: "Inducción",
+    activityType: "OTHER",
+    otherActivityText: "",
+  };
+  assert.match(rules.validateTalkDraft(base).join(" "), /otro.*obligatorio/i);
+  assert.match(
+    rules.validateTalkDraft({ ...base, otherActivityText: "1234567890123" }).join(" "),
+    /12 caracteres/i,
+  );
+  assert.deepEqual(
+    rules.validateTalkDraft({ ...base, otherActivityText: "Visita" }),
+    [],
+  );
+  assert.match(
+    rules.validateTalkDraft({ ...base, activityType: "TALK", otherActivityText: "Visita" }).join(" "),
+    /solo.*otros/i,
+  );
+});
+
+test("talk form exposes all activity choices and a bounded conditional Other input", () => {
+  const form = readFileSync("src/modules/SSOMA/SsomaTalkForm.tsx", "utf8");
+  for (const label of ["Inducción", "Charla", "Capacitación", "Entrenamiento", "Simulacro", "Otros"]) {
+    assert.ok(form.includes(label), `missing activity label: ${label}`);
+  }
+  assert.match(form, /maxLength=\{12\}/);
+  assert.match(form, /otherActivityText\?\.length/);
+  assert.match(form, /activityType: "TALK"/);
+  assert.match(form, /activityType: talk\.activityType \|\| "TALK"/);
+  assert.match(form, /draft\.activityType === "OTHER" \? draft\.otherActivityText/);
+});
+
+test("participant selection applies header toggles only to eligible visible workers", () => {
+  const available = rules.eligibleSsomaWorkerIds(
+    [1, 2, 3, 4],
+    new Map([[1, true], [2, false], [3, true]]),
+    new Set([3]),
+  );
+  assert.deepEqual(available, [1]);
+  assert.deepEqual(rules.toggleEligibleWorkerSelection(new Set([5]), available), new Set([1, 5]));
+  assert.deepEqual(rules.toggleEligibleWorkerSelection(new Set([1, 5]), available), new Set([5]));
+  assert.deepEqual(rules.eligibleSelectionState(new Set([1]), [1, 5]), {
+    checked: false,
+    indeterminate: true,
+  });
+});
+
+test("participant manager presents an accessible payroll-style eligible-worker table", () => {
+  const manager = readFileSync("src/modules/SSOMA/ParticipantManager.tsx", "utf8");
+  for (const text of ["OBREROS", "Ítem", "Nombre y apellido", "Seleccionados", "Cancelar selección"]) {
+    assert.ok(manager.includes(text), `missing participant table affordance: ${text}`);
+  }
+  assert.match(manager, /<table/);
+  assert.match(manager, /indeterminate/);
+  assert.match(manager, /role="status"/);
+  assert.match(manager, /role="alert"/);
+});
+
+test("audit presentation localizes known actions and states and allowlists changed fields", () => {
+  const item = rules.sanitizeAuditEvent({
+    ssomaTalkAuditEventId: 1,
+    ssomaTalkId: 2,
+    attendanceTalkId: null,
+    ssomaTalkAttendanceId: null,
+    actorUserId: 9,
+    eventType: "SSOMA_TALK_UPDATED",
+    previousState: "DRAFT",
+    newState: "IN_PROGRESS",
+    changedFields: {
+      topic: "Charla inicial",
+      activityType: "TRAINING",
+      signature: "base64secret",
+      storageKey: "private/path",
+      internalJobId: "job-1",
+    },
+    reason: "Cambio solicitado",
+    serverAt: "2026-10-27T10:00:00.000Z",
+    actor: { userId: 9, name: "Ana", lastName: "Pérez" },
+  });
+  assert.equal(item.action, "Se actualizó la charla");
+  assert.equal(item.previousState, "Borrador");
+  assert.equal(item.newState, "En curso");
+  assert.deepEqual(item.changedFields, ["Tema", "Tipo de actividad"]);
+  assert.equal(item.categoryLabel, "Actualización");
+  assert.ok(item.formattedTimestamp.includes("5:00"));
+  assert.doesNotMatch(JSON.stringify(item), /base64secret|private\/path|internalJobId|SSOMA_TALK_UPDATED/);
+  assert.equal(rules.sanitizeAuditEvent({
+    ssomaTalkAuditEventId: 2,
+    ssomaTalkId: 2,
+    attendanceTalkId: null,
+    ssomaTalkAttendanceId: null,
+    actorUserId: 9,
+    eventType: "PARTICIPANT_ADDED",
+    previousState: null,
+    newState: null,
+    changedFields: null,
+    reason: null,
+    serverAt: "2026-10-27T10:00:00.000Z",
+    actor: null,
+  }).action, "Se agregó un participante");
+});
+
+test("audit state objects read only their string status and ignore other values", () => {
+  const event = {
+    ssomaTalkAuditEventId: 3,
+    ssomaTalkId: 2,
+    attendanceTalkId: null,
+    ssomaTalkAttendanceId: null,
+    actorUserId: 9,
+    eventType: "TALK_STATUS_CHANGED",
+    previousState: { status: "DRAFT", signature: "private-signature" },
+    newState: { status: "IN_PROGRESS", storageKey: "private/path", workerId: 99 },
+    changedFields: null,
+    reason: null,
+    serverAt: "2026-10-27T10:00:00.000Z",
+    actor: null,
+  };
+  const item = rules.sanitizeAuditEvent(event);
+  assert.equal(item.previousState, "Borrador");
+  assert.equal(item.newState, "En curso");
+  assert.doesNotMatch(JSON.stringify(item), /signature|private\/path|workerId|storageKey/);
+  assert.equal(rules.sanitizeAuditEvent({ ...event, previousState: { status: 5 }, newState: ["CLOSED"] }).previousState, "");
+  assert.equal(rules.sanitizeAuditEvent({ ...event, previousState: { status: 5 }, newState: ["CLOSED"] }).newState, "");
+});
+
+test("audit timeline keeps server order and renders semantic details without raw event data", () => {
+  const timeline = readFileSync("src/modules/SSOMA/AuditTimeline.tsx", "utf8");
+  assert.match(timeline, /dateTime=\{item\.timestamp\}/);
+  assert.match(timeline, /<details/);
+  assert.match(timeline, /eventItem\.changedFields/);
+  assert.match(timeline, /item\.categoryLabel/);
+  assert.doesNotMatch(timeline, /event\.changedFields/);
+  assert.doesNotMatch(timeline, /event\.eventType/);
+});
+
+test("audit timeline groups same event types at the same displayed minute and preserves singleton events", () => {
+  const events = [
+    { eventType: "PARTICIPANT_ADDED", timestamp: "2026-10-27T10:00:00Z", formattedTimestamp: "27 oct 2026, 5:00 a. m.", id: 1 },
+    { eventType: "PARTICIPANT_ADDED", timestamp: "2026-10-27T10:00:40Z", formattedTimestamp: "27 oct 2026, 5:00 a. m.", id: 2 },
+    { eventType: "TALK_UPDATED", timestamp: "2026-10-27T10:00:40Z", formattedTimestamp: "27 oct 2026, 5:00 a. m.", id: 3 },
+    { eventType: "PARTICIPANT_ADDED", timestamp: "2026-10-27T10:01:00Z", formattedTimestamp: "27 oct 2026, 5:01 a. m.", id: 4 },
+  ];
+  const groups = rules.groupAuditEvents(events);
+  assert.deepEqual(groups.map((group) => group.events.map((event) => event.id)), [[1, 2], [3], [4]]);
+});
+
+test("audit system reasons are localized exactly while human reasons and Lima display remain unchanged", () => {
+  const base = {
+    ssomaTalkAuditEventId: 1, ssomaTalkId: 2, attendanceTalkId: null,
+    ssomaTalkAttendanceId: null, actorUserId: 9, eventType: "SSOMA_TALK_CREATED",
+    previousState: null, newState: null, changedFields: null,
+    serverAt: "2026-10-27T10:00:00.000Z", actor: null,
+  };
+  assert.equal(rules.sanitizeAuditEvent({ ...base, reason: "Draft talk created." }).reason, "Se creó el borrador de la charla.");
+  assert.equal(rules.sanitizeAuditEvent({ ...base, reason: "Cambio solicitado por Ana." }).reason, "Cambio solicitado por Ana.");
+  for (const reason of ["constructor", "toString", "__proto__"]) {
+    assert.equal(rules.sanitizeAuditEvent({ ...base, reason }).reason, reason);
+  }
+  const timeline = readFileSync("src/modules/SSOMA/AuditTimeline.tsx", "utf8");
+  assert.doesNotMatch(timeline, /\(hora de Lima\)/);
+  assert.match(timeline, /eventos/);
 });
