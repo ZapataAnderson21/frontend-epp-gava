@@ -55,6 +55,7 @@ Standardize administrative list headers, search inputs, filters, and primary cre
   - Evidence: migrated projects, clients, suppliers, users, workers, resources, and inventory catalogs; project search now reaches the already-supported case-insensitive paginated query.
   - Rationale: kept the directory/catalog migration in one coherent work unit despite 543 changed lines because the shared pattern and validation are identical across these tightly related list surfaces.
   - Backend follow-up: the existing project `type` filter is sent by the frontend but not yet applied by the paginated backend endpoint; tracked for ALT-BE-02.
+  - Commit: `47b4fc5` (`feat(ui): standardize core directory list toolbars`).
 
 - [ ] **ALT-03 — Standardize purchasing and request flows**
   - Apply the pattern to quotations, global/project purchase orders, requirements, and useful project financial lists.
