@@ -18,6 +18,7 @@
     "test:core-list-toolbars": "node --test scripts/test-core-list-toolbars.cjs",
     "test:commercial-list-toolbars": "node --test scripts/test-commercial-list-toolbars.cjs",
     "test:operations-list-toolbars": "node --test scripts/test-operations-list-toolbars.cjs",
+    "test:page-action-hierarchy": "node --test scripts/test-page-action-hierarchy.cjs",
     "preview": "vite preview"
   },
   "dependencies": {

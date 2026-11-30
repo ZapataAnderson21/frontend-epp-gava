@@ -1,4 +1,4 @@
-import { type ReactNode, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import toast, { Toaster } from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import { SeeButton } from "../../common/button";
@@ -36,11 +36,7 @@ const formatDate = (value: string) => {
 const formatAmount = (value: number) =>
   `S/ ${Number(value || 0).toFixed(2)}`;
 
-interface QuotationTableProps {
-  actions?: ReactNode;
-}
-
-export default function QuotationTable({ actions }: QuotationTableProps) {
+export default function QuotationTable() {
   const navigate = useNavigate();
   const { can } = useAccess();
   const { execute } = useApiAction<Quotation>();
@@ -228,7 +224,6 @@ export default function QuotationTable({ actions }: QuotationTableProps) {
         </div>
           </>
         }
-        actions={actions}
         hasActiveFilters={
           Boolean(search) ||
           clientFilter !== 0 ||

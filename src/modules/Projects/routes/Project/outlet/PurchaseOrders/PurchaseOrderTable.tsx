@@ -1,5 +1,4 @@
-import { Download } from "lucide-react";
-import { type ReactNode, useMemo, useState } from "react";
+import { forwardRef, useImperativeHandle, useMemo, useState } from "react";
 import toast, { Toaster } from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import {
@@ -11,11 +10,7 @@ import { ErrorMessage } from "../../../../../../common/error";
 import { ListToolbar, SearchInput } from "../../../../../../common/list";
 import { LoadingSkeletonTable } from "../../../../../../common/loading";
 import { Table } from "../../../../../../common/table";
-import {
-  Button,
-  DeleteConfirmDialog,
-  Select,
-} from "../../../../../../components";
+import { DeleteConfirmDialog, Select } from "../../../../../../components";
 import { purchaseOrderApi } from "../../../../../../data/apiUrl";
 import type {
   Currency,
@@ -105,13 +100,16 @@ function FinancialTotalCard({
 
 interface PurchaseOrderTableProps {
   projectId: number;
-  actions?: ReactNode;
 }
 
-export default function PurchaseOrderTable({
-  projectId,
-  actions,
-}: PurchaseOrderTableProps) {
+export interface PurchaseOrderTableHandle {
+  exportPdf: () => Promise<void>;
+}
+
+const PurchaseOrderTable = forwardRef<
+  PurchaseOrderTableHandle,
+  PurchaseOrderTableProps
+>(function PurchaseOrderTable({ projectId }, ref) {
   const {
     data: purchaseOrders,
     loading,
@@ -121,7 +119,6 @@ export default function PurchaseOrderTable({
     projectId,
   ]);
   const { execute } = useApiAction<unknown>();
-  const { can } = useAccess();
   const [supplierFilter, setSupplierFilter] = useState<number>(0);
   const [typeFilter, setTypeFilter] = useState<PurchaseOrderTypeFilter>("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("");
@@ -129,7 +126,6 @@ export default function PurchaseOrderTable({
   const [codeQuery, setCodeQuery] = useState("");
   const [pendingDeleteId, setPendingDeleteId] = useState<number | null>(null);
   const [deleting, setDeleting] = useState(false);
-  const [exporting, setExporting] = useState(false);
 
   const processedPurchaseOrders = useMemo<PurchaseOrderRow[]>(
     () =>
@@ -299,7 +295,6 @@ export default function PurchaseOrderTable({
     if (statusFilter) params.set("status", statusFilter);
     if (currencyFilter) params.set("currency", currencyFilter);
 
-    setExporting(true);
     try {
       const query = params.toString();
       const response = await fetch(
@@ -330,10 +325,10 @@ export default function PurchaseOrderTable({
       toast.error(
         err instanceof Error ? err.message : "No se pudo exportar el PDF.",
       );
-    } finally {
-      setExporting(false);
     }
   };
+
+  useImperativeHandle(ref, () => ({ exportPdf: handleExportPdf }));
 
   const clearFilters = () => {
     setCodeQuery("");
@@ -400,23 +395,6 @@ export default function PurchaseOrderTable({
             options={CURRENCY_OPTIONS}
           />
         </div>
-          </>
-        }
-        actions={
-          <>
-            {actions}
-        {can("finance.view") && (
-          <Button
-            permission="orders.export"
-            icon={<Download />}
-            label={exporting ? "Generando..." : "Exportar PDF"}
-            bgColor="#14519d"
-            bgHoverColor="#0f3f7a"
-            type="button"
-            disabled={exporting}
-            onClick={handleExportPdf}
-          />
-        )}
           </>
         }
         hasActiveFilters={
@@ -583,4 +561,6 @@ export default function PurchaseOrderTable({
       />
     </>
   );
-}
+});
+
+export default PurchaseOrderTable;

@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 interface ListToolbarProps {
   search?: ReactNode;
   filters?: ReactNode;
-  actions?: ReactNode;
   hasActiveFilters?: boolean;
   onClear?: () => void;
   clearLabel?: string;
@@ -13,7 +12,6 @@ interface ListToolbarProps {
 export default function ListToolbar({
   search,
   filters,
-  actions,
   hasActiveFilters = false,
   onClear,
   clearLabel = "Limpiar filtros",
@@ -27,7 +25,6 @@ export default function ListToolbar({
       {search ? <div className="min-w-0 flex-1">{search}</div> : <span />}
       <div className="flex min-w-0 flex-wrap items-end gap-3 md:justify-end [&_button]:h-10 [&_input:not([type=checkbox]):not([type=radio])]:h-10 [&_select]:h-10">
         {filters}
-        {actions}
         {hasActiveFilters && onClear ? (
           <button
             type="button"

@@ -1,4 +1,4 @@
-import { type ReactNode, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { DeleteButton, EditButton } from "../../common/button";
 import { ErrorMessage } from "../../common/error";
@@ -11,11 +11,7 @@ import type { Resource } from "../../data/types";
 import { useApiAction, useDebouncedValue, usePaginatedFetch } from "../../hooks";
 import toast from "react-hot-toast";
 
-interface ResourceTableProps {
-  actions?: ReactNode;
-}
-
-export default function ResourceTable({ actions }: ResourceTableProps) {
+export default function ResourceTable() {
   const [search, setSearch] = useState("");
   const [resourceToDelete, setResourceToDelete] = useState<Resource | null>(null);
   const debouncedSearch = useDebouncedValue(search);
@@ -105,7 +101,6 @@ export default function ResourceTable({ actions }: ResourceTableProps) {
             ariaLabel="Buscar recursos"
           />
         }
-        actions={actions}
         hasActiveFilters={Boolean(search)}
         onClear={() => setSearch("")}
       />

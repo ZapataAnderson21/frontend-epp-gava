@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { AddButton, DeleteButton } from "../../common/button";
+import { AddButton, DeleteButton, SecondaryButton } from "../../common/button";
 import { ErrorMessage } from "../../common/error";
 import { ListToolbar, PageHeader, SearchInput } from "../../common/list";
 import { LoadingSkeletonTable } from "../../common/loading";
@@ -15,6 +15,7 @@ import { useApiAction, useFetch } from "../../hooks";
 import { DeleteConfirmDialog } from "../../components";
 import Select from "../../components/Select";
 import toast, { Toaster } from "react-hot-toast";
+import { ArrowLeftRight, Settings2 } from "lucide-react";
 import ElementTable from "./ElementTable";
 import {
   getInventoryCatalogTabFromSource,
@@ -353,20 +354,39 @@ function InventoryContent({
       <PageHeader
         title="Inventario SSOMA"
         action={
-          <AddButton
-            label={
-              activeTab === "fall" && epaView === "groups"
-                ? "Añadir grupo EPA"
-                : "Añadir recurso"
-            }
-            onClick={() =>
-              navigate(
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            {activeTab === "fall" ? (
+              <SecondaryButton
+                icon={<ArrowLeftRight size={18} />}
+                label={`Cambiar a ${epaView === "groups" ? "ELEMENTOS" : "GRUPOS"}`}
+                onClick={() => {
+                  setEpaCategoryFilter("all");
+                  setEpaView((view) => (view === "groups" ? "elements" : "groups"));
+                }}
+              />
+            ) : null}
+            {activeTab === "safety" ? (
+              <SecondaryButton
+                icon={<Settings2 size={18} />}
+                label="Categorías"
+                onClick={() => setIsCategoryModalOpen(true)}
+              />
+            ) : null}
+            <AddButton
+              label={
                 activeTab === "fall" && epaView === "groups"
-                  ? "/admin/elements/fall-protection-groups/new"
-                  : `/admin/elements/new?family=${nextFamily}`,
-              )
-            }
-          />
+                  ? "Añadir grupo EPA"
+                  : "Añadir recurso"
+              }
+              onClick={() =>
+                navigate(
+                  activeTab === "fall" && epaView === "groups"
+                    ? "/admin/elements/fall-protection-groups/new"
+                    : `/admin/elements/new?family=${nextFamily}`,
+                )
+              }
+            />
+          </div>
         }
       />
 
@@ -425,35 +445,8 @@ function InventoryContent({
                   ariaLabel="Buscar en inventario SSOMA"
                 />
               }
-              actions={
-                <>
-              {activeTab === "fall" ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEpaCategoryFilter("all");
-                    setEpaView((view) => (view === "groups" ? "elements" : "groups"));
-                  }}
-                  className="rounded-md border border-gray-300 px-4 py-2 text-xs font-bold text-gray-700 transition-colors hover:bg-gray-50"
-                >
-                  Cambiar a {epaView === "groups" ? "ELEMENTOS" : "GRUPOS"}
-                </button>
-              ) : null}
-                </>
-              }
-
               filters={
                 <>
-              {activeTab === "safety" ? (
-                <button
-                  type="button"
-                  onClick={() => setIsCategoryModalOpen(true)}
-                  className="rounded-md border border-gray-300 px-4 py-2 text-xs font-bold text-gray-700 transition-colors hover:bg-gray-50"
-                >
-                  Categorias
-                </button>
-              ) : null}
-
               {activeTab === "safety" ? (
                 <Select
                   name="safetyTypeFilter"

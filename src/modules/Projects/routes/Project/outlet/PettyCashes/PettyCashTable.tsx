@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { DeleteButton, SeeButton } from "../../../../../../common/button";
 import { ErrorMessage } from "../../../../../../common/error";
@@ -30,7 +30,6 @@ interface ProjectTableProps {
   reFetch: number;
   onSee: (pettyCashId: number) => void;
   onDeleted: () => void;
-  actions?: ReactNode;
 }
 
 export default function PettyCashTable({
@@ -38,7 +37,6 @@ export default function PettyCashTable({
   reFetch,
   onSee,
   onDeleted,
-  actions,
 }: ProjectTableProps) {
   const [search, setSearch] = useState("");
   const [expenseType, setExpenseType] = useState("");
@@ -177,7 +175,6 @@ export default function PettyCashTable({
             </select>
           </label>
         }
-        actions={actions}
         hasActiveFilters={Boolean(search) || Boolean(expenseType)}
         onClear={() => {
           setSearch("");

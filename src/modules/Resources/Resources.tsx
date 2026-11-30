@@ -4,10 +4,9 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { AddButton } from "../../common/button";
+import { AddButton, SecondaryButton } from "../../common/button";
 import { PageHeader } from "../../common/list";
 import { Panel } from "../../common/panel";
-import { Button } from "../../components";
 import ResourceTable from "./ResourceTable";
 
 import toast, { Toaster } from "react-hot-toast";
@@ -57,33 +56,29 @@ export default function Resources() {
       <PageHeader
         title="Recursos"
         action={
-          <AddButton
-            label="Añadir recurso"
-            onClick={() => navigate("/admin/resources/new")}
-          />
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <SecondaryButton
+              permission="resources.export"
+              icon={
+                exporting ? (
+                  <CgSpinner className="animate-spin" />
+                ) : (
+                  <FaFileExcel />
+                )
+              }
+              label={exporting ? "Exportando..." : "Exportar"}
+              onClick={handleExportExcel}
+              disabled={exporting}
+            />
+            <AddButton
+              label="Añadir recurso"
+              onClick={() => navigate("/admin/resources/new")}
+            />
+          </div>
         }
       />
 
-      <ResourceTable
-        actions={
-          <Button
-            permission="resources.export"
-            icon={
-              exporting ? (
-                <CgSpinner className="animate-spin" />
-              ) : (
-                <FaFileExcel />
-              )
-            }
-            label={exporting ? "Exportando..." : "Exportar"}
-            onClick={handleExportExcel}
-            bgColor="#008080"
-            bgHoverColor="#006666"
-            type="button"
-            disabled={exporting}
-          />
-        }
-      />
+      <ResourceTable />
     </Panel>
   );
 }

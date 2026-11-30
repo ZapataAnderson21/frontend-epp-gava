@@ -1,8 +1,13 @@
+import { LayoutTemplate } from "lucide-react";
 import { useMemo, useState } from "react";
 import toast from "react-hot-toast";
 import { useSearchParams } from "react-router-dom";
 import Permission from "../../common/auth/Permission";
-import { AddButton, SeeButton } from "../../common/button";
+import {
+  AddButton,
+  SecondaryButton,
+  SeeButton,
+} from "../../common/button";
 import { ErrorMessage } from "../../common/error";
 import { ListToolbar, PageHeader } from "../../common/list";
 import { LoadingSkeletonTable } from "../../common/loading";
@@ -180,12 +185,21 @@ export default function WorkerMonthlyEvaluations() {
       <PageHeader
         title="Evaluaciones mensuales"
         action={
-          <Permission user={user} permission="evaluations.manage">
-            <AddButton
-              label="Nueva evaluación"
-              onClick={openPeriodFromFilters}
-            />
-          </Permission>
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <Permission user={user} permission="evaluations.manage">
+              <SecondaryButton
+                icon={<LayoutTemplate />}
+                label="Plantillas"
+                onClick={() => setModal({ mode: "templates" })}
+              />
+            </Permission>
+            <Permission user={user} permission="evaluations.manage">
+              <AddButton
+                label="Nueva evaluación"
+                onClick={openPeriodFromFilters}
+              />
+            </Permission>
+          </div>
         }
       />
 
@@ -216,17 +230,6 @@ export default function WorkerMonthlyEvaluations() {
             />
           </div>
             </>
-          }
-          actions={
-            <Permission user={user} permission="evaluations.manage">
-                <button
-                  type="button"
-                  className="rounded-md bg-indigo-600 px-4 font-bold text-white hover:bg-indigo-700"
-                  onClick={() => setModal({ mode: "templates" })}
-                >
-                  Plantillas
-                </button>
-            </Permission>
           }
           hasActiveFilters={month !== 0 || year !== 0}
           onClear={() => {
