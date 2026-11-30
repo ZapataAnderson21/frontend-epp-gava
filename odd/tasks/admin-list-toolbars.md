@@ -71,6 +71,7 @@ Standardize administrative list headers, search inputs, filters, and primary cre
   - Checks: `npm run test:operations-list-toolbars` (3/3 passed); `npm run test:list-toolbars` (2/2 passed); `npm run build` (passed; existing large-chunk warning only); `npm run lint` (0 errors, 14 pre-existing warnings).
   - Evidence: standardized SSOMA talks, document expirations, weekly payroll periods, STAFF periods/people, work-clothing page header, and monthly evaluation periods; kept the weekly payroll editor/grid and tab-specific work-clothing operational flows specialized.
   - Responsive readback: all migrated controls wrap through `ListToolbar`; checkbox/radio inputs are explicitly excluded from the 40 px text-control height rule.
+  - Commit: `bebbb48` (`feat(ui): standardize operational list toolbars`).
 
 - [ ] **ALT-05 — Complete global audit and regression verification**
   - Record modified, unchanged, and intentionally excluded views.
