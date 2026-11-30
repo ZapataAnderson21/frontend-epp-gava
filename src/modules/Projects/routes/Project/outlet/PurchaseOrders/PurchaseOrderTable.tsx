@@ -1,5 +1,5 @@
 import { Download } from "lucide-react";
-import { useMemo, useState } from "react";
+import { type ReactNode, useMemo, useState } from "react";
 import toast, { Toaster } from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import {
@@ -8,6 +8,7 @@ import {
   SeeButton,
 } from "../../../../../../common/button";
 import { ErrorMessage } from "../../../../../../common/error";
+import { ListToolbar, SearchInput } from "../../../../../../common/list";
 import { LoadingSkeletonTable } from "../../../../../../common/loading";
 import { Table } from "../../../../../../common/table";
 import {
@@ -104,10 +105,12 @@ function FinancialTotalCard({
 
 interface PurchaseOrderTableProps {
   projectId: number;
+  actions?: ReactNode;
 }
 
 export default function PurchaseOrderTable({
   projectId,
+  actions,
 }: PurchaseOrderTableProps) {
   const {
     data: purchaseOrders,
@@ -332,6 +335,14 @@ export default function PurchaseOrderTable({
     }
   };
 
+  const clearFilters = () => {
+    setCodeQuery("");
+    setSupplierFilter(0);
+    setTypeFilter("");
+    setStatusFilter("");
+    setCurrencyFilter("");
+  };
+
   if (loading) return <LoadingSkeletonTable />;
   if (error) return <ErrorMessage errorMessage={error} />;
   if (!processedPurchaseOrders.length)
@@ -342,17 +353,17 @@ export default function PurchaseOrderTable({
   return (
     <>
       <Toaster position="top-center" reverseOrder={false} />
-      <div className="mb-4 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-[minmax(220px,1fr)_minmax(220px,1fr)_170px_170px_170px_auto] xl:items-end">
-        <div className="flex min-w-0 flex-col gap-1">
-          <label className="text-xs text-gray-700">Buscar por código</label>
-          <input
-            type="text"
+      <ListToolbar
+        search={
+          <SearchInput
             value={codeQuery}
-            onChange={(event) => setCodeQuery(event.target.value)}
-            placeholder="Ej. OC-2024-001"
-            className="min-w-0 rounded-lg border border-gray-400 p-2 focus:outline-[#0047a3]"
+            onChange={setCodeQuery}
+            placeholder="Buscar por código de orden"
+            ariaLabel="Buscar órdenes de compra del proyecto"
           />
-        </div>
+        }
+        filters={
+          <>
         <div className="flex min-w-0 flex-col gap-1">
           <label className="text-xs text-gray-700">Proveedor</label>
           <Select
@@ -389,6 +400,11 @@ export default function PurchaseOrderTable({
             options={CURRENCY_OPTIONS}
           />
         </div>
+          </>
+        }
+        actions={
+          <>
+            {actions}
         {can("finance.view") && (
           <Button
             permission="orders.export"
@@ -401,7 +417,17 @@ export default function PurchaseOrderTable({
             onClick={handleExportPdf}
           />
         )}
-      </div>
+          </>
+        }
+        hasActiveFilters={
+          Boolean(codeQuery) ||
+          supplierFilter !== 0 ||
+          Boolean(typeFilter) ||
+          Boolean(statusFilter) ||
+          Boolean(currencyFilter)
+        }
+        onClear={clearFilters}
+      />
 
       <section className="mb-4" aria-live="polite">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">

@@ -1,10 +1,12 @@
 import { useState } from "react";
-import { HeaderPanel, Panel } from "../../common/panel";
+import { ListToolbar, PageHeader, SearchInput } from "../../common/list";
+import { Panel } from "../../common/panel";
 import { SelectForm } from "../../common/form";
 import RequestTable from "./RequestTable";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { ReturnButton } from "../../common/button";
 import AddButton from "../../common/button/AddButton";
+import { useDebouncedValue } from "../../hooks";
 
 export const options = [
   { value: "all", label: "Todas" },
@@ -17,9 +19,10 @@ export const options = [
 ];
 
 export default function Requests() {
-  const [ filter, setFilter ] = useState(options[0]);
+  const [filter, setFilter] = useState(options[0]);
   const [requestKind, setRequestKind] = useState("");
   const [search, setSearch] = useState("");
+  const debouncedSearch = useDebouncedValue(search);
 
   const handleSelect = (option: { value: string; label: string }) => {
     setFilter(option);
@@ -38,23 +41,37 @@ export default function Requests() {
 
   const navigateToNewRequest = () => {
     navigate(`/admin/requests/new${projectId ? `?projectId=${projectId}` : ""}`);
-  }
+  };
 
   return (
 
     <Panel>
-      <HeaderPanel name={`REQUERIMIENTOS`}>
-        <input
-          type="search"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder="Buscar por proyecto, solicitante o descripción"
-          className="min-w-64 rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-[#0047a3]"
-          aria-label="Buscar requerimientos"
-        />
+      <PageHeader
+        title="Requerimientos"
+        action={
+          <div className="flex items-center gap-2">
+            {projectId ? <ReturnButton onClick={navigateToProject} /> : null}
+            <AddButton
+              label="Nuevo requerimiento"
+              onClick={navigateToNewRequest}
+            />
+          </div>
+        }
+      />
+      <ListToolbar
+        search={
+          <SearchInput
+            value={search}
+            onChange={setSearch}
+            placeholder="Buscar por proyecto, solicitante o descripción"
+            ariaLabel="Buscar requerimientos"
+          />
+        }
+        filters={
+          <>
         <div className="w-fit">
           <SelectForm
-            label="Filtrar por"
+            label="Estado"
             name="filter"
             value={filter.value}
             onChange={(value) => {
@@ -81,15 +98,23 @@ export default function Requests() {
             directionRow={true}
           />
         </div>
-        <AddButton onClick={navigateToNewRequest} />
-        { projectId &&  <div className="items-start"><ReturnButton onClick={navigateToProject} /></div> }
-      </HeaderPanel>
+          </>
+        }
+        hasActiveFilters={
+          Boolean(search) || filter.value !== "all" || Boolean(requestKind)
+        }
+        onClear={() => {
+          setSearch("");
+          setFilter(options[0]);
+          setRequestKind("");
+        }}
+      />
 
       <RequestTable
         filter={filter.value}
         projectId={projectId ? Number(projectId) : undefined}
         requestKind={requestKind}
-        search={search}
+        search={debouncedSearch}
       />
 
     </Panel>

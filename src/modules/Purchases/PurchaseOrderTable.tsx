@@ -4,6 +4,7 @@ import toast, { Toaster } from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import { EditButton, SeeButton } from "../../common/button";
 import { ErrorMessage } from "../../common/error";
+import { ListToolbar, SearchInput } from "../../common/list";
 import { LoadingSkeletonTable } from "../../common/loading";
 import { Table } from "../../common/table";
 import { Select } from "../../components";
@@ -185,17 +186,17 @@ export default function PurchaseOrderTable({
   return (
     <>
       <Toaster position="top-center" reverseOrder={false} />
-      <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
-        <label className="flex flex-col gap-1 text-xs text-gray-700">
-          Buscar
-          <input
-            type="search"
+      <ListToolbar
+        search={
+          <SearchInput
             value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Código, proveedor o proyecto"
-            className="rounded-sm border border-gray-400 p-2 focus:outline-[#0047a3]"
+            onChange={setSearch}
+            placeholder="Buscar por código, proveedor o proyecto"
+            ariaLabel="Buscar órdenes de compra"
           />
-        </label>
+        }
+        filters={
+          <>
         <label className="flex flex-col gap-1 text-xs text-gray-700">
           Proyecto
           <Select
@@ -232,16 +233,17 @@ export default function PurchaseOrderTable({
             options={PURCHASE_ORDER_STATUS_FILTER_OPTIONS}
           />
         </label>
-      </div>
-      <div className="mb-4 flex justify-end">
-        <button
-          type="button"
-          onClick={clearFilters}
-          className="rounded-md border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0047a3]"
-        >
-          Limpiar filtros
-        </button>
-      </div>
+          </>
+        }
+        hasActiveFilters={
+          Boolean(search) ||
+          projectId !== 0 ||
+          supplierId !== 0 ||
+          Boolean(purchaseOrderType) ||
+          Boolean(status)
+        }
+        onClear={clearFilters}
+      />
 
       {purchaseOrders.length ? (
         <Table<PurchaseOrder>

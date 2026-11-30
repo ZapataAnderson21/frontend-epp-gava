@@ -57,10 +57,12 @@ Standardize administrative list headers, search inputs, filters, and primary cre
   - Backend follow-up: the existing project `type` filter is sent by the frontend but not yet applied by the paginated backend endpoint; tracked for ALT-BE-02.
   - Commit: `47b4fc5` (`feat(ui): standardize core directory list toolbars`).
 
-- [ ] **ALT-03 — Standardize purchasing and request flows**
+- [x] **ALT-03 — Standardize purchasing and request flows**
   - Apply the pattern to quotations, global/project purchase orders, requirements, and useful project financial lists.
   - Preserve all existing status/type/project filters and combinations.
-  - Checks: focused query/filter contracts; build.
+  - Checks: `npm run test:commercial-list-toolbars` (4/4 passed); `npm run build` (passed; existing large-chunk warning only); `npm run lint` (0 errors, 14 pre-existing warnings).
+  - Evidence: standardized global and project-scoped quotations, purchase orders, requirements, project incomes, and petty cash; server-backed searches use the existing 300–350 ms debounce and combined criteria remain in paginated requests.
+  - Rationale: kept the 598-line commercial migration cohesive because each changed surface shares the same search/filter/action contract and affected tests validate them together.
 
 - [ ] **ALT-04 — Standardize SSOMA and payroll list surfaces selectively**
   - Align SSOMA talks, work clothing, document expirations, weekly payrolls, STAFF periods/people, monthly evaluations, and other clearly useful administrative lists.
@@ -74,6 +76,6 @@ Standardize administrative list headers, search inputs, filters, and primary cre
 
 ## Progress
 
-- Current task: ALT-03 — Standardize purchasing and request flows.
-- Running authored line count: 776 lines after ALT-02 (233 + 543).
-- Next step: migrate quotation, purchase order, requirement, and useful project financial list toolbars without changing their actions or routes.
+- Current task: ALT-04 — Standardize SSOMA and payroll list surfaces selectively.
+- Running authored line count: 1,374 lines after ALT-03 (776 + 598).
+- Next step: align only genuine SSOMA, work-clothing, document-expiration, payroll, STAFF, and evaluation list toolbars; leave editors and operational grids unchanged.

@@ -1,9 +1,11 @@
-import { Pencil, Plus, Trash2, X } from "lucide-react";
+import { Pencil, Trash2, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import toast, { Toaster } from "react-hot-toast";
 import { useParams } from "react-router-dom";
 import Permission from "../../../../../../common/auth/Permission";
+import { AddButton } from "../../../../../../common/button";
 import { ErrorMessage } from "../../../../../../common/error";
+import { ListToolbar, PageHeader, SearchInput } from "../../../../../../common/list";
 import Table, { type Column } from "../../../../../../common/table/Table";
 import ActionButton from "../../../../../../components/ActionButton";
 import { serviceSaleApi } from "../../../../../../data/apiUrl";
@@ -11,6 +13,7 @@ import type { Currency, ServiceSaleType } from "../../../../../../data/types";
 import {
   useApiAction,
   useCurrentUser,
+  useDebouncedValue,
   usePaginatedFetch,
 } from "../../../../../../hooks";
 
@@ -41,6 +44,7 @@ export default function Incomes() {
   const projectId = Number(id);
   const { user } = useCurrentUser();
   const [search, setSearch] = useState("");
+  const debouncedSearch = useDebouncedValue(search);
   const [currency, setCurrency] = useState<Currency | "">("");
   const [refreshKey, setRefreshKey] = useState(0);
   const [editing, setEditing] = useState<ServiceSaleType | null>(null);
@@ -48,7 +52,10 @@ export default function Incomes() {
   const [modalOpen, setModalOpen] = useState(false);
   const { execute, loading: saving } = useApiAction<ServiceSaleType>();
 
-  const queryParams = useMemo(() => ({ search, currency }), [currency, search]);
+  const queryParams = useMemo(
+    () => ({ search: debouncedSearch, currency }),
+    [currency, debouncedSearch],
+  );
   const { items, pagination, loading, error, setPage, setPageSize } =
     usePaginatedFetch<ServiceSaleType>(
       `${serviceSaleApi}project/${projectId}/paginated`,
@@ -193,49 +200,50 @@ export default function Incomes() {
     >
       <Toaster position="top-center" />
       <section className="flex w-full flex-col gap-5">
-        <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-          <div>
-            <h2 className="text-2xl font-extrabold text-gray-900">
-              Ingresos registrados
-            </h2>
-            <p className="text-sm text-gray-500">
-              Registra ingresos adicionales que formarán parte del resumen
-              económico del proyecto.
-            </p>
-          </div>
-          <Permission permission="incomes.manage">
-            <button
-              type="button"
-              onClick={openCreate}
-              className="flex items-center justify-center gap-2 rounded-lg bg-[#0047a3] px-4 py-2.5 font-semibold text-white hover:bg-[#00377f]"
-            >
-              <Plus size={18} /> Nuevo ingreso
-            </button>
-          </Permission>
-        </div>
+        <PageHeader
+          title="Ingresos registrados"
+          description="Registra ingresos adicionales que formarán parte del resumen económico del proyecto."
+          action={
+            <Permission permission="incomes.manage">
+              <AddButton label="Nuevo ingreso" onClick={openCreate} />
+            </Permission>
+          }
+        />
 
-        <div className="grid gap-3 rounded-xl border border-gray-100 bg-white p-4 shadow-sm md:grid-cols-[1fr_240px]">
-          <input
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Buscar por nombre o descripción"
-            className="rounded-lg border border-gray-300 px-3 py-2 outline-none focus:border-[#0047a3]"
-          />
-          <select
-            value={currency}
-            onChange={(event) =>
-              setCurrency(event.target.value as Currency | "")
-            }
-            className="rounded-lg border border-gray-300 px-3 py-2 outline-none focus:border-[#0047a3]"
-          >
-            <option value="">Todas las monedas</option>
-            {CURRENCIES.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </div>
+        <ListToolbar
+          search={
+            <SearchInput
+              value={search}
+              onChange={setSearch}
+              placeholder="Buscar por nombre o descripción"
+              ariaLabel="Buscar ingresos"
+            />
+          }
+          filters={
+            <label className="flex min-w-56 flex-col gap-1 text-xs font-semibold text-gray-600">
+              Moneda
+              <select
+                value={currency}
+                onChange={(event) =>
+                  setCurrency(event.target.value as Currency | "")
+                }
+                className="rounded-lg border border-gray-300 px-3 py-2 outline-none focus:border-[#0047a3]"
+              >
+                <option value="">Todas las monedas</option>
+                {CURRENCIES.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          }
+          hasActiveFilters={Boolean(search) || Boolean(currency)}
+          onClear={() => {
+            setSearch("");
+            setCurrency("");
+          }}
+        />
 
         {error ? <ErrorMessage errorMessage={error} /> : null}
         <Table<ServiceSaleType>

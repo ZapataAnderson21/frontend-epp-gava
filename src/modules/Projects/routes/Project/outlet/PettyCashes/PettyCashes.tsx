@@ -7,6 +7,7 @@ import { useParams } from "react-router-dom";
 import Permission from "../../../../../../common/auth/Permission";
 import { AddButton } from "../../../../../../common/button";
 import { ErrorMessage } from "../../../../../../common/error";
+import { PageHeader } from "../../../../../../common/list";
 import { Button } from "../../../../../../components";
 import { pettyCashApi } from "../../../../../../data/apiUrl";
 import { useCurrentUser, useFetch } from "../../../../../../hooks";
@@ -125,6 +126,15 @@ export default function PettyCashes() {
     >
       <Toaster position="top-center" />
       <div className="flex flex-col max-w-full w-full gap-6">
+        <PageHeader
+          title="Caja chica"
+          action={
+            <AddButton
+              label="Nuevo gasto"
+              onClick={() => setShowRightPanel("new")}
+            />
+          }
+        />
         <Permission permission="finance.view">
           <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 mt-4 w-full">
             <motion.div
@@ -269,30 +279,28 @@ export default function PettyCashes() {
           </section>
         </Permission>
 
-        <div className="flex justify-end gap-2">
-          <Button
-            icon={
-              exporting ? (
-                <CgSpinner className="animate-spin" />
-              ) : (
-                <FaFileExcel />
-              )
-            }
-            label={exporting ? "Exportando..." : "Exportar"}
-            type="button"
-            bgColor="#1d6f42"
-            bgHoverColor="#155a34"
-            onClick={handleExportExcel}
-            disabled={exporting}
-          />
-          <AddButton onClick={() => setShowRightPanel("new")} />
-        </div>
-
         <PettyCashTable
           projectId={projectId ? Number(projectId) : 0}
           reFetch={reFetch}
           onSee={handleSeeDetail}
           onDeleted={successAction}
+          actions={
+            <Button
+              icon={
+                exporting ? (
+                  <CgSpinner className="animate-spin" />
+                ) : (
+                  <FaFileExcel />
+                )
+              }
+              label={exporting ? "Exportando..." : "Exportar"}
+              type="button"
+              bgColor="#1d6f42"
+              bgHoverColor="#155a34"
+              onClick={handleExportExcel}
+              disabled={exporting}
+            />
+          }
         />
 
         {showRightPanel && (

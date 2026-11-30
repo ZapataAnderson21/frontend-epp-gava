@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
-import { HeaderPanel, Panel } from "../../common/panel";
+import { PageHeader } from "../../common/list";
+import { Panel } from "../../common/panel";
 import { AddButton } from "../../common/button";
 import QuotationTable from "./QuotationTable";
 import { UsersRound as FaUserGroup } from "lucide-react";
@@ -11,21 +12,30 @@ export default function Quotations() {
 
   return (
     <Panel>
-      <HeaderPanel name="COTIZACIONES">
-        <Permission permission="quotations.manage">
-          <AddButton onClick={() => navigate("/admin/quotations/new")} />
-        </Permission>
-        <Button
-          icon={<FaUserGroup />}
-          label="Clientes"
-          type="button"
-          bgColor="#000000" 
-          bgHoverColor="#333333"
-          onClick={() => navigate("/admin/clients")}
-        />
-      </HeaderPanel>
+      <PageHeader
+        title="Cotizaciones"
+        action={
+          <Permission permission="quotations.manage">
+            <AddButton
+              label="Nueva cotización"
+              onClick={() => navigate("/admin/quotations/new")}
+            />
+          </Permission>
+        }
+      />
 
-      <QuotationTable />
+      <QuotationTable
+        actions={
+          <Button
+            icon={<FaUserGroup />}
+            label="Clientes"
+            type="button"
+            bgColor="#000000"
+            bgHoverColor="#333333"
+            onClick={() => navigate("/admin/clients")}
+          />
+        }
+      />
     </Panel>
   );
 }

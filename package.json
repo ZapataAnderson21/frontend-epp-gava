@@ -16,6 +16,7 @@
     "test:table-actions": "node --test scripts/test-table-actions-ghost.cjs",
     "test:list-toolbars": "node --test scripts/test-list-toolbars.cjs",
     "test:core-list-toolbars": "node --test scripts/test-core-list-toolbars.cjs",
+    "test:commercial-list-toolbars": "node --test scripts/test-commercial-list-toolbars.cjs",
     "preview": "vite preview"
   },
   "dependencies": {

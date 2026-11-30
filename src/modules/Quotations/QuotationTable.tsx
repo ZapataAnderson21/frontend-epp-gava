@@ -1,8 +1,9 @@
-import { useMemo, useState } from "react";
+import { type ReactNode, useMemo, useState } from "react";
 import toast, { Toaster } from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import { SeeButton } from "../../common/button";
 import { ErrorMessage } from "../../common/error";
+import { ListToolbar, SearchInput } from "../../common/list";
 import { LoadingSkeletonTable } from "../../common/loading";
 import { Table } from "../../common/table";
 import { useAccess } from "../../permissions/AccessProvider";
@@ -14,7 +15,12 @@ import type {
   QuotationStatus,
   QuotationType,
 } from "../../data/types";
-import { useApiAction, useFetch, usePaginatedFetch } from "../../hooks";
+import {
+  useApiAction,
+  useDebouncedValue,
+  useFetch,
+  usePaginatedFetch,
+} from "../../hooks";
 import StatusTag from "./components/StatusTag";
 import {
   getQuotationTypeLabel,
@@ -30,7 +36,11 @@ const formatDate = (value: string) => {
 const formatAmount = (value: number) =>
   `S/ ${Number(value || 0).toFixed(2)}`;
 
-export default function QuotationTable() {
+interface QuotationTableProps {
+  actions?: ReactNode;
+}
+
+export default function QuotationTable({ actions }: QuotationTableProps) {
   const navigate = useNavigate();
   const { can } = useAccess();
   const { execute } = useApiAction<Quotation>();
@@ -40,15 +50,16 @@ export default function QuotationTable() {
     "all",
   );
   const [search, setSearch] = useState("");
+  const debouncedSearch = useDebouncedValue(search);
 
   const queryParams = useMemo(
     () => ({
       clientId: clientFilter || undefined,
       type: typeFilter === "all" ? undefined : typeFilter,
       status: statusFilter === "all" ? undefined : statusFilter,
-      search: search.trim() || undefined,
+      search: debouncedSearch.trim() || undefined,
     }),
-    [clientFilter, search, statusFilter, typeFilter],
+    [clientFilter, debouncedSearch, statusFilter, typeFilter],
   );
 
   const {
@@ -177,17 +188,17 @@ export default function QuotationTable() {
   return (
     <>
       <Toaster position="top-center" reverseOrder={false} />
-      <div className="grid grid-cols-1 gap-3 mb-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="flex flex-col gap-1">
-          <label className="text-xs text-gray-700">Buscar</label>
-          <input
-            type="search"
+      <ListToolbar
+        search={
+          <SearchInput
             value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Código, descripción o cliente"
-            className="border border-gray-400 rounded-sm p-2 min-w-[220px] focus:outline-[#0047a3]"
+            onChange={setSearch}
+            placeholder="Buscar por código, descripción o cliente"
+            ariaLabel="Buscar cotizaciones"
           />
-        </div>
+        }
+        filters={
+          <>
         <div className="flex flex-col gap-1">
           <label className="text-xs text-gray-700">Tipo</label>
           <Select<QuotationType | "all">
@@ -215,7 +226,22 @@ export default function QuotationTable() {
             options={clientOptions}
           />
         </div>
-      </div>
+          </>
+        }
+        actions={actions}
+        hasActiveFilters={
+          Boolean(search) ||
+          clientFilter !== 0 ||
+          typeFilter !== "all" ||
+          statusFilter !== "all"
+        }
+        onClear={() => {
+          setSearch("");
+          setClientFilter(0);
+          setTypeFilter("all");
+          setStatusFilter("all");
+        }}
+      />
 
       {quotations.length ? (
         <Table<Quotation>

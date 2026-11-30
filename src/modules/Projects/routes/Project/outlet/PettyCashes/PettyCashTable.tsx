@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { DeleteButton, SeeButton } from "../../../../../../common/button";
 import { ErrorMessage } from "../../../../../../common/error";
+import { ListToolbar, SearchInput } from "../../../../../../common/list";
 import { LoadingSkeletonTable } from "../../../../../../common/loading";
 import { Table } from "../../../../../../common/table";
 import { DeleteConfirmDialog } from "../../../../../../components";
@@ -29,6 +30,7 @@ interface ProjectTableProps {
   reFetch: number;
   onSee: (pettyCashId: number) => void;
   onDeleted: () => void;
+  actions?: ReactNode;
 }
 
 export default function PettyCashTable({
@@ -36,6 +38,7 @@ export default function PettyCashTable({
   reFetch,
   onSee,
   onDeleted,
+  actions,
 }: ProjectTableProps) {
   const [search, setSearch] = useState("");
   const [expenseType, setExpenseType] = useState("");
@@ -148,29 +151,39 @@ export default function PettyCashTable({
 
   return (
     <div className="flex w-full min-w-0 flex-col gap-4">
-      <div className="flex flex-col gap-3 md:flex-row md:items-center">
-        <input
-          type="search"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder="Buscar por descripción o número de comprobante"
-          aria-label="Buscar movimientos de caja chica"
-          className="w-full rounded-md border border-gray-300 px-4 py-2 text-xs font-semibold outline-none focus:border-[#0047a3] md:max-w-lg"
-        />
-
-        <select
-          value={expenseType}
-          onChange={(event) => setExpenseType(event.target.value)}
-          aria-label="Filtrar por tipo de gasto"
-          className="w-full rounded-md border border-gray-300 bg-white px-4 py-2 text-xs font-semibold text-gray-700 outline-none focus:border-[#0047a3] md:w-56"
-        >
-          {expenseTypeOptions.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-      </div>
+      <ListToolbar
+        search={
+          <SearchInput
+            value={search}
+            onChange={setSearch}
+            placeholder="Buscar por descripción o número de comprobante"
+            ariaLabel="Buscar movimientos de caja chica"
+          />
+        }
+        filters={
+          <label className="flex min-w-56 flex-col gap-1 text-xs font-semibold text-gray-600">
+            Tipo de gasto
+            <select
+              value={expenseType}
+              onChange={(event) => setExpenseType(event.target.value)}
+              aria-label="Filtrar por tipo de gasto"
+              className="rounded-md border border-gray-300 bg-white px-4 py-2 text-xs font-semibold text-gray-700 outline-none focus:border-[#0047a3]"
+            >
+              {expenseTypeOptions.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        }
+        actions={actions}
+        hasActiveFilters={Boolean(search) || Boolean(expenseType)}
+        onClear={() => {
+          setSearch("");
+          setExpenseType("");
+        }}
+      />
 
       {processedPettyCashes.length ? (
         <Table<PettyCashType>

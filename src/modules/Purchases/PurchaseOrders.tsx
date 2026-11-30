@@ -2,8 +2,9 @@ import { Plus } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ErrorMessage } from "../../common/error";
+import { PageHeader } from "../../common/list";
 import { LoadingSkeletonTable } from "../../common/loading";
-import { HeaderPanel, Panel } from "../../common/panel";
+import { Panel } from "../../common/panel";
 import { Button, Select } from "../../components";
 import { projectApi, supplierApi } from "../../data/apiUrl";
 import type { Project, Supplier } from "../../data/types";
@@ -32,8 +33,10 @@ export default function PurchaseOrders() {
 
   return (
     <Panel>
-      <HeaderPanel name="ÓRDENES DE COMPRA">
-        {can("orders.manage") && (
+      <PageHeader
+        title="Órdenes de compra"
+        action={
+          can("orders.manage") ? (
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <Select
               name="new-purchase-order-project"
@@ -56,8 +59,9 @@ export default function PurchaseOrders() {
               }
             />
           </div>
-        )}
-      </HeaderPanel>
+          ) : undefined
+        }
+      />
       <PurchaseOrderTable
         projects={projects.data ?? []}
         suppliers={suppliers.data ?? []}
