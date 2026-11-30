@@ -63,6 +63,7 @@ Standardize administrative list headers, search inputs, filters, and primary cre
   - Checks: `npm run test:commercial-list-toolbars` (4/4 passed); `npm run build` (passed; existing large-chunk warning only); `npm run lint` (0 errors, 14 pre-existing warnings).
   - Evidence: standardized global and project-scoped quotations, purchase orders, requirements, project incomes, and petty cash; server-backed searches use the existing 300–350 ms debounce and combined criteria remain in paginated requests.
   - Rationale: kept the 598-line commercial migration cohesive because each changed surface shares the same search/filter/action contract and affected tests validate them together.
+  - Commit: `ded4978` (`feat(ui): standardize commercial list toolbars`).
 
 - [ ] **ALT-04 — Standardize SSOMA and payroll list surfaces selectively**
   - Align SSOMA talks, work clothing, document expirations, weekly payrolls, STAFF periods/people, monthly evaluations, and other clearly useful administrative lists.
