@@ -39,5 +39,5 @@ Save all valid purchase-order form changes before changing the order status to a
 
 - Current task: complete.
 - Running authored line count: approximately 280, including moved code and this tracker.
-- Work-unit commit: pending.
+- Work-unit commit: `09382a2` (`fix(purchase-orders): save changes before authorization`).
 - Next step: record the work-unit commit identity.
