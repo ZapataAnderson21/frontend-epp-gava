@@ -1,0 +1,74 @@
+# Administrative List Toolbars
+
+## Objective
+
+Standardize administrative list headers, search inputs, filters, and primary creation actions across SIR GAVA without changing business rules, permissions, routes, table actions, or responsive table behavior.
+
+## Problem and why
+
+- List pages currently mix filters and creation actions inside `HeaderPanel`, use inconsistent control heights, and duplicate search markup.
+- Several server-paginated lists already support global search, but their visual structure and labels differ.
+- Complex operational lists need selective treatment rather than artificial filters.
+
+## Scope
+
+- Audit every administrative list/table view and record whether it needs a change or is already suitable.
+- Add reusable `PageHeader`, `ListToolbar`, and `SearchInput` primitives using Tailwind and Lucide only.
+- Apply the pattern selectively to projects, people/directories, commercial flows, inventory/SSOMA, payrolls, and other useful administrative lists.
+- Preserve icon-only ghost row actions, permissions, routes, modals, forms, and existing table responsiveness.
+- Coordinate narrowly scoped backend search/filter support only where server pagination would otherwise search a single loaded page.
+
+## Constraints
+
+- No automatic deployment or push to `main`.
+- Work directly in the existing checkout on local `main`; do not create branches, worktrees, or clones.
+- Do not add a component library or unrelated refactors.
+- Keep search case-insensitive, debounce server queries by approximately 300 ms, reset pagination on criteria changes, and show clear controls only when criteria are active.
+- Do not add search or filters to views where the dataset or workflow does not benefit.
+
+## Audit findings
+
+- Needs shared-primitive migration: projects, clients, suppliers, users, workers, resources, quotations, requests, global purchase orders, and several project-scoped lists.
+- Needs selective alignment: elements/inventory catalogs, SSOMA talks, work clothing, document expirations, weekly payrolls, STAFF payrolls/people, and monthly evaluations.
+- Already has reusable foundations: `useDebouncedValue` defaults to 300 ms; `usePaginatedFetch` resets page 1 when query parameters change; `Table` supports server pagination; `AddButton` already uses Lucide `Plus` and `#0047A3`.
+- Should remain structurally specialized unless a concrete toolbar benefit is found: detail pages, editors, dashboards, modal-only pickers, and operational grids.
+
+## Delivery
+
+- Strategy: direct local `main`, explicitly selected by the user; no branching or chained-delivery proposals.
+- Forecast: approximately 1,500–2,500 authored changed lines, generated files excluded.
+- Route: direct inline because the configured `odd-worker` model `gpt-6.1-luna` is unavailable in this runtime; all scope, verification, and review constraints remain active.
+
+## Tasks
+
+- [x] **ALT-01 — Establish shared list primitives and contract coverage**
+  - Add `PageHeader`, `ListToolbar`, and `SearchInput` with 40 px controls, 12 px gaps, responsive wrapping, clear affordance, accessible labels, Lucide icons, and current visual identity.
+  - Add focused source/contract tests appropriate to the existing frontend harness.
+  - Checks: `npm run test:list-toolbars` (2/2 passed); `npm run build` (passed; existing large-chunk warning only).
+  - Evidence: observed RED before implementation because the shared component files did not exist; GREEN after adding the three primitives and barrel export.
+
+- [ ] **ALT-02 — Standardize core directories**
+  - Apply the shared pattern to projects, clients, suppliers, users, workers, resources, and useful inventory/catalog lists.
+  - Use specific creation labels and preserve current permissions/actions.
+  - Checks: focused toolbar contracts; build; server-pagination query verification.
+
+- [ ] **ALT-03 — Standardize purchasing and request flows**
+  - Apply the pattern to quotations, global/project purchase orders, requirements, and useful project financial lists.
+  - Preserve all existing status/type/project filters and combinations.
+  - Checks: focused query/filter contracts; build.
+
+- [ ] **ALT-04 — Standardize SSOMA and payroll list surfaces selectively**
+  - Align SSOMA talks, work clothing, document expirations, weekly payrolls, STAFF periods/people, monthly evaluations, and other clearly useful administrative lists.
+  - Leave complex editors and operational grids unchanged unless they expose a true list toolbar.
+  - Checks: focused contracts; build; responsive structural readback.
+
+- [ ] **ALT-05 — Complete global audit and regression verification**
+  - Record modified, unchanged, and intentionally excluded views.
+  - Verify combined search/filter behavior, pagination reset, creation actions, TypeScript, production build, and affected focused suites.
+  - Checks: final audit matrix; frontend build; applicable backend tests/build if endpoint support changed.
+
+## Progress
+
+- Current task: ALT-02 — Standardize core directories.
+- Running authored line count: pending ALT-01 work-unit commit accounting.
+- Next step: migrate core directory list pages to the shared primitives while preserving server pagination, permissions, and row actions.
