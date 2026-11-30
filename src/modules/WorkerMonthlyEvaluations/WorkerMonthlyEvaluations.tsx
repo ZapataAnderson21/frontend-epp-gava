@@ -4,8 +4,9 @@ import { useSearchParams } from "react-router-dom";
 import Permission from "../../common/auth/Permission";
 import { AddButton, SeeButton } from "../../common/button";
 import { ErrorMessage } from "../../common/error";
+import { ListToolbar, PageHeader } from "../../common/list";
 import { LoadingSkeletonTable } from "../../common/loading";
-import { HeaderPanel, Panel } from "../../common/panel";
+import { Panel } from "../../common/panel";
 import { Table } from "../../common/table";
 import Select from "../../components/Select";
 import type {
@@ -176,10 +177,22 @@ export default function WorkerMonthlyEvaluations() {
 
   return (
     <Panel>
-      <HeaderPanel name="Evaluaciones Mensuales" />
+      <PageHeader
+        title="Evaluaciones mensuales"
+        action={
+          <Permission user={user} permission="evaluations.manage">
+            <AddButton
+              label="Nueva evaluación"
+              onClick={openPeriodFromFilters}
+            />
+          </Permission>
+        }
+      />
 
       <div className="flex flex-col gap-4">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <ListToolbar
+          filters={
+            <>
           <div className="flex flex-col gap-1">
             <label className="font-semibold">Mes</label>
             <Select<number>
@@ -202,22 +215,25 @@ export default function WorkerMonthlyEvaluations() {
               onChange={(event) => setYear(Number(event.target.value) || 0)}
             />
           </div>
-
-          <div className="flex items-end justify-end">
+            </>
+          }
+          actions={
             <Permission user={user} permission="evaluations.manage">
-              <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  className="px-4 py-2 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white font-bold"
+                  className="rounded-md bg-indigo-600 px-4 font-bold text-white hover:bg-indigo-700"
                   onClick={() => setModal({ mode: "templates" })}
                 >
                   Plantillas
                 </button>
-                <AddButton onClick={openPeriodFromFilters} />
-              </div>
             </Permission>
-          </div>
-        </div>
+          }
+          hasActiveFilters={month !== 0 || year !== 0}
+          onClear={() => {
+            setMonth(0);
+            setYear(0);
+          }}
+        />
 
         {loading ? <LoadingSkeletonTable /> : null}
         {!loading && error ? <ErrorMessage errorMessage={error} /> : null}

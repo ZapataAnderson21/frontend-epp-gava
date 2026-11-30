@@ -25,7 +25,7 @@ export default function ListToolbar({
       className="mb-4 flex min-h-10 w-full min-w-0 flex-col gap-3 md:flex-row md:items-end md:justify-between"
     >
       {search ? <div className="min-w-0 flex-1">{search}</div> : <span />}
-      <div className="flex min-w-0 flex-wrap items-end gap-3 md:justify-end [&_button]:h-10 [&_input]:h-10 [&_select]:h-10">
+      <div className="flex min-w-0 flex-wrap items-end gap-3 md:justify-end [&_button]:h-10 [&_input:not([type=checkbox]):not([type=radio])]:h-10 [&_select]:h-10">
         {filters}
         {actions}
         {hasActiveFilters && onClear ? (

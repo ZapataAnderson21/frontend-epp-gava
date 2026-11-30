@@ -3,6 +3,7 @@ import { Eye, FileSpreadsheet } from "lucide-react";
 import toast, { Toaster } from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import AddButton from "../../common/button/AddButton";
+import { PageHeader } from "../../common/list";
 import LoadingSkeletonTable from "../../common/loading/LoadingSkeletonTable";
 import Panel from "../../common/panel/Panel";
 import Table, { type Column } from "../../common/table/Table";
@@ -102,21 +103,17 @@ export default function StaffPayrolls() {
     <StaffPayrollAccess>
       <Panel>
         <main className="flex w-full min-w-0 flex-col gap-6">
-          <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <h1 className="text-2xl font-extrabold text-[#0f2545]">
-                Planillas mensuales STAFF
-              </h1>
-              <p className="mt-1 text-sm text-gray-500">
-                Gestión de remuneraciones mensuales.
-              </p>
-            </div>
-            <AddButton
-              label="Nueva planilla"
-              permission="staffPayroll.manage"
-              onClick={() => navigate("/admin/staff-payroll/new")}
-            />
-          </header>
+          <PageHeader
+            title="Planillas mensuales STAFF"
+            description="Gestión de remuneraciones mensuales."
+            action={
+              <AddButton
+                label="Nueva planilla"
+                permission="staffPayroll.manage"
+                onClick={() => navigate("/admin/staff-payroll/new")}
+              />
+            }
+          />
 
           {error && (
             <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-red-700">

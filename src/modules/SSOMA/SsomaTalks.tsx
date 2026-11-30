@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Plus, Search } from "lucide-react";
+import { Plus } from "lucide-react";
+import { ListToolbar, PageHeader, SearchInput } from "../../common/list";
+import { useDebouncedValue } from "../../hooks";
 import { useAccess } from "../../permissions/AccessProvider";
 import { listSsomaTalks } from "./ssomaApi";
 import { ssomaPermissionFlags, TALK_STATUSES, statusLabel } from "./ssomaRules";
@@ -10,7 +12,7 @@ const pageSize = 10;
 
 export default function SsomaTalks() {
   const [searchText, setSearchText] = useState("");
-  const [search, setSearch] = useState("");
+  const search = useDebouncedValue(searchText);
   const [status, setStatus] = useState("");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
@@ -42,34 +44,35 @@ export default function SsomaTalks() {
     return () => controller.abort();
   }, [page, search, status, dateFrom, dateTo, retry]);
 
-  const applySearch = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setPage(1);
-    setSearch(searchText.trim());
-  };
-
   return (
     <main className="mx-auto w-full max-w-6xl p-4 sm:p-6">
-      <header className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-sm font-semibold uppercase tracking-wide text-blue-700">Seguridad y salud</p>
-          <h1 className="mt-1 text-2xl font-bold text-slate-900">Charlas SSOMA</h1>
-          <p className="mt-1 text-sm text-slate-600">Gestiona charlas de cinco minutos y revisa su avance.</p>
-        </div>
-        {permissions.manage && <Link to="/admin/ssoma/new" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">
-          <Plus size={18} aria-hidden="true" /> Nueva charla
-        </Link>}
-      </header>
+      <PageHeader
+        title="Charlas SSOMA"
+        description="Gestiona charlas de cinco minutos y revisa su avance."
+        action={
+          permissions.manage ? (
+            <Link to="/admin/ssoma/new" className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[#0047a3] px-4 font-semibold text-white hover:bg-[#003577] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0047a3]">
+              <Plus size={18} aria-hidden="true" /> Nueva charla
+            </Link>
+          ) : undefined
+        }
+      />
 
-      <section className="mb-4 rounded-xl border border-slate-200 bg-white p-3 shadow-sm" aria-label="Filtros de charlas">
-        <form className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_190px_160px_160px_auto]" onSubmit={applySearch}>
-          <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
-            Buscar
-            <span className="flex h-11 items-center gap-2 rounded-lg border border-slate-300 px-3 focus-within:ring-2 focus-within:ring-blue-600">
-              <Search size={17} className="text-slate-500" aria-hidden="true" />
-              <input className="min-w-0 flex-1 outline-none" value={searchText} onChange={(event) => setSearchText(event.target.value)} placeholder="Tema o facilitador" maxLength={200} />
-            </span>
-          </label>
+      <ListToolbar
+        ariaLabel="Filtros de charlas"
+        search={
+          <SearchInput
+            value={searchText}
+            onChange={(value) => {
+              setSearchText(value);
+              setPage(1);
+            }}
+            placeholder="Buscar por tema o facilitador"
+            ariaLabel="Buscar charlas SSOMA"
+          />
+        }
+        filters={
+          <>
           <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
             Estado
             <select className="h-11 rounded-lg border border-slate-300 bg-white px-3" value={status} onChange={(event) => { setStatus(event.target.value); setPage(1); }}>
@@ -79,9 +82,19 @@ export default function SsomaTalks() {
           </label>
           <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">Desde<input type="date" value={dateFrom} onChange={(event) => { setDateFrom(event.target.value); setPage(1); }} className="h-11 rounded-lg border border-slate-300 px-3" /></label>
           <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">Hasta<input type="date" value={dateTo} onChange={(event) => { setDateTo(event.target.value); setPage(1); }} className="h-11 rounded-lg border border-slate-300 px-3" /></label>
-          <button className="h-11 self-end rounded-lg border border-blue-700 px-4 font-semibold text-blue-800 hover:bg-blue-50" type="submit">Aplicar</button>
-        </form>
-      </section>
+          </>
+        }
+        hasActiveFilters={
+          Boolean(searchText) || Boolean(status) || Boolean(dateFrom) || Boolean(dateTo)
+        }
+        onClear={() => {
+          setSearchText("");
+          setStatus("");
+          setDateFrom("");
+          setDateTo("");
+          setPage(1);
+        }}
+      />
 
       {loading && <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-slate-600" role="status">Cargando charlas…</div>}
       {!loading && error && <div className="rounded-xl border border-red-200 bg-red-50 p-5 text-red-800" role="alert"><p>{error}</p><button type="button" className="mt-3 rounded-lg border border-red-400 px-3 py-2 font-semibold" onClick={() => setRetry((value) => value + 1)}>Reintentar</button></div>}

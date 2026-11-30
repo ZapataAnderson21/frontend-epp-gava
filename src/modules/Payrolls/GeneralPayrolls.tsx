@@ -3,13 +3,13 @@ import {
   BriefcaseBusiness,
   CalendarDays,
   FileSpreadsheet,
-  Filter,
   LoaderCircle,
   Users,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import toast, { Toaster } from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
+import { ListToolbar, PageHeader } from "../../common/list";
 import { Pagination } from "../../common/table";
 import Select from "../../components/Select";
 import ActionButton from "../../components/ActionButton";
@@ -169,31 +169,15 @@ export default function GeneralPayrolls() {
   return (
     <main className="mx-auto w-full max-w-[1600px] p-4 md:p-8">
       <Toaster position="top-right" />
-      <div className="mb-8">
-        <p className="mb-2 text-sm font-semibold uppercase tracking-[0.16em] text-[#0047a3]">
-          Gestión semanal
-        </p>
-        <h1 className="text-3xl font-bold text-[#0f2545]">Planillas</h1>
-        <p className="mt-2 max-w-3xl text-gray-600">
-          Selecciona una semana para configurar sus proyectos, organizar el
-          padrón de trabajadores y registrar los importes de cada obra.
-        </p>
-      </div>
+      <PageHeader
+        title="Planillas semanales"
+        description="Selecciona una semana para configurar sus proyectos, organizar el padrón de trabajadores y registrar los importes de cada obra."
+      />
 
       {!loading && !error && Boolean(weeks?.length) && (
-        <section className="mb-7 flex flex-col gap-4 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm md:flex-row md:items-end md:justify-between">
-          <div className="flex items-center gap-3">
-            <span className="rounded-xl bg-[#eff5ff] p-3 text-[#0047a3]">
-              <Filter className="size-5" />
-            </span>
-            <div>
-              <h2 className="font-bold text-[#0f2545]">Filtrar semanas</h2>
-              <p className="text-xs text-gray-500">
-                Las semanas que cruzan un mes o año aparecen en ambos períodos.
-              </p>
-            </div>
-          </div>
-          <div className="grid w-full gap-3 sm:grid-cols-2 md:w-auto md:min-w-[28rem]">
+        <ListToolbar
+          filters={
+            <>
             <label className="min-w-0 text-sm font-semibold text-[#0f2545]">
               <span className="mb-1 block">Mes</span>
               <Select<number>
@@ -218,8 +202,14 @@ export default function GeneralPayrolls() {
                 ]}
               />
             </label>
-          </div>
-        </section>
+            </>
+          }
+          hasActiveFilters={month !== -1 || year !== 0}
+          onClear={() => {
+            setMonth(-1);
+            setYear(0);
+          }}
+        />
       )}
 
       {loading && (

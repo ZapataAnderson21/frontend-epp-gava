@@ -65,10 +65,12 @@ Standardize administrative list headers, search inputs, filters, and primary cre
   - Rationale: kept the 598-line commercial migration cohesive because each changed surface shares the same search/filter/action contract and affected tests validate them together.
   - Commit: `ded4978` (`feat(ui): standardize commercial list toolbars`).
 
-- [ ] **ALT-04 — Standardize SSOMA and payroll list surfaces selectively**
+- [x] **ALT-04 — Standardize SSOMA and payroll list surfaces selectively**
   - Align SSOMA talks, work clothing, document expirations, weekly payrolls, STAFF periods/people, monthly evaluations, and other clearly useful administrative lists.
   - Leave complex editors and operational grids unchanged unless they expose a true list toolbar.
-  - Checks: focused contracts; build; responsive structural readback.
+  - Checks: `npm run test:operations-list-toolbars` (3/3 passed); `npm run test:list-toolbars` (2/2 passed); `npm run build` (passed; existing large-chunk warning only); `npm run lint` (0 errors, 14 pre-existing warnings).
+  - Evidence: standardized SSOMA talks, document expirations, weekly payroll periods, STAFF periods/people, work-clothing page header, and monthly evaluation periods; kept the weekly payroll editor/grid and tab-specific work-clothing operational flows specialized.
+  - Responsive readback: all migrated controls wrap through `ListToolbar`; checkbox/radio inputs are explicitly excluded from the 40 px text-control height rule.
 
 - [ ] **ALT-05 — Complete global audit and regression verification**
   - Record modified, unchanged, and intentionally excluded views.
@@ -77,6 +79,6 @@ Standardize administrative list headers, search inputs, filters, and primary cre
 
 ## Progress
 
-- Current task: ALT-04 — Standardize SSOMA and payroll list surfaces selectively.
-- Running authored line count: 1,374 lines after ALT-03 (776 + 598).
-- Next step: align only genuine SSOMA, work-clothing, document-expiration, payroll, STAFF, and evaluation list toolbars; leave editors and operational grids unchanged.
+- Current task: ALT-05 — Complete global audit and regression verification.
+- Running authored line count: 1,757 lines after ALT-04 (1,374 + 383).
+- Next step: finish the audit matrix, verify every migrated contract and full build, and record intentionally unchanged specialized views.

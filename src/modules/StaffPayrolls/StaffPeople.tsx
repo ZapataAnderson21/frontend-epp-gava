@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Pencil, Settings } from "lucide-react";
 import toast, { Toaster } from "react-hot-toast";
+import { ListToolbar, PageHeader, SearchInput } from "../../common/list";
 import Pagination from "../../common/table/Pagination";
 import Panel from "../../common/panel/Panel";
 import ActionButton from "../../components/ActionButton";
@@ -67,33 +68,30 @@ export default function StaffPeople() {
     <StaffPayrollAccess>
       <Panel>
         <main className="flex w-full flex-col gap-6">
-        <header className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#0047a3]">
-              Planillas mensuales
-            </p>
-            <h1 className="mt-1 text-2xl font-extrabold text-[#0f2545]">
-              Personal STAFF
-            </h1>
-            <p className="mt-1 text-sm text-gray-500">
-              Ingenieros, administradores y gerentes activos del padrón de
-              trabajadores.
-            </p>
-          </div>
-          <a
-            href="/admin/workers"
-            className="text-sm font-bold text-[#0047a3] hover:underline"
-          >
-            Ir al padrón de trabajadores
-          </a>
-        </header>
+        <PageHeader
+          title="Personal STAFF"
+          description="Ingenieros, administradores y gerentes activos del padrón de trabajadores."
+          action={
+            <a
+              href="/admin/workers"
+              className="inline-flex h-10 items-center rounded-md border border-[#0047a3] px-4 text-sm font-bold text-[#0047a3] hover:bg-blue-50"
+            >
+              Ir al padrón de trabajadores
+            </a>
+          }
+        />
 
-        <input
-          type="search"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder="Buscar por nombre o DNI"
-          className="w-full max-w-md rounded-lg border border-gray-300 px-4 py-2 text-sm outline-none focus:border-[#0047a3]"
+        <ListToolbar
+          search={
+            <SearchInput
+              value={search}
+              onChange={setSearch}
+              placeholder="Buscar por nombre o DNI"
+              ariaLabel="Buscar personal STAFF"
+            />
+          }
+          hasActiveFilters={Boolean(search)}
+          onClear={() => setSearch("")}
         />
 
         {error && (

@@ -2,7 +2,9 @@ import type { FormEvent } from "react";
 import { useMemo, useState } from "react";
 import { Archive, History, Pencil, RotateCcw } from "lucide-react";
 import Permission from "../../common/auth/Permission";
+import { AddButton } from "../../common/button";
 import { ErrorMessage } from "../../common/error";
+import { ListToolbar, PageHeader, SearchInput } from "../../common/list";
 import { LoadingSkeletonTable } from "../../common/loading";
 import { Panel } from "../../common/panel";
 import Select from "../../components/Select";
@@ -15,7 +17,12 @@ import type {
   ExpiringDocumentListResponse,
   ExpiringDocumentStatus,
 } from "../../data/types";
-import { useApiAction, useCurrentUser, useFetch } from "../../hooks";
+import {
+  useApiAction,
+  useCurrentUser,
+  useDebouncedValue,
+  useFetch,
+} from "../../hooks";
 
 type PageTab = "documents" | "categories";
 
@@ -59,6 +66,7 @@ export default function DocumentExpirations() {
   const { user } = useCurrentUser();
   const [tab, setTab] = useState<PageTab>("documents");
   const [search, setSearch] = useState("");
+  const debouncedSearch = useDebouncedValue(search);
   const [categoryFilter, setCategoryFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [includeDeleted, setIncludeDeleted] = useState(false);
@@ -79,12 +87,12 @@ export default function DocumentExpirations() {
 
   const listQuery = useMemo(() => {
     const query = new URLSearchParams({ limit: "200" });
-    if (search.trim()) query.set("search", search.trim());
+    if (debouncedSearch.trim()) query.set("search", debouncedSearch.trim());
     if (categoryFilter) query.set("categoryId", categoryFilter);
     if (statusFilter) query.set("status", statusFilter);
     if (includeDeleted) query.set("includeDeleted", "true");
     return query.toString();
-  }, [search, categoryFilter, statusFilter, includeDeleted]);
+  }, [debouncedSearch, categoryFilter, statusFilter, includeDeleted]);
 
   const {
     data: categories,
@@ -233,31 +241,23 @@ export default function DocumentExpirations() {
     >
       <Panel>
         <div className="flex w-full flex-col gap-6">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <h1 className="text-2xl font-extrabold">
-                Vencimientos documentales
-              </h1>
-              <p className="mt-1 text-xs text-gray-500">
-                Registra la ubicación, controla las fechas y conserva el
-                historial de cambios.
-              </p>
-            </div>
-            {tab === "documents" ? (
-              <Permission permission="documents.manage">
-                <button
-                  type="button"
-                  onClick={() => {
-                    resetDocumentForm();
-                    setShowDocumentForm(true);
-                  }}
-                  className="rounded-md bg-[#0047a3] px-5 py-2.5 font-bold text-white hover:bg-[#00377e]"
-                >
-                  Nuevo documento
-                </button>
-              </Permission>
-            ) : null}
-          </div>
+          <PageHeader
+            title="Vencimientos documentales"
+            description="Registra la ubicación, controla las fechas y conserva el historial de cambios."
+            action={
+              tab === "documents" ? (
+                <Permission permission="documents.manage">
+                  <AddButton
+                    label="Nuevo documento"
+                    onClick={() => {
+                      resetDocumentForm();
+                      setShowDocumentForm(true);
+                    }}
+                  />
+                </Permission>
+              ) : undefined
+            }
+          />
 
           <div className="flex gap-5 border-b border-gray-300">
             <PageTabButton
@@ -301,13 +301,19 @@ export default function DocumentExpirations() {
                 />
               ) : null}
 
-              <div className="grid gap-3 rounded-md border border-gray-200 bg-white p-4 md:grid-cols-4">
-                <input
-                  className="rounded-md border border-gray-300 px-3 py-2"
-                  placeholder="Buscar documento, código o referencia"
-                  value={search}
-                  onChange={(event) => setSearch(event.target.value)}
-                />
+              <ListToolbar
+                search={
+                  <SearchInput
+                    value={search}
+                    onChange={setSearch}
+                    placeholder="Buscar por documento, código o referencia"
+                    ariaLabel="Buscar vencimientos documentales"
+                  />
+                }
+                filters={
+                  <>
+                <label className="flex min-w-48 flex-col gap-1 text-xs font-semibold text-gray-600">
+                  Categoría
                 <Select
                   name="documentCategoryFilter"
                   value={categoryFilter}
@@ -320,6 +326,9 @@ export default function DocumentExpirations() {
                     })),
                   ]}
                 />
+                </label>
+                <label className="flex min-w-44 flex-col gap-1 text-xs font-semibold text-gray-600">
+                  Estado
                 <Select
                   name="documentStatusFilter"
                   value={statusFilter}
@@ -331,6 +340,7 @@ export default function DocumentExpirations() {
                     { value: "valid", label: "Vigentes" },
                   ]}
                 />
+                </label>
                 <label className="flex items-center gap-2 rounded-md border border-gray-200 px-3 py-2 text-xs font-semibold">
                   <input
                     type="checkbox"
@@ -341,7 +351,21 @@ export default function DocumentExpirations() {
                   />{" "}
                   Mostrar archivados
                 </label>
-              </div>
+                  </>
+                }
+                hasActiveFilters={
+                  Boolean(search) ||
+                  Boolean(categoryFilter) ||
+                  Boolean(statusFilter) ||
+                  includeDeleted
+                }
+                onClear={() => {
+                  setSearch("");
+                  setCategoryFilter("");
+                  setStatusFilter("");
+                  setIncludeDeleted(false);
+                }}
+              />
 
               {documentsLoading ? (
                 <LoadingSkeletonTable />

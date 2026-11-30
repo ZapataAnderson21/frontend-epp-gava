@@ -15,7 +15,8 @@ import ActionButton from "../../components/ActionButton";
 import Button from "../../components/Button";
 import { ErrorMessage } from "../../common/error";
 import { SelectForm } from "../../common/form";
-import { HeaderPanel, Panel } from "../../common/panel";
+import { PageHeader } from "../../common/list";
+import { Panel } from "../../common/panel";
 import { Table } from "../../common/table";
 import { LoadingSkeletonTable } from "../../common/loading";
 import {
@@ -77,10 +78,10 @@ export default function WorkClothing() {
   const { can } = useAccess();
   return (
     <Panel>
-      <HeaderPanel name="ENTREGA DE ROPA DE TRABAJO" />
-      <p className="mb-4 text-sm text-gray-500">
-        Despachos de Logística, custodia del PDR y entregas a trabajadores.
-      </p>
+      <PageHeader
+        title="Entrega de ropa de trabajo"
+        description="Despachos de Logística, custodia del PDR y entregas a trabajadores."
+      />
       <div className="mb-5 flex flex-wrap gap-2 border-b border-gray-200 pb-3">
         {([
           ["dispatches", "Despachos y recepciones"],
