@@ -82,8 +82,19 @@ Standardize administrative list headers, search inputs, filters, and primary cre
   - Evidence: Emergencies now uses the shared header and toolbar, supports combined case-insensitive search/status filtering, keeps project-aware creation routing, and preserves row actions.
   - Commit: `c2396bc` (`feat(ui): complete administrative toolbar audit`).
 
+- [x] **ALT-06 — Separate page actions from list filters**
+  - Open project selection in a modal after pressing “Nueva orden de compra”; remove the ambiguous project selector from the page header.
+  - Remove the “Clientes” shortcut from Cotizaciones.
+  - Move every remaining secondary action out of `ListToolbar` and into `PageHeader`, keeping primary creation actions visually dominant and secondary actions grouped before them.
+  - Remove the `actions` API from `ListToolbar` and affected table components so filter rows cannot regress into mixed action/filter layouts.
+  - Route: direct inline because the configured `odd-worker` model `gpt-6.1-luna` is unavailable in this runtime.
+  - Checks: hierarchy contract (4/4), shared toolbar contract (2/2), core (4/4), commercial (4/4), operations (3/3), and inventory/SSOMA (5/5) passed; `npm run build` passed with the existing large-chunk warning; `npm run lint` passed with 0 errors and 14 pre-existing warnings; `git diff --check` passed.
+  - Evidence: observed RED with four failing hierarchy assertions before implementation and GREEN after adding the project-selection modal, removing the Cotizaciones shortcut, relocating secondary actions, and removing the shared toolbar action slot.
+  - Permissions: preserved existing export, finance, order-management, resource-export, and evaluation-management guards while relocating actions.
+  - Commit: `40df351` (`feat(ui): separate page actions from list filters`).
+
 ## Progress
 
-- Current task: frontend feature complete; backend endpoint support remains tracked separately.
-- Running authored line count: 1,864 lines after ALT-05 (1,757 + 107).
-- Next step: complete the backend endpoint audit and the confirmed project-type filter support.
+- Current task: complete; ALT-01 through ALT-06 are verified locally.
+- Running authored line count: 2,492 lines after ALT-06 (1,864 + 628).
+- Next step: optional manual UI review before any explicitly authorized push or deployment.
