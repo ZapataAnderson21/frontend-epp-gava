@@ -10,6 +10,7 @@ test("SSOMA and document lists use the shared list primitives", () => {
   for (const file of [
     "src/modules/SSOMA/SsomaTalks.tsx",
     "src/modules/DocumentExpirations/DocumentExpirations.tsx",
+    "src/modules/Emergencies/EmergencyTable.tsx",
   ]) {
     const source = read(file);
     assert.match(source, /PageHeader/);

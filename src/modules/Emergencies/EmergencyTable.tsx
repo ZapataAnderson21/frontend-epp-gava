@@ -1,10 +1,12 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { AddButton } from "../../common/button";
 import SeeButton from "../../common/button/SeeButton";
 import { ErrorMessage } from "../../common/error";
+import { ListToolbar, PageHeader, SearchInput } from "../../common/list";
 import { LoadingSkeletonTable } from "../../common/loading";
 import { Table } from "../../common/table";
+import Select from "../../components/Select";
 import { emergencyApi } from "../../data/apiUrl";
 import type { EmergencyType } from "../../data/types";
 import { useFetch } from "../../hooks";
@@ -22,6 +24,8 @@ const bgStatusColor: Record<string, string> = {
 };
 
 export default function EmergencyTable() {
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
   const [searchParams] = useSearchParams();
   const { id: routeProjectId } = useParams<{ id: string }>();
 
@@ -103,14 +107,22 @@ export default function EmergencyTable() {
     }
   };
 
+  const header = (
+    <PageHeader
+      title="Emergencias"
+      action={
+        <AddButton
+          label="Nueva emergencia"
+          onClick={navigateToNewProject}
+        />
+      }
+    />
+  );
+
   if (loading) {
     return (
       <div className="flex flex-col max-w-full w-full gap-6">
-        <div className="flex w-full justify-end">
-          <div className="w-fit">
-            <AddButton onClick={navigateToNewProject} />
-          </div>
-        </div>
+        {header}
         <LoadingSkeletonTable />
       </div>
     );
@@ -119,11 +131,7 @@ export default function EmergencyTable() {
   if (error) {
     return (
       <div className="flex flex-col max-w-full w-full gap-6">
-        <div className="flex w-full justify-end">
-          <div className="w-fit">
-            <AddButton onClick={navigateToNewProject} />
-          </div>
-        </div>
+        {header}
         <ErrorMessage errorMessage={error} />
       </div>
     );
@@ -132,11 +140,7 @@ export default function EmergencyTable() {
   if (!emergencies?.length) {
     return (
       <div className="flex flex-col max-w-full w-full gap-6">
-        <div className="flex w-full justify-end">
-          <div className="w-fit">
-            <AddButton onClick={navigateToNewProject} />
-          </div>
-        </div>
+        {header}
         <div className="text-gray-500">No hay emergencias disponibles.</div>
       </div>
     );
@@ -147,15 +151,60 @@ export default function EmergencyTable() {
     projectName: e.project?.name ?? "Sin proyecto",
     userName: e.user?.name ?? "Sin responsable",
   }));
+  const normalizedSearch = search.trim().toLocaleLowerCase();
+  const filteredEmergencies = processedEmergencies.filter((emergency) => {
+    const matchesSearch =
+      !normalizedSearch ||
+      emergency.title.toLocaleLowerCase().includes(normalizedSearch) ||
+      emergency.projectName.toLocaleLowerCase().includes(normalizedSearch) ||
+      emergency.userName.toLocaleLowerCase().includes(normalizedSearch);
+    return (
+      matchesSearch &&
+      (!statusFilter || emergency.status === statusFilter)
+    );
+  });
 
   return (
     <div className="flex flex-col max-w-full w-full gap-6">
-      <div className="flex w-full justify-end">
-        <div className="w-fit">
-          <AddButton onClick={navigateToNewProject} />
+      {header}
+      <ListToolbar
+        search={
+          <SearchInput
+            value={search}
+            onChange={setSearch}
+            placeholder="Buscar por asunto, proyecto o responsable"
+            ariaLabel="Buscar emergencias"
+          />
+        }
+        filters={
+          <label className="flex min-w-44 flex-col gap-1 text-xs font-semibold text-gray-600">
+            Estado
+            <Select
+              name="emergencyStatusFilter"
+              value={statusFilter}
+              onChange={setStatusFilter}
+              options={[
+                { value: "", label: "Todos los estados" },
+                { value: "pending", label: "Pendientes" },
+                { value: "addressed", label: "Atendidas" },
+                { value: "rejected", label: "Rechazadas" },
+              ]}
+            />
+          </label>
+        }
+        hasActiveFilters={Boolean(search) || Boolean(statusFilter)}
+        onClear={() => {
+          setSearch("");
+          setStatusFilter("");
+        }}
+      />
+      {filteredEmergencies.length ? (
+        <Table<EmergencyType> data={filteredEmergencies} columns={columns} />
+      ) : (
+        <div className="rounded-md border border-dashed border-gray-300 p-8 text-center text-gray-500">
+          No hay emergencias que coincidan con los filtros.
         </div>
-      </div>
-      <Table<EmergencyType> data={processedEmergencies} columns={columns} />
+      )}
     </div>
   );
 }

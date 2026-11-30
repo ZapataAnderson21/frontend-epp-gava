@@ -26,7 +26,9 @@ test("area pages reuse the existing catalog engine and shared UI", () => {
   const page = read("src/modules/Elements/CatalogAreaPage.tsx");
   assert.match(page, /ElementTable/);
   assert.match(page, /<Panel>/);
-  assert.match(page, /HeaderPanel/);
+  assert.match(page, /PageHeader/);
+  assert.match(page, /ListToolbar/);
+  assert.match(page, /SearchInput/);
   assert.match(page, /DeleteConfirmDialog/);
   assert.match(page, /element\.controlType === "consumable"/);
   assert.match(page, /inventory\.manage/);
