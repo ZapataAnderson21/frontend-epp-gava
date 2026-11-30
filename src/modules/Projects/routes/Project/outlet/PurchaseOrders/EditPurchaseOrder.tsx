@@ -408,6 +408,87 @@ function EditPurchaseOrderForm() {
     return { ok: msgs.length === 0, msgs, fieldErrors };
   };
 
+  const updatePurchaseOrder = async () => {
+    const body = {
+      code,
+      deliveryLocation,
+      destination,
+      paymentConditions,
+      generalConditions: generalConditions.join("| "),
+      qualityConditions: qualityConditions.join("| "),
+      paymentMethod,
+      saleAmount: roundMoney(sale_amount + roundMoney(sale_amount * 0.18)),
+      purchaseAmount: purchase_amount,
+      carePerson,
+      dniCarePerson,
+      observations,
+      supplierId: Number(supplierId),
+      quotation,
+      purchaseOrderType,
+    };
+
+    const resp = await execute(
+      `${purchaseOrderApi}${purchaseOrderId}`,
+      "PATCH",
+      body,
+    );
+    if (resp.statusCode < 200 || resp.statusCode >= 300) {
+      throw new Error(
+        resp.message || "No se pudo actualizar la orden de compra.",
+      );
+    }
+
+    const originalIds = new Set<number>(
+      (resourcePurchaseOrders || []).map((r) => r.resourcePurchaseOrderId),
+    );
+    const keptIds = new Set<number>(
+      rpoIds.filter((id): id is number => id !== null),
+    );
+
+    for (const originalId of originalIds) {
+      if (!keptIds.has(originalId)) {
+        const deleted = await execute(
+          `${resourcePurchaseOrderApi}${originalId}`,
+          "DELETE",
+        );
+        if (deleted.statusCode < 200 || deleted.statusCode >= 300) {
+          throw new Error("Hubo errores al eliminar algunos ítems.");
+        }
+      }
+    }
+
+    for (let i = 0; i < items.length; i++) {
+      const row = items[i];
+      const id = rpoIds[i] ?? null;
+      const payload = {
+        resourceId: Number(row.resourceId),
+        purchaseOrderId: Number(purchaseOrderId),
+        orderNumber: Number(row.orderNumber),
+        quantity: Number(row.quantity) || 0,
+        unitSalesPrice: Number(row.unitSalesPrice) || 0,
+        unitPurchasePrice: Number(row.unitPurchasePrice) || 0,
+      };
+
+      const itemResponse = id
+        ? await execute(
+            `${resourcePurchaseOrderApi}${id}`,
+            "PATCH",
+            payload,
+          )
+        : await execute(resourcePurchaseOrderApi, "POST", payload);
+      if (itemResponse.statusCode < 200 || itemResponse.statusCode >= 300) {
+        throw new Error(
+          id
+            ? "Hubo errores al actualizar algunos ítems."
+            : "Hubo errores al crear algunos ítems.",
+        );
+      }
+    }
+
+    await draft.complete();
+    return resp;
+  };
+
   // ---- submit ----
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -417,10 +498,8 @@ function EditPurchaseOrderForm() {
       return;
     }
 
-    // Validación local
     const { ok, msgs, fieldErrors } = validateAndCollect();
 
-    // Sincronizar errores a los inputs
     setErrorSupplier(fieldErrors.supplier);
     setErrorPaymentMethod(fieldErrors.paymentMethod);
     setErrorPaymentConditions(fieldErrors.paymentConditions);
@@ -442,100 +521,6 @@ function EditPurchaseOrderForm() {
       return;
     }
 
-    const updatePurchaseOrder = async () => {
-      // 1) Actualizar cabecera OC
-      const body = {
-        code,
-        deliveryLocation,
-        destination,
-        paymentConditions,
-        generalConditions: generalConditions.join("| "),
-        qualityConditions: qualityConditions.join("| "),
-        paymentMethod,
-        saleAmount: roundMoney(sale_amount + roundMoney(sale_amount * 0.18)),
-        purchaseAmount: purchase_amount,
-        carePerson,
-        dniCarePerson,
-        observations,
-        supplierId: Number(supplierId),
-        quotation,
-        purchaseOrderType,
-      };
-
-      const resp = await execute(
-        `${purchaseOrderApi}${purchaseOrderId}`,
-        "PATCH",
-        body,
-      );
-      if (resp.statusCode < 200 || resp.statusCode >= 300) {
-        throw new Error(
-          resp.message || "No se pudo actualizar la orden de compra.",
-        );
-      }
-
-      // 2) Sincronizar ítems (POST/PATCH/DELETE)
-      const originalIds = new Set<number>(
-        (resourcePurchaseOrders || []).map((r) => r.resourcePurchaseOrderId),
-      );
-      const keptIds = new Set<number>(
-        rpoIds.filter((id): id is number => id !== null),
-      );
-
-      // Eliminar primero las filas quitadas para liberar su resourceId antes
-      // de que una fila nueva o reordenada intente utilizarlo.
-      for (const originalId of originalIds) {
-        if (!keptIds.has(originalId)) {
-          const deleted = await execute(
-            `${resourcePurchaseOrderApi}${originalId}`,
-            "DELETE",
-          );
-          if (deleted.statusCode < 200 || deleted.statusCode >= 300) {
-            throw new Error("Hubo errores al eliminar algunos ítems.");
-          }
-        }
-      }
-
-      // Crear/actualizar los actuales
-      for (let i = 0; i < items.length; i++) {
-        const row = items[i];
-        const id = rpoIds[i] ?? null;
-
-        const payload = {
-          resourceId: Number(row.resourceId),
-          purchaseOrderId: Number(purchaseOrderId),
-          orderNumber: Number(row.orderNumber),
-          quantity: Number(row.quantity) || 0,
-          unitSalesPrice: Number(row.unitSalesPrice) || 0,
-          unitPurchasePrice: Number(row.unitPurchasePrice) || 0,
-        };
-
-        if (id) {
-          // PATCH existente
-          const upd = await execute(
-            `${resourcePurchaseOrderApi}${id}`,
-            "PATCH",
-            payload,
-          );
-          if (upd.statusCode < 200 || upd.statusCode >= 300) {
-            throw new Error("Hubo errores al actualizar algunos ítems.");
-          }
-        } else {
-          // POST nuevo
-          const crt = await execute(
-            `${resourcePurchaseOrderApi}`,
-            "POST",
-            payload,
-          );
-          if (crt.statusCode < 200 || crt.statusCode >= 300) {
-            throw new Error("Hubo errores al crear algunos ítems.");
-          }
-        }
-      }
-
-      await draft.complete();
-      return resp;
-    };
-
     setSubmitting(true);
     void toast.promise(updatePurchaseOrder(), {
       loading: "Actualizando orden de compra...",
@@ -548,7 +533,12 @@ function EditPurchaseOrderForm() {
   };
 
   const handleAuthorize = async () => {
-    // Validar antes de autorizar
+    if (submitting) return;
+    if (draft.status === "conflict" || draft.status === "invalid") {
+      toast.error("Resuelve el aviso del borrador antes de autorizar la orden.");
+      return;
+    }
+
     const { ok, msgs, fieldErrors } = validateAndCollect();
 
     setErrorSupplier(fieldErrors.supplier);
@@ -572,19 +562,30 @@ function EditPurchaseOrderForm() {
       return;
     }
 
-    toast.promise(
-      execute(`${purchaseOrderApi}${purchaseOrderId}`, "PATCH", {
-        status: "authorized",
-      }),
-      {
-        loading: "Autorizando orden de compra...",
-        success: (result) => {
-          setTimeout(() => navigateToPurchaseOrders(), 1200);
-          return result.message || "Orden de compra autorizada con éxito";
-        },
-        error: (err) => err.message || "Error al autorizar la orden de compra",
+    const saveAndAuthorize = async () => {
+      await updatePurchaseOrder();
+      const result = await execute(
+        `${purchaseOrderApi}${purchaseOrderId}`,
+        "PATCH",
+        { status: "authorized" },
+      );
+      if (result.statusCode < 200 || result.statusCode >= 300) {
+        throw new Error(result.message || "No se pudo autorizar la orden.");
+      }
+      return result;
+    };
+
+    setSubmitting(true);
+    void toast.promise(saveAndAuthorize(), {
+      loading: "Guardando y autorizando orden de compra...",
+      success: (result) => {
+        setTimeout(() => navigateToPurchaseOrders(), 1200);
+        return (
+          result.message || "Orden de compra guardada y autorizada con éxito"
+        );
       },
-    );
+      error: (err) => err.message || "Error al guardar y autorizar la orden",
+    }).catch(() => setSubmitting(false));
   };
 
   const { execute: duplicatePurchaseOrder, loading: isDuplicating } =
