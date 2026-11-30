@@ -46,6 +46,7 @@ Standardize administrative list headers, search inputs, filters, and primary cre
   - Add focused source/contract tests appropriate to the existing frontend harness.
   - Checks: `npm run test:list-toolbars` (2/2 passed); `npm run build` (passed; existing large-chunk warning only).
   - Evidence: observed RED before implementation because the shared component files did not exist; GREEN after adding the three primitives and barrel export.
+  - Commit: `41f4b3c` (`feat(ui): add reusable administrative list toolbars`).
 
 - [ ] **ALT-02 — Standardize core directories**
   - Apply the shared pattern to projects, clients, suppliers, users, workers, resources, and useful inventory/catalog lists.
@@ -70,5 +71,5 @@ Standardize administrative list headers, search inputs, filters, and primary cre
 ## Progress
 
 - Current task: ALT-02 — Standardize core directories.
-- Running authored line count: pending ALT-01 work-unit commit accounting.
+- Running authored line count: 233 lines after ALT-01.
 - Next step: migrate core directory list pages to the shared primitives while preserving server pagination, permissions, and row actions.
