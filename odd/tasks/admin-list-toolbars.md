@@ -73,13 +73,17 @@ Standardize administrative list headers, search inputs, filters, and primary cre
   - Responsive readback: all migrated controls wrap through `ListToolbar`; checkbox/radio inputs are explicitly excluded from the 40 px text-control height rule.
   - Commit: `bebbb48` (`feat(ui): standardize operational list toolbars`).
 
-- [ ] **ALT-05 — Complete global audit and regression verification**
+- [x] **ALT-05 — Complete global audit and regression verification**
   - Record modified, unchanged, and intentionally excluded views.
   - Verify combined search/filter behavior, pagination reset, creation actions, TypeScript, production build, and affected focused suites.
-  - Checks: final audit matrix; frontend build; applicable backend tests/build if endpoint support changed.
+  - Audit matrix — modified: projects, clients, suppliers, users, workers, resources, inventory catalogs, quotations, global/project purchase orders, global/project requirements, project incomes, petty cash, SSOMA talks, document expirations, emergencies, weekly payroll periods, STAFF periods/people, monthly evaluation periods, and the work-clothing page header.
+  - Audit matrix — intentionally unchanged: detail/create/edit pages, dashboards, modal-only search pickers, the general weekly payroll editor/grid, project payroll operational grids, work-clothing tab workflows, the project detail shell, and the unused legacy nested purchase-order wrapper.
+  - Checks: all four toolbar contract suites passed; table-actions, inventory/SSOMA, SSOMA, STAFF payroll, and work-clothing suites passed; `npm run build` passed with the existing large-chunk warning; `npm run lint` passed with 0 errors and 14 pre-existing warnings.
+  - Evidence: Emergencies now uses the shared header and toolbar, supports combined case-insensitive search/status filtering, keeps project-aware creation routing, and preserves row actions.
+  - Commit: `c2396bc` (`feat(ui): complete administrative toolbar audit`).
 
 ## Progress
 
-- Current task: ALT-05 — Complete global audit and regression verification.
-- Running authored line count: 1,757 lines after ALT-04 (1,374 + 383).
-- Next step: finish the audit matrix, verify every migrated contract and full build, and record intentionally unchanged specialized views.
+- Current task: frontend feature complete; backend endpoint support remains tracked separately.
+- Running authored line count: 1,864 lines after ALT-05 (1,757 + 107).
+- Next step: complete the backend endpoint audit and the confirmed project-type filter support.
