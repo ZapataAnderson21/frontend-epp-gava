@@ -1,7 +1,8 @@
 import { useState } from "react";
 import toast, { Toaster } from "react-hot-toast";
 import AddButton from "../../common/button/AddButton";
-import { HeaderPanel, Panel } from "../../common/panel";
+import { PageHeader } from "../../common/list";
+import { Panel } from "../../common/panel";
 import { DeleteConfirmDialog } from "../../components";
 import { workerApi } from "../../data/apiUrl";
 import type { Worker as WorkerData } from "../../data/types";
@@ -62,11 +63,17 @@ export default function Workers() {
 
   return (
     <Panel>
-      <HeaderPanel name={"Trabajadores"}>
-        {hasPermission && (
-          <AddButton onClick={() => setShowRightPanel("new")} />
-        )}
-      </HeaderPanel>
+      <PageHeader
+        title="Trabajadores"
+        action={
+          hasPermission ? (
+            <AddButton
+              label="Añadir trabajador"
+              onClick={() => setShowRightPanel("new")}
+            />
+          ) : undefined
+        }
+      />
       <WorkerTable
         reFetch={reFetch}
         onSee={handleSeeDetail}

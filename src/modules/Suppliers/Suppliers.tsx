@@ -2,7 +2,8 @@ import { useNavigate } from "react-router-dom";
 import Permission from "../../common/auth/Permission";
 import AddButton from "../../common/button/AddButton";
 import { ErrorMessage } from "../../common/error";
-import { HeaderPanel, Panel } from "../../common/panel";
+import { PageHeader } from "../../common/list";
+import { Panel } from "../../common/panel";
 import { useCurrentUser } from "../../hooks";
 import SupplierTable from "./SupplierTable";
 
@@ -19,9 +20,15 @@ export default function Suppliers() {
       }
     >
       <Panel>
-        <HeaderPanel name={`PROVEEDORES`}>
-          <AddButton onClick={() => navigate(`/admin/suppliers/new`)} />
-        </HeaderPanel>
+        <PageHeader
+          title="Proveedores"
+          action={
+            <AddButton
+              label="Añadir proveedor"
+              onClick={() => navigate(`/admin/suppliers/new`)}
+            />
+          }
+        />
 
         <SupplierTable />
       </Panel>

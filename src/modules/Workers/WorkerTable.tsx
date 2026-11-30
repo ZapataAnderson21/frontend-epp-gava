@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { DeleteButton, EditButton, SeeButton } from "../../common/button";
 import { ErrorMessage } from "../../common/error";
+import { ListToolbar, SearchInput } from "../../common/list";
 import { LoadingSkeletonTable } from "../../common/loading";
 import type { PaginatedData } from "../../common/table";
 import { Table } from "../../common/table";
@@ -155,23 +156,33 @@ export default function WorkerTable({
         ))}
       </div>
 
-      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <input
-          type="search"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder="Buscar por nombre, DNI, teléfono o correo"
-          className="w-full rounded-md border border-gray-300 px-4 py-2 text-xs font-semibold outline-none focus:border-[#0047a3] md:max-w-md"
-        />
-
-        <Select
-          name="workerTypeFilter"
-          value={workerTypeFilter}
-          onChange={setWorkerTypeFilter}
-          className="max-w-xs text-xs font-semibold"
-          options={workerTypeOptions}
-        />
-      </div>
+      <ListToolbar
+        search={
+          <SearchInput
+            value={search}
+            onChange={setSearch}
+            placeholder="Buscar por nombre, DNI, teléfono o correo"
+            ariaLabel="Buscar trabajadores"
+          />
+        }
+        filters={
+          <label className="flex min-w-48 flex-col gap-1 text-xs font-semibold text-gray-600">
+            Tipo
+            <Select
+              name="workerTypeFilter"
+              value={workerTypeFilter}
+              onChange={setWorkerTypeFilter}
+              className="text-xs font-semibold"
+              options={workerTypeOptions}
+            />
+          </label>
+        }
+        hasActiveFilters={Boolean(search) || workerTypeFilter !== "all"}
+        onClear={() => {
+          setSearch("");
+          setWorkerTypeFilter("all");
+        }}
+      />
 
       {workers.length ? (
         <Table<Worker>

@@ -1,7 +1,8 @@
-import { useMemo, useState } from "react";
+import { type ReactNode, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { DeleteButton, EditButton } from "../../common/button";
 import { ErrorMessage } from "../../common/error";
+import { ListToolbar, SearchInput } from "../../common/list";
 import { LoadingSkeletonTable } from "../../common/loading";
 import { Table } from "../../common/table";
 import { DeleteConfirmDialog } from "../../components";
@@ -10,7 +11,11 @@ import type { Resource } from "../../data/types";
 import { useApiAction, useDebouncedValue, usePaginatedFetch } from "../../hooks";
 import toast from "react-hot-toast";
 
-export default function ResourceTable() {
+interface ResourceTableProps {
+  actions?: ReactNode;
+}
+
+export default function ResourceTable({ actions }: ResourceTableProps) {
   const [search, setSearch] = useState("");
   const [resourceToDelete, setResourceToDelete] = useState<Resource | null>(null);
   const debouncedSearch = useDebouncedValue(search);
@@ -91,13 +96,18 @@ export default function ResourceTable() {
 
   return (
     <div className="flex w-full min-w-0 flex-col gap-4">
-      <input
-        type="search"
-        value={search}
-        onChange={(event) => setSearch(event.target.value)}
-        placeholder="Buscar por nombre, descripción, categoría o unidad"
-        aria-label="Buscar recursos"
-        className="w-full rounded-md border border-gray-300 px-4 py-2 text-xs font-semibold outline-none focus:border-[#0047a3] md:max-w-lg"
+      <ListToolbar
+        search={
+          <SearchInput
+            value={search}
+            onChange={setSearch}
+            placeholder="Buscar por nombre, descripción, categoría o unidad"
+            ariaLabel="Buscar recursos"
+          />
+        }
+        actions={actions}
+        hasActiveFilters={Boolean(search)}
+        onClear={() => setSearch("")}
       />
 
       {processedResources.length ? (

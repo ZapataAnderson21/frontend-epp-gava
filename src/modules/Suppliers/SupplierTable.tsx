@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { EditButton } from "../../common/button";
 import { ErrorMessage } from "../../common/error";
+import { ListToolbar, SearchInput } from "../../common/list";
 import { LoadingSkeletonTable } from "../../common/loading";
 import { Table } from "../../common/table";
 import { supplierApi } from "../../data/apiUrl";
@@ -51,13 +52,17 @@ export default function SupplierTable() {
 
   return (
     <div className="flex w-full min-w-0 flex-col gap-4">
-      <input
-        type="search"
-        value={search}
-        onChange={(event) => setSearch(event.target.value)}
-        placeholder="Buscar por proveedor, abreviatura, contacto, documento, teléfono o correo"
-        aria-label="Buscar proveedores"
-        className="w-full rounded-md border border-gray-300 px-4 py-2 text-xs font-semibold outline-none focus:border-[#0047a3] md:max-w-lg"
+      <ListToolbar
+        search={
+          <SearchInput
+            value={search}
+            onChange={setSearch}
+            placeholder="Buscar por proveedor, abreviatura, contacto, documento, teléfono o correo"
+            ariaLabel="Buscar proveedores"
+          />
+        }
+        hasActiveFilters={Boolean(search)}
+        onClear={() => setSearch("")}
       />
 
       {suppliers.length ? (

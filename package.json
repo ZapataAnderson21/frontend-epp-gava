@@ -15,6 +15,7 @@
     "test:ssoma-requests": "node --test scripts/test-ssoma-request-phase6-1.cjs",
     "test:table-actions": "node --test scripts/test-table-actions-ghost.cjs",
     "test:list-toolbars": "node --test scripts/test-list-toolbars.cjs",
+    "test:core-list-toolbars": "node --test scripts/test-core-list-toolbars.cjs",
     "preview": "vite preview"
   },
   "dependencies": {

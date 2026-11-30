@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { EditButton } from "../../common/button";
 import { ErrorMessage } from "../../common/error";
+import { ListToolbar, SearchInput } from "../../common/list";
 import { LoadingSkeletonTable } from "../../common/loading";
 import { Table } from "../../common/table";
 import { clientApi } from "../../data/apiUrl";
@@ -58,13 +59,17 @@ export default function ClientTable() {
 
   return (
     <div className="flex w-full min-w-0 flex-col gap-4">
-      <input
-        type="search"
-        value={search}
-        onChange={(event) => setSearch(event.target.value)}
-        placeholder="Buscar por razón social, contacto, RUC, teléfono o correo"
-        aria-label="Buscar clientes"
-        className="w-full rounded-md border border-gray-300 px-4 py-2 text-xs font-semibold outline-none focus:border-[#0047a3] md:max-w-lg"
+      <ListToolbar
+        search={
+          <SearchInput
+            value={search}
+            onChange={setSearch}
+            placeholder="Buscar por razón social, contacto, RUC, teléfono o correo"
+            ariaLabel="Buscar clientes"
+          />
+        }
+        hasActiveFilters={Boolean(search)}
+        onClear={() => setSearch("")}
       />
       {clients.length ? (
         <Table<Client>

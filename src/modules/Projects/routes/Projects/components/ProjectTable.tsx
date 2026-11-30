@@ -1,5 +1,9 @@
 import { useNavigate } from "react-router-dom";
-import { useCurrentUser, usePaginatedFetch } from "../../../../../hooks";
+import {
+  useCurrentUser,
+  useDebouncedValue,
+  usePaginatedFetch,
+} from "../../../../../hooks";
 
 import { EditButton, SeeButton } from "../../../../../common/button";
 import { ErrorMessage } from "../../../../../common/error";
@@ -13,6 +17,7 @@ import StatusTag from "./StatusTag";
 import { getProjectTypeLabel } from "../../../projectTypes";
 
 interface ProjectTableProps {
+  search: string;
   statusFilter: string;
   typeFilter: string;
 }
@@ -23,11 +28,13 @@ export const statusColor = {
 };
 
 export default function ProjectTable({
+  search,
   statusFilter,
   typeFilter,
 }: ProjectTableProps) {
   const navigate = useNavigate();
   const { user } = useCurrentUser();
+  const debouncedSearch = useDebouncedValue(search);
 
   const {
     items: projects,
@@ -38,6 +45,7 @@ export default function ProjectTable({
     setPageSize,
   } = usePaginatedFetch<Project>(`${projectApi}paginated`, {
     params: {
+      search: debouncedSearch,
       status: statusFilter !== "all" ? statusFilter : undefined,
       type: typeFilter !== "all" ? typeFilter : undefined,
       order: "desc",

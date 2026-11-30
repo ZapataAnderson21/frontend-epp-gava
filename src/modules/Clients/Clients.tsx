@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { AddButton } from "../../common/button";
-import { HeaderPanel, Panel } from "../../common/panel";
+import { PageHeader } from "../../common/list";
+import { Panel } from "../../common/panel";
 import ClientTable from "./ClientTable";
 
 export default function Clients() {
@@ -8,9 +9,15 @@ export default function Clients() {
 
   return (
     <Panel>
-      <HeaderPanel name="CLIENTES">
-        <AddButton onClick={() => navigate("/admin/clients/new")} />
-      </HeaderPanel>
+      <PageHeader
+        title="Clientes"
+        action={
+          <AddButton
+            label="Añadir cliente"
+            onClick={() => navigate("/admin/clients/new")}
+          />
+        }
+      />
 
       <ClientTable />
     </Panel>

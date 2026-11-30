@@ -2,8 +2,9 @@ import { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { AddButton, DeleteButton } from "../../common/button";
 import { ErrorMessage } from "../../common/error";
+import { ListToolbar, PageHeader, SearchInput } from "../../common/list";
 import { LoadingSkeletonTable } from "../../common/loading";
-import { HeaderPanel, Panel } from "../../common/panel";
+import { Panel } from "../../common/panel";
 import { elementApi } from "../../data/apiUrl";
 import type {
   ElementCategoryType,
@@ -349,7 +350,25 @@ function InventoryContent({
   return (
     <Panel>
       <Toaster position="top-center" reverseOrder={false} />
-      <HeaderPanel name="Inventario SSOMA" />
+      <PageHeader
+        title="Inventario SSOMA"
+        action={
+          <AddButton
+            label={
+              activeTab === "fall" && epaView === "groups"
+                ? "Añadir grupo EPA"
+                : "Añadir recurso"
+            }
+            onClick={() =>
+              navigate(
+                activeTab === "fall" && epaView === "groups"
+                  ? "/admin/elements/fall-protection-groups/new"
+                  : `/admin/elements/new?family=${nextFamily}`,
+              )
+            }
+          />
+        }
+      />
 
       <div className="flex w-full flex-col gap-4">
         <p className="max-w-4xl text-xs text-gray-500">
@@ -386,7 +405,7 @@ function InventoryContent({
             })}
           </div>
 
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+          <div className="flex flex-col gap-3">
             <div>
               <h2 className="text-xl font-extrabold text-gray-900">
                 {activeTab === "fall" && epaView === "groups"
@@ -395,22 +414,19 @@ function InventoryContent({
                     ? `${activeTitle} - Elementos`
                     : activeTitle}
               </h2>
-              <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
-                <label className="text-xs font-bold text-gray-700" htmlFor="inventorySearch">
-                  Buscar
-                </label>
-                <input
-                  id="inventorySearch"
-                  type="text"
-                  value={searchTerm}
-                  onChange={(event) => setSearchTerm(event.target.value)}
-                  className="w-full max-w-sm rounded-md border border-gray-300 px-3 py-2 focus:outline-[#0047a3]"
-                  placeholder="Buscar por nombre, codigo o categoria"
-                />
-              </div>
             </div>
 
-            <div className="flex flex-wrap items-end gap-3">
+            <ListToolbar
+              search={
+                <SearchInput
+                  value={searchTerm}
+                  onChange={setSearchTerm}
+                  placeholder="Buscar por nombre, código o categoría"
+                  ariaLabel="Buscar en inventario SSOMA"
+                />
+              }
+              actions={
+                <>
               {activeTab === "fall" ? (
                 <button
                   type="button"
@@ -423,7 +439,11 @@ function InventoryContent({
                   Cambiar a {epaView === "groups" ? "ELEMENTOS" : "GRUPOS"}
                 </button>
               ) : null}
+                </>
+              }
 
+              filters={
+                <>
               {activeTab === "safety" ? (
                 <button
                   type="button"
@@ -482,17 +502,21 @@ function InventoryContent({
                   }))}
                 />
               )}
-
-              <AddButton
-                onClick={() =>
-                  navigate(
-                    activeTab === "fall" && epaView === "groups"
-                      ? "/admin/elements/fall-protection-groups/new"
-                      : `/admin/elements/new?family=${nextFamily}`,
-                  )
-                }
-              />
-            </div>
+                </>
+              }
+              hasActiveFilters={
+                Boolean(searchTerm) ||
+                familyFilter !== "all" ||
+                safetyTypeFilter !== "all" ||
+                epaCategoryFilter !== "all"
+              }
+              onClear={() => {
+                setSearchTerm("");
+                setFamilyFilter("all");
+                setSafetyTypeFilter("all");
+                setEpaCategoryFilter("all");
+              }}
+            />
           </div>
         </div>
 

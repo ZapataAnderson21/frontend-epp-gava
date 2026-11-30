@@ -3,8 +3,9 @@ import toast, { Toaster } from "react-hot-toast";
 import { useNavigate, useParams } from "react-router-dom";
 import { AddButton } from "../../common/button";
 import { ErrorMessage } from "../../common/error";
+import { ListToolbar, PageHeader, SearchInput } from "../../common/list";
 import { LoadingSkeletonTable } from "../../common/loading";
-import { HeaderPanel, Panel } from "../../common/panel";
+import { Panel } from "../../common/panel";
 import DeleteConfirmDialog from "../../components/DeleteConfirmDialog";
 import Select from "../../components/Select";
 import { elementApi } from "../../data/apiUrl";
@@ -149,8 +150,17 @@ export default function CatalogAreaPage({ area }: CatalogAreaPageProps) {
   return (
     <Panel>
       <Toaster position="top-center" reverseOrder={false} />
-      <HeaderPanel
-        name={area === "inventory" ? "Inventario" : "Recursos SSOMA"}
+      <PageHeader
+        title={area === "inventory" ? "Inventario" : "Recursos SSOMA"}
+        action={
+          <AddButton
+            label="Añadir recurso"
+            permission="inventory.manage"
+            onClick={() =>
+              navigate(`/admin/elements/new?family=${defaultFamily}&area=${area}`)
+            }
+          />
+        }
       />
 
       <main className="flex w-full min-w-0 flex-col gap-5">
@@ -199,51 +209,47 @@ export default function CatalogAreaPage({ area }: CatalogAreaPageProps) {
         </nav>
 
         <section className="flex flex-col gap-4 rounded-xl border border-gray-200 bg-white p-4 sm:p-5">
-          <header className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+          <header>
             <div>
               <h2 className="text-xl font-extrabold text-gray-900">
                 {activeLabel}
               </h2>
               <p className="mt-1 text-xs text-gray-500">{activeDescription}</p>
             </div>
-            <AddButton
-              label="Nuevo recurso"
-              permission="inventory.manage"
-              onClick={() =>
-                navigate(
-                  `/admin/elements/new?family=${defaultFamily}&area=${area}`,
-                )
-              }
-            />
           </header>
 
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-            <label className="flex w-full max-w-md flex-col gap-1 text-xs font-bold text-gray-700">
-              Buscar
-              <input
-                type="search"
+          <ListToolbar
+            search={
+              <SearchInput
                 value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                placeholder="Nombre, código, categoría, marca o modelo"
-                className="rounded-md border border-gray-300 px-3 py-2 text-sm outline-none focus:border-[#0047a3]"
+                onChange={setSearch}
+                placeholder="Buscar por nombre, código, categoría, marca o modelo"
+                ariaLabel="Buscar recursos del catálogo"
               />
-            </label>
-            {isSafetyGroup ? (
-              <label className="flex w-full max-w-xs flex-col gap-1 text-xs font-bold text-gray-700">
-                Tipo de control
-                <Select<SafetyControlFilter>
-                  name="safetyControl"
-                  value={safetyControl}
-                  onChange={setSafetyControl}
-                  options={[
-                    { value: "all", label: "Todos" },
-                    { value: "consumable", label: "Consumibles" },
-                    { value: "nonConsumable", label: "No consumibles" },
-                  ]}
-                />
-              </label>
-            ) : null}
-          </div>
+            }
+            filters={
+              isSafetyGroup ? (
+                <label className="flex min-w-48 flex-col gap-1 text-xs font-bold text-gray-700">
+                  Tipo de control
+                  <Select<SafetyControlFilter>
+                    name="safetyControl"
+                    value={safetyControl}
+                    onChange={setSafetyControl}
+                    options={[
+                      { value: "all", label: "Todos" },
+                      { value: "consumable", label: "Consumibles" },
+                      { value: "nonConsumable", label: "No consumibles" },
+                    ]}
+                  />
+                </label>
+              ) : undefined
+            }
+            hasActiveFilters={Boolean(search) || safetyControl !== "all"}
+            onClear={() => {
+              setSearch("");
+              setSafetyControl("all");
+            }}
+          />
 
           {filteredElements.length ? (
             <ElementTable

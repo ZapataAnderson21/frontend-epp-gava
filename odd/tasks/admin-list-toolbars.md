@@ -48,10 +48,13 @@ Standardize administrative list headers, search inputs, filters, and primary cre
   - Evidence: observed RED before implementation because the shared component files did not exist; GREEN after adding the three primitives and barrel export.
   - Commit: `41f4b3c` (`feat(ui): add reusable administrative list toolbars`).
 
-- [ ] **ALT-02 — Standardize core directories**
+- [x] **ALT-02 — Standardize core directories**
   - Apply the shared pattern to projects, clients, suppliers, users, workers, resources, and useful inventory/catalog lists.
   - Use specific creation labels and preserve current permissions/actions.
-  - Checks: focused toolbar contracts; build; server-pagination query verification.
+  - Checks: `npm run test:core-list-toolbars` (4/4 passed); `npm run build` (passed; existing large-chunk warning only); `npm run lint` (0 errors, 14 pre-existing warnings).
+  - Evidence: migrated projects, clients, suppliers, users, workers, resources, and inventory catalogs; project search now reaches the already-supported case-insensitive paginated query.
+  - Rationale: kept the directory/catalog migration in one coherent work unit despite 543 changed lines because the shared pattern and validation are identical across these tightly related list surfaces.
+  - Backend follow-up: the existing project `type` filter is sent by the frontend but not yet applied by the paginated backend endpoint; tracked for ALT-BE-02.
 
 - [ ] **ALT-03 — Standardize purchasing and request flows**
   - Apply the pattern to quotations, global/project purchase orders, requirements, and useful project financial lists.
@@ -70,6 +73,6 @@ Standardize administrative list headers, search inputs, filters, and primary cre
 
 ## Progress
 
-- Current task: ALT-02 — Standardize core directories.
-- Running authored line count: 233 lines after ALT-01.
-- Next step: migrate core directory list pages to the shared primitives while preserving server pagination, permissions, and row actions.
+- Current task: ALT-03 — Standardize purchasing and request flows.
+- Running authored line count: 776 lines after ALT-02 (233 + 543).
+- Next step: migrate quotation, purchase order, requirement, and useful project financial list toolbars without changing their actions or routes.

@@ -2,7 +2,8 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Permission from "../../common/auth/Permission";
 import AddButton from "../../common/button/AddButton";
-import { HeaderPanel, Panel } from "../../common/panel";
+import { PageHeader } from "../../common/list";
+import { Panel } from "../../common/panel";
 import { useCurrentUser } from "../../hooks";
 import UserTable from "./UserTable";
 
@@ -22,14 +23,18 @@ export default function Users() {
 
   return (
     <Panel>
-      <HeaderPanel name={`USUARIOS`}>
-        <Permission user={user} permission="users.manage">
-          <AddButton
-            permission="users.assignRole"
-            onClick={() => navigate("/admin/users/new")}
-          />
-        </Permission>
-      </HeaderPanel>
+      <PageHeader
+        title="Usuarios"
+        action={
+          <Permission user={user} permission="users.manage">
+            <AddButton
+              label="Añadir usuario"
+              permission="users.assignRole"
+              onClick={() => navigate("/admin/users/new")}
+            />
+          </Permission>
+        }
+      />
 
       <div className="mb-5 flex items-center gap-2 border-b border-gray-200">
         <button

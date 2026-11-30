@@ -3,7 +3,8 @@ import { useNavigate } from "react-router-dom";
 import Permission from "../../../../common/auth/Permission";
 import { AddButton } from "../../../../common/button";
 import { SelectForm } from "../../../../common/form";
-import { HeaderPanel, Panel } from "../../../../common/panel";
+import { ListToolbar, PageHeader, SearchInput } from "../../../../common/list";
+import { Panel } from "../../../../common/panel";
 import { useCurrentUser } from "../../../../hooks";
 import ProjectTable from "./components/ProjectTable";
 import { PROJECT_TYPE_FILTER_OPTIONS } from "../../projectTypes";
@@ -16,6 +17,7 @@ const statusOptions = [
 
 export default function Projects() {
   const { user } = useCurrentUser();
+  const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [typeFilter, setTypeFilter] = useState("all");
 
@@ -23,11 +25,32 @@ export default function Projects() {
 
   return (
     <Panel>
-      <HeaderPanel name={`PROYECTOS`}>
-        <div className="flex flex-wrap gap-2 justify-end w-full ">
+      <PageHeader
+        title="Proyectos"
+        action={
+          <Permission user={user} permission="projects.manage">
+            <AddButton
+              label="Añadir proyecto"
+              onClick={() => navigate("/admin/projects/new")}
+            />
+          </Permission>
+        }
+      />
+
+      <ListToolbar
+        search={
+          <SearchInput
+            value={search}
+            onChange={setSearch}
+            placeholder="Buscar por nombre, código, descripción o ubicación"
+            ariaLabel="Buscar proyectos"
+          />
+        }
+        filters={
+          <>
           <div className="w-fit">
             <SelectForm
-              label="Filtrar por"
+              label="Estado"
               name="statusFilter"
               value={statusFilter}
               onChange={(value) => {
@@ -50,17 +73,24 @@ export default function Projects() {
               directionRow={true}
             />
           </div>
-          <Permission user={user} permission="projects.manage">
-            <AddButton
-              onClick={() => {
-                navigate("/admin/projects/new");
-              }}
-            />
-          </Permission>
-        </div>
-      </HeaderPanel>
+          </>
+        }
+        hasActiveFilters={
+          Boolean(search) || statusFilter !== "all" || typeFilter !== "all"
+        }
+        clearLabel="Limpiar filtros"
+        onClear={() => {
+          setSearch("");
+          setStatusFilter("all");
+          setTypeFilter("all");
+        }}
+      />
 
-      <ProjectTable statusFilter={statusFilter} typeFilter={typeFilter} />
+      <ProjectTable
+        search={search}
+        statusFilter={statusFilter}
+        typeFilter={typeFilter}
+      />
     </Panel>
   );
 }
