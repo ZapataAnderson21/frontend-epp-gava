@@ -70,3 +70,30 @@ test("project rows use the shared editable badge and dedicated status endpoint",
   assert.match(config, /inactive/);
   assert.match(config, /completed/);
 });
+
+test("request rows preserve the backend transition matrix through shared badges", () => {
+  const table = read("src/modules/Requests/RequestTable.tsx");
+  const config = read("src/modules/Requests/requestStatusConfig.ts");
+
+  assert.match(table, /EditableStatusBadge/);
+  assert.match(table, /getRequestStatusOptions/);
+  assert.match(table, /currentUserId/);
+  assert.match(table, /\$\{requestApi\}\$\{requestId\}\/status/);
+  assert.match(table, /window\.confirm/);
+  assert.doesNotMatch(table, /components\/StatusTag/);
+  for (const status of [
+    "draft",
+    "inProgress",
+    "reviewed",
+    "approved",
+    "rejected",
+    "addressed",
+    "completed",
+  ]) {
+    assert.match(config, new RegExp(status));
+  }
+  assert.match(config, /requests\.review/);
+  assert.match(config, /requests\.approve/);
+  assert.match(config, /requests\.attend/);
+  assert.match(config, /requests\.manage/);
+});

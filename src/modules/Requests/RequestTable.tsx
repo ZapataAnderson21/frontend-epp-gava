@@ -4,13 +4,19 @@ import { EditButton } from "../../common/button";
 import SeeButton from "../../common/button/SeeButton";
 import { ErrorMessage } from "../../common/error";
 import { LoadingSkeletonTable } from "../../common/loading";
+import { EditableStatusBadge } from "../../common/status";
 import { Table } from "../../common/table";
 import { requestApi } from "../../data/apiUrl";
 import type { RequestType } from "../../data/types";
 import usePaginatedFetch from "../../hooks/usePaginatedFetch";
 import { useApiAction } from "../../hooks/useApiAction";
+import { useCurrentUser } from "../../hooks";
 import { useAccess } from "../../permissions/AccessProvider";
-import StatusTag, { type RequestStatusValue } from "./components/StatusTag";
+import {
+  getRequestStatusMetadata,
+  getRequestStatusOptions,
+  type RequestStatusValue,
+} from "./requestStatusConfig";
 
 interface RequestTableProps {
   filter: string;
@@ -19,7 +25,12 @@ interface RequestTableProps {
   search?: string;
 }
 
-export default function RequestTable({ filter, projectId, requestKind, search }: RequestTableProps) {
+export default function RequestTable({
+  filter,
+  projectId,
+  requestKind,
+  search,
+}: RequestTableProps) {
   const {
     items: requests,
     pagination,
@@ -39,12 +50,13 @@ export default function RequestTable({ filter, projectId, requestKind, search }:
     extraDeps: [filter, projectId, requestKind, search],
   });
 
-  const { execute: updateRequestStatus } = useApiAction<unknown>();
+  const { execute: updateRequestStatus, loading: savingStatus } =
+    useApiAction<unknown>();
 
   const navigate = useNavigate();
   const { can } = useAccess();
-  const canEditRequestStatus =
-    can("requests.review") || can("requests.approve") || can("requests.attend");
+  const { user } = useCurrentUser();
+  const currentUserId = user?.userId;
 
   const navigateToRequest = (requestId: number) => {
     if (projectId) {
@@ -110,12 +122,36 @@ export default function RequestTable({ filter, projectId, requestKind, search }:
       label: "Estado",
       width: "8rem",
       render: (row: RequestType) => {
+        const metadata = getRequestStatusMetadata(row.status);
+        const options = getRequestStatusOptions(row.status, {
+          requesterId: row.userId,
+          currentUserId,
+          can,
+        });
+
         return (
-          <StatusTag
-            status={row.status}
-            editable={canEditRequestStatus && row.status !== "Completada"}
-            onStatusChange={(newStatus) =>
-              handleStatusChange(row.requestId, newStatus)
+          <EditableStatusBadge
+            label={metadata.label}
+            variant={metadata.variant}
+            options={options}
+            disabled={options.length === 0}
+            disabledReason={
+              options.length === 0
+                ? "No hay transiciones disponibles para tu permiso y este estado."
+                : undefined
+            }
+            loading={savingStatus}
+            ariaLabel={`Cambiar estado del requerimiento ${row.requestId}`}
+            confirmChange={(option) =>
+              !["rejected", "completed"].includes(option.value) ||
+              window.confirm(
+                option.value === "completed"
+                  ? "¿Confirmas la recepción total? Esta acción ingresará los elementos al inventario del proyecto."
+                  : "¿Confirmas que deseas rechazar este requerimiento?",
+              )
+            }
+            onChange={(option) =>
+              handleStatusChange(row.requestId, option.value)
             }
           />
         );
