@@ -20,6 +20,7 @@
     "test:operations-list-toolbars": "node --test scripts/test-operations-list-toolbars.cjs",
     "test:page-action-hierarchy": "node --test scripts/test-page-action-hierarchy.cjs",
     "test:dashboard-skeletons": "node --test scripts/test-dashboard-skeletons.cjs",
+    "test:status-badges": "node --test scripts/test-status-badges.cjs",
     "preview": "vite preview"
   },
   "dependencies": {
