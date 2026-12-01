@@ -53,3 +53,20 @@ test("shared status barrel exports both badge variants", () => {
   assert.match(source, /StatusBadge/);
   assert.match(source, /EditableStatusBadge/);
 });
+
+test("project rows use the shared editable badge and dedicated status endpoint", () => {
+  const table = read(
+    "src/modules/Projects/routes/Projects/components/ProjectTable.tsx",
+  );
+  const config = read("src/modules/Projects/projectStatusConfig.ts");
+
+  assert.match(table, /EditableStatusBadge/);
+  assert.match(table, /projects\.manage/);
+  assert.match(table, /\$\{projectApi\}\$\{projectId\}\/status/);
+  assert.match(table, /refetch/);
+  assert.match(table, /window\.confirm/);
+  assert.doesNotMatch(table, /\.\/StatusTag/);
+  assert.match(config, /active/);
+  assert.match(config, /inactive/);
+  assert.match(config, /completed/);
+});
