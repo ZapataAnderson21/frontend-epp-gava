@@ -61,10 +61,14 @@ Standardize status presentation across SIR GAVA administrative tables and enable
   - Evidence: the backend now permits only `pending → authorized|cancelled` and `authorized → delivered|cancelled`; delivered and cancelled are final. Both order tables derive the same options from permissions, confirm cancellation/delivery, keep the previous value on server rejection, and retain notification side effects.
   - Commits: backend `f073f40` (`feat(purchases): enforce purchase order status transitions`); frontend `ad57f59` (`feat(purchases): standardize editable order statuses`).
 
-- [ ] **GES-05 — Reconcile and migrate Quotation statuses safely**
+- [x] **GES-05 — Reconcile and migrate Quotation statuses safely**
   - Align frontend presentation values with the actual backend/Prisma enum without changing stored data.
   - Apply shared badges while preserving the current workflow; do not invent a stricter transition graph where none is defined.
   - Record backend transition-policy hardening as pending if current evidence remains insufficient.
+  - Checks: quotation contracts (5/5), shared status contracts (7/7), and frontend production build passed; Vite reported only the existing large-chunk warning.
+  - Evidence: frontend types and selectors now use the backend values `draft`, `sent`, `approved`, and `accepted`; list and detail views use shared badges. The existing unrestricted status workflow remains permission-gated by `quotations.manage` because no authoritative transition matrix or side effects exist in backend code.
+  - Pending: define a backend quotation transition policy before restricting destinations or declaring final states.
+  - Commit: `3edc7a3` (`feat(quotations): align and standardize status badges`).
 
 - [ ] **GES-06 — Standardize verified operational status surfaces**
   - Apply shared informational badges to Emergencies, Work Clothing dispatches/returns/deliveries, monthly evaluation periods/workers, and purchase-order dashboard summaries.
@@ -80,6 +84,6 @@ Standardize status presentation across SIR GAVA administrative tables and enable
 
 ## Progress
 
-- Current task: GES-05.
-- Running authored line count: 1,537.
-- Next step: reconcile the quotation enum mismatch and migrate quotation status presentation without inventing transitions.
+- Current task: GES-06.
+- Running authored line count: 1,825.
+- Next step: migrate verified operational status surfaces to informational shared badges while preserving their specialized actions.
