@@ -38,6 +38,7 @@ Replace Morayma Lloja Fernandez with Angi Gonzales Cotrina as the Purchase Order
   - Change the Prisma default and add the bounded existing-row migration.
   - Evidence: the application and PDF now show Angi twice—Elaboración and Seguimiento y Control—while the migration changes only records whose `logisticsManager` exactly matches the previous name.
   - Backend commit: `16a5eb0` (`fix(purchases): update follow-up responsible`).
+  - Frontend commit: `e506601` (`fix(purchases): update follow-up responsible`).
 
 - [x] **POR-03 — Validate and close**
   - Run focused frontend/backend tests and both builds.
