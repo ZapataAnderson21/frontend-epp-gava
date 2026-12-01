@@ -36,7 +36,11 @@ test("commercial tables reuse shared search and toolbar primitives", () => {
 
 test("request filters use specific labels and conditional clearing", () => {
   const source = read("src/modules/Requests/Requests.tsx");
-  assert.match(source, /label="Estado"/);
+  assert.equal(
+    source.match(/className="flex flex-col gap-1 text-xs text-gray-700"/g)
+      ?.length,
+    2,
+  );
   assert.match(source, /hasActiveFilters/);
   assert.match(source, /SearchInput/);
 });

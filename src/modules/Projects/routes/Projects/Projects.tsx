@@ -2,9 +2,9 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Permission from "../../../../common/auth/Permission";
 import { AddButton } from "../../../../common/button";
-import { SelectForm } from "../../../../common/form";
 import { ListToolbar, PageHeader, SearchInput } from "../../../../common/list";
 import { Panel } from "../../../../common/panel";
+import { Select } from "../../../../components";
 import { useCurrentUser } from "../../../../hooks";
 import ProjectTable from "./components/ProjectTable";
 import { PROJECT_TYPE_FILTER_OPTIONS } from "../../projectTypes";
@@ -48,31 +48,31 @@ export default function Projects() {
         }
         filters={
           <>
-          <div className="w-fit">
-            <SelectForm
-              label="Estado"
-              name="statusFilter"
-              value={statusFilter}
-              onChange={(value) => {
-                const option = statusOptions.find((opt) => opt.value === value);
-                if (option) {
-                  setStatusFilter(option.value);
-                }
-              }}
-              options={statusOptions}
-              directionRow={true}
-            />
-          </div>
-          <div className="w-fit">
-            <SelectForm
-              label="Tipo"
-              name="typeFilter"
-              value={typeFilter}
-              onChange={setTypeFilter}
-              options={PROJECT_TYPE_FILTER_OPTIONS}
-              directionRow={true}
-            />
-          </div>
+            <label className="flex flex-col gap-1 text-xs text-gray-700">
+              Estado
+              <Select
+                name="statusFilter"
+                value={statusFilter}
+                onChange={(value) => {
+                  const option = statusOptions.find(
+                    (opt) => opt.value === value,
+                  );
+                  if (option) {
+                    setStatusFilter(option.value);
+                  }
+                }}
+                options={statusOptions}
+              />
+            </label>
+            <label className="flex flex-col gap-1 text-xs text-gray-700">
+              Tipo
+              <Select
+                name="typeFilter"
+                value={typeFilter}
+                onChange={setTypeFilter}
+                options={PROJECT_TYPE_FILTER_OPTIONS}
+              />
+            </label>
           </>
         }
         hasActiveFilters={

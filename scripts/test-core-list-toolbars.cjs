@@ -48,6 +48,15 @@ test("project search is sent through the paginated server query", () => {
   assert.match(table, /search: debouncedSearch/);
 });
 
+test("project filters place their labels above the controls", () => {
+  const source = read("src/modules/Projects/routes/Projects/Projects.tsx");
+  assert.equal(
+    source.match(/className="flex flex-col gap-1 text-xs text-gray-700"/g)
+      ?.length,
+    2,
+  );
+});
+
 test("inventory catalog surfaces reuse the shared responsive pattern", () => {
   for (const file of [
     "src/modules/Elements/CatalogAreaPage.tsx",

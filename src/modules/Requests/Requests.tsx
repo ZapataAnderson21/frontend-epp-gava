@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ListToolbar, PageHeader, SearchInput } from "../../common/list";
 import { Panel } from "../../common/panel";
-import { SelectForm } from "../../common/form";
+import { Select } from "../../components";
 import RequestTable from "./RequestTable";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { ReturnButton } from "../../common/button";
@@ -40,11 +40,12 @@ export default function Requests() {
   };
 
   const navigateToNewRequest = () => {
-    navigate(`/admin/requests/new${projectId ? `?projectId=${projectId}` : ""}`);
+    navigate(
+      `/admin/requests/new${projectId ? `?projectId=${projectId}` : ""}`,
+    );
   };
 
   return (
-
     <Panel>
       <PageHeader
         title="Requerimientos"
@@ -69,35 +70,33 @@ export default function Requests() {
         }
         filters={
           <>
-        <div className="w-fit">
-          <SelectForm
-            label="Estado"
-            name="filter"
-            value={filter.value}
-            onChange={(value) => {
-              const option = options.find(opt => opt.value === value);
-              if (option) {
-                handleSelect(option);
-              }
-            }}
-            options={options}
-            directionRow={true}
-          />
-        </div>
-        <div className="w-fit">
-          <SelectForm
-            label="Tipo"
-            name="requestKind"
-            value={requestKind}
-            onChange={setRequestKind}
-            options={[
-              { value: "", label: "Todos" },
-              { value: "projectStart", label: "Inicio de Obra" },
-              { value: "duringExecution", label: "Durante la Ejecución" },
-            ]}
-            directionRow={true}
-          />
-        </div>
+            <label className="flex flex-col gap-1 text-xs text-gray-700">
+              Estado
+              <Select
+                name="filter"
+                value={filter.value}
+                onChange={(value) => {
+                  const option = options.find((opt) => opt.value === value);
+                  if (option) {
+                    handleSelect(option);
+                  }
+                }}
+                options={options}
+              />
+            </label>
+            <label className="flex flex-col gap-1 text-xs text-gray-700">
+              Tipo
+              <Select
+                name="requestKind"
+                value={requestKind}
+                onChange={setRequestKind}
+                options={[
+                  { value: "", label: "Todos" },
+                  { value: "projectStart", label: "Inicio de Obra" },
+                  { value: "duringExecution", label: "Durante la Ejecución" },
+                ]}
+              />
+            </label>
           </>
         }
         hasActiveFilters={
@@ -116,7 +115,6 @@ export default function Requests() {
         requestKind={requestKind}
         search={debouncedSearch}
       />
-
     </Panel>
   );
 }
