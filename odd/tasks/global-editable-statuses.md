@@ -31,9 +31,12 @@ Standardize status presentation across SIR GAVA administrative tables and enable
 
 ## Tasks
 
-- [ ] **GES-01 — Establish shared status primitives and semantic palette**
+- [x] **GES-01 — Establish shared status primitives and semantic palette**
   - Add reusable `StatusBadge` and accessible `EditableStatusBadge` components with the five required semantic variants, compact dropdown behavior, duplicate-request prevention, and optional confirmation.
   - Add focused contract/component tests and shared exports.
+  - Checks: `npm run test:status-badges` (3/3 passed); `npm run build` (passed; existing large-chunk warning only); `git diff --check` (passed).
+  - Evidence: observed RED with three missing-file failures before implementation and GREEN after adding the shared components and barrel.
+  - Commit: `ddbe6e4` (`feat(ui): add shared status badge primitives`).
 
 - [ ] **GES-02 — Migrate Projects with verified status rules**
   - Replace the legacy uppercase solid tag.
@@ -68,6 +71,6 @@ Standardize status presentation across SIR GAVA administrative tables and enable
 
 ## Progress
 
-- Current task: GES-01.
-- Running authored line count: 0.
-- Next step: write the shared-component contract tests and observe RED.
+- Current task: GES-02.
+- Running authored line count: 368.
+- Next step: migrate the Projects table to the verified active/inactive workflow.
