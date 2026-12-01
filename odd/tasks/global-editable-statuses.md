@@ -16,7 +16,7 @@ Standardize status presentation across SIR GAVA administrative tables and enable
 
 - Projects: `active`, `inactive`, and `completed`; the dedicated backend status endpoint is restricted to GERENTE/ADMINISTRADORA and validates inventory-return blockers before inactivation plus task completion before completion.
 - Requests: backend enforces the complete transition and permission matrix, including requester-only completion and inventory receipt side effects.
-- Purchase orders: `pending`, `authorized`, `delivered`, `cancelled`; current backend accepts status through a generic update and emits notifications, but does not yet validate transitions explicitly.
+- Purchase orders: `pending`, `authorized`, `delivered`, `cancelled`; the backend now validates the permitted transition matrix before applying the existing update and notification side effects.
 - Quotations: backend/Prisma use `draft`, `sent`, `approved`, `accepted`, while the frontend currently declares `draft`, `sent`, `accepted`, `rejected`; no transition policy is defined in the backend.
 - Monthly evaluations: open/close endpoints and permission-backed confirmation already exist in the detail modal.
 - Emergencies and work-clothing tables expose statuses whose changes occur through specialized workflow actions; these are safe for shared visual badges, not generic inline editing.
@@ -77,9 +77,14 @@ Standardize status presentation across SIR GAVA administrative tables and enable
   - Evidence: all listed operational surfaces now use the shared informational badge. Work-clothing receive/return/annul actions and monthly evaluation open/close actions, permission checks, and close confirmation remain unchanged.
   - Commit: `9a3438a` (`feat(ui): standardize operational status badges`).
 
-- [ ] **GES-07 — Complete the module audit and document intentional exclusions**
+- [x] **GES-07 — Complete the module audit and document intentional exclusions**
   - Confirm which inventory, SSOMA, payroll, and directory views have no mutable business status.
   - Record visual-only, unchanged, and pending workflows without introducing artificial controls.
+  - Checks: shared status contracts (9/9), dashboard skeleton contracts (4/4), STAFF payroll contracts (8/8), SSOMA contracts (35/35), `git diff --check`, and frontend production build passed; Vite reported only the existing large-chunk warning.
+  - Evidence: document expirations, dashboard project/order summaries, Gantt tasks, clothing histories, SSOMA talks, STAFF remuneration configuration, and worker clothing history now use shared informational badges. Document expiration state remains derived, Gantt task state remains visual-only, and specialized actions remain unchanged.
+  - Intentional exclusions: inventory movements/catalogs, base SSOMA/resource directories, general payroll lists, and directories without a mutable business status receive no artificial status control.
+  - Pending: define authoritative backend transition matrices before enabling direct table editing for Gantt tasks or restricting the existing quotation workflow.
+  - Commit: `9c8d481` (`feat(ui): standardize remaining status surfaces`).
 
 - [ ] **GES-08 — Run integration and regression validation**
   - Verify semantic colors, valid/invalid transitions, final states, rollback/error handling, filters after updates, accessibility, TypeScript, builds, lint, and focused frontend/backend tests.
@@ -87,6 +92,6 @@ Standardize status presentation across SIR GAVA administrative tables and enable
 
 ## Progress
 
-- Current task: GES-07.
-- Running authored line count: 1,993.
-- Next step: complete the bounded audit of remaining status-bearing administrative views and record intentional exclusions.
+- Current task: GES-08.
+- Running authored line count: 2,182.
+- Next step: run the final frontend/backend regression matrix and close the feature with observed evidence.
