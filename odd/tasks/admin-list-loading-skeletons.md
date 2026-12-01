@@ -63,4 +63,6 @@ Stable controls prevent layout jumps, preserve context, and accurately communica
 
 - Exploration confirmed early loading and empty-state returns preceded affected toolbars.
 - CodeGraph index was current (325 files, 5,860 nodes, 12,659 edges).
-- Implementation and validation are complete; local work-unit commit evidence follows after commit creation.
+- Implementation and validation are complete.
+- Work-unit commit: `80c1a97` (`fix(lists): scope loading skeletons to data`).
+- RDD: disabled globally; native assessment classified the range as medium and `under_budget`, so no review transaction was started.
