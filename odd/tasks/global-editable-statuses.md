@@ -93,6 +93,7 @@ Standardize status presentation across SIR GAVA administrative tables and enable
   - Final transition matrix: Projects expose only `active ↔ inactive` from the table and keep `completed` informational; Requests retain the complete server-backed permission matrix; Purchase Orders permit only `pending → authorized|cancelled` and `authorized → delivered|cancelled`, with `delivered` and `cancelled` final.
   - Limitations: quotation and Gantt-task transition policies remain undefined and therefore were not hardened or newly exposed as generic editable controls. Lint retains eight non-blocking pre-existing/export-structure warnings, and Vite retains the existing large-chunk warning.
   - Verification did not add visible Git changes in either repository; unrelated local changes remain preserved.
+  - Commit: `bc704a3` (`docs(odd): close global status standardization`).
 
 ## Progress
 
