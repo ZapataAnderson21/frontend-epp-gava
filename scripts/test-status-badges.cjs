@@ -119,3 +119,21 @@ test("purchase order rows share the verified lifecycle and status badge", () => 
   assert.match(config, /orders\.authorize/);
   assert.match(config, /orders\.manage/);
 });
+
+test("quotation rows use backend enum values through shared badges", () => {
+  const table = read("src/modules/Quotations/QuotationTable.tsx");
+  const detail = read("src/modules/Quotations/Quotation.tsx");
+  const config = read("src/modules/Quotations/quotationConfig.ts");
+  const types = read("src/data/types.ts");
+
+  assert.match(table, /EditableStatusBadge/);
+  assert.match(table, /quotations\.manage/);
+  assert.match(table, /getQuotationStatusOptions/);
+  assert.doesNotMatch(table, /components\/StatusTag/);
+  assert.match(detail, /StatusBadge/);
+  for (const status of ["draft", "sent", "approved", "accepted"]) {
+    assert.match(config, new RegExp(status));
+    assert.match(types, new RegExp(status));
+  }
+  assert.doesNotMatch(config, /rejected/);
+});

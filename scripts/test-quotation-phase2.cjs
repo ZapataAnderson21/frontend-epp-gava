@@ -12,10 +12,7 @@ function read(relativePath) {
 }
 
 function loadQuotationConfig() {
-  const source = path.join(
-    root,
-    "src/modules/Quotations/quotationConfig.ts",
-  );
+  const source = path.join(root, "src/modules/Quotations/quotationConfig.ts");
   const compiled = new Module(source, module);
   compiled.filename = source;
   compiled.paths = module.paths;
@@ -42,11 +39,11 @@ test("quotation configuration exposes the three types and four supported states"
   assert.deepEqual(config.QUOTATION_STATUS_LABELS, {
     draft: "Borrador",
     sent: "Enviada",
+    approved: "Aprobada",
     accepted: "Aceptada",
-    rejected: "Rechazada",
   });
   assert.equal(
-    config.QUOTATION_STATUS_OPTIONS.some(({ value }) => value === "approved"),
+    config.QUOTATION_STATUS_OPTIONS.some(({ value }) => value === "rejected"),
     false,
   );
 });
@@ -66,7 +63,7 @@ test("edition loads and sends type while using centralized valid states", () => 
   assert.match(source, /setType\(quotation\.type\)/);
   assert.match(source, /const payload = \{\s*clientId,\s*type,\s*status,/s);
   assert.match(source, /options=\{QUOTATION_STATUS_OPTIONS\}/);
-  assert.doesNotMatch(source, /\bapproved\b/);
+  assert.doesNotMatch(source, /\brejected\b/);
 });
 
 test("listing sends combined filters to the paginated endpoint", () => {
@@ -85,5 +82,6 @@ test("detail renders quotation type and status", () => {
   const source = read("src/modules/Quotations/Quotation.tsx");
 
   assert.match(source, /getQuotationTypeLabel\(quotation\.type\)/);
-  assert.match(source, /<StatusTag status=\{quotation\.status\}/);
+  assert.match(source, /<StatusBadge/);
+  assert.match(source, /getQuotationStatusMetadata/);
 });

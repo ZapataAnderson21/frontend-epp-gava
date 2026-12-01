@@ -6,6 +6,7 @@ import { ErrorMessage } from "../../common/error";
 import { ListToolbar, SearchInput } from "../../common/list";
 import { LoadingSkeletonTable } from "../../common/loading";
 import { Table } from "../../common/table";
+import { EditableStatusBadge } from "../../common/status";
 import { useAccess } from "../../permissions/AccessProvider";
 import { Select } from "../../components";
 import { clientApi, quotationApi } from "../../data/apiUrl";
@@ -21,8 +22,9 @@ import {
   useFetch,
   usePaginatedFetch,
 } from "../../hooks";
-import StatusTag from "./components/StatusTag";
 import {
+  getQuotationStatusMetadata,
+  getQuotationStatusOptions,
   getQuotationTypeLabel,
   QUOTATION_STATUS_FILTER_OPTIONS,
   QUOTATION_TYPE_FILTER_OPTIONS,
@@ -33,13 +35,12 @@ const formatDate = (value: string) => {
   return Number.isNaN(date.getTime()) ? "-" : date.toLocaleDateString("es-PE");
 };
 
-const formatAmount = (value: number) =>
-  `S/ ${Number(value || 0).toFixed(2)}`;
+const formatAmount = (value: number) => `S/ ${Number(value || 0).toFixed(2)}`;
 
 export default function QuotationTable() {
   const navigate = useNavigate();
   const { can } = useAccess();
-  const { execute } = useApiAction<Quotation>();
+  const { execute, loading: updatingStatus } = useApiAction<Quotation>();
   const [clientFilter, setClientFilter] = useState<number>(0);
   const [typeFilter, setTypeFilter] = useState<QuotationType | "all">("all");
   const [statusFilter, setStatusFilter] = useState<QuotationStatus | "all">(
@@ -137,15 +138,25 @@ export default function QuotationTable() {
       key: "status",
       label: "Estado",
       width: "10rem",
-      render: (row: Quotation) => (
-        <StatusTag
-          status={row.status}
-          editable={can("quotations.manage")}
-          onStatusChange={(newStatus) =>
-            handleStatusChange(row.quotationId, newStatus)
-          }
-        />
-      ),
+      render: (row: Quotation) => {
+        const metadata = getQuotationStatusMetadata(row.status);
+        return (
+          <EditableStatusBadge
+            label={metadata.label}
+            variant={metadata.variant}
+            options={
+              can("quotations.manage")
+                ? getQuotationStatusOptions(row.status)
+                : []
+            }
+            loading={updatingStatus}
+            onChange={(option) =>
+              handleStatusChange(row.quotationId, option.value)
+            }
+            ariaLabel={`Cambiar estado de ${row.code}`}
+          />
+        );
+      },
     },
     {
       key: "totalAmount",
@@ -195,33 +206,33 @@ export default function QuotationTable() {
         }
         filters={
           <>
-        <div className="flex flex-col gap-1">
-          <label className="text-xs text-gray-700">Tipo</label>
-          <Select<QuotationType | "all">
-            name="quotation-type-filter"
-            value={typeFilter}
-            onChange={setTypeFilter}
-            options={QUOTATION_TYPE_FILTER_OPTIONS}
-          />
-        </div>
-        <div className="flex flex-col gap-1">
-          <label className="text-xs text-gray-700">Estado</label>
-          <Select<QuotationStatus | "all">
-            name="quotation-status-filter"
-            value={statusFilter}
-            onChange={setStatusFilter}
-            options={QUOTATION_STATUS_FILTER_OPTIONS}
-          />
-        </div>
-        <div className="flex flex-col gap-1">
-          <label className="text-xs text-gray-700">Cliente</label>
-          <Select
-            name="client-filter"
-            value={clientFilter}
-            onChange={(value) => setClientFilter(Number(value))}
-            options={clientOptions}
-          />
-        </div>
+            <div className="flex flex-col gap-1">
+              <label className="text-xs text-gray-700">Tipo</label>
+              <Select<QuotationType | "all">
+                name="quotation-type-filter"
+                value={typeFilter}
+                onChange={setTypeFilter}
+                options={QUOTATION_TYPE_FILTER_OPTIONS}
+              />
+            </div>
+            <div className="flex flex-col gap-1">
+              <label className="text-xs text-gray-700">Estado</label>
+              <Select<QuotationStatus | "all">
+                name="quotation-status-filter"
+                value={statusFilter}
+                onChange={setStatusFilter}
+                options={QUOTATION_STATUS_FILTER_OPTIONS}
+              />
+            </div>
+            <div className="flex flex-col gap-1">
+              <label className="text-xs text-gray-700">Cliente</label>
+              <Select
+                name="client-filter"
+                value={clientFilter}
+                onChange={(value) => setClientFilter(Number(value))}
+                options={clientOptions}
+              />
+            </div>
           </>
         }
         hasActiveFilters={

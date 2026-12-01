@@ -17,8 +17,11 @@ import { Button } from "../../components";
 import { quotationApi } from "../../data/apiUrl";
 import type { Quotation } from "../../data/types";
 import { useFetch } from "../../hooks";
-import StatusTag from "./components/StatusTag";
-import { getQuotationTypeLabel } from "./quotationConfig";
+import { StatusBadge } from "../../common/status";
+import {
+  getQuotationStatusMetadata,
+  getQuotationTypeLabel,
+} from "./quotationConfig";
 
 export default function Quotation() {
   const { id } = useParams<{ id: string }>();
@@ -169,7 +172,10 @@ export default function Quotation() {
               </p>
               <div className="flex items-center gap-2">
                 <span className="font-bold">Estado:</span>
-                <StatusTag status={quotation.status} />
+                <StatusBadge
+                  label={getQuotationStatusMetadata(quotation.status).label}
+                  variant={getQuotationStatusMetadata(quotation.status).variant}
+                />
               </div>
               <p>
                 <span className="font-bold">RUC:</span>{" "}

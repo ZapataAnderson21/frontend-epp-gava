@@ -749,7 +749,7 @@ export interface Client {
 
 export type QuotationType = "works" | "services" | "consulting";
 
-export type QuotationStatus = "draft" | "sent" | "accepted" | "rejected";
+export type QuotationStatus = "draft" | "sent" | "approved" | "accepted";
 
 export interface QuotationItem {
   quotationItemId?: number;

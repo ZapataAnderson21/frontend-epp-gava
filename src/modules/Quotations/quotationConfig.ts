@@ -1,4 +1,5 @@
 import type { QuotationStatus, QuotationType } from "../../data/types";
+import type { EditableStatusOption, StatusVariant } from "../../common/status";
 
 export const QUOTATION_TYPE_LABELS: Record<QuotationType, string> = {
   works: "Obras",
@@ -18,15 +19,24 @@ export const QUOTATION_TYPE_FILTER_OPTIONS = [
 export const QUOTATION_STATUS_LABELS: Record<QuotationStatus, string> = {
   draft: "Borrador",
   sent: "Enviada",
+  approved: "Aprobada",
   accepted: "Aceptada",
-  rejected: "Rechazada",
 };
 
-export const QUOTATION_STATUS_COLORS: Record<QuotationStatus, string> = {
-  draft: "#6b7280",
-  sent: "#2563eb",
-  accepted: "#059669",
-  rejected: "#dc2626",
+interface QuotationStatusMetadata {
+  value: QuotationStatus;
+  label: string;
+  variant: StatusVariant;
+}
+
+export const QUOTATION_STATUS_METADATA: Record<
+  QuotationStatus,
+  QuotationStatusMetadata
+> = {
+  draft: { value: "draft", label: "Borrador", variant: "neutral" },
+  sent: { value: "sent", label: "Enviada", variant: "info" },
+  approved: { value: "approved", label: "Aprobada", variant: "success" },
+  accepted: { value: "accepted", label: "Aceptada", variant: "success" },
 };
 
 export const QUOTATION_STATUS_OPTIONS = (
@@ -40,4 +50,19 @@ export const QUOTATION_STATUS_FILTER_OPTIONS = [
 
 export function getQuotationTypeLabel(type?: QuotationType | null) {
   return type ? QUOTATION_TYPE_LABELS[type] : "—";
+}
+
+export function getQuotationStatusMetadata(status: QuotationStatus) {
+  return QUOTATION_STATUS_METADATA[status];
+}
+
+export function getQuotationStatusOptions(
+  current: QuotationStatus,
+): EditableStatusOption<QuotationStatus>[] {
+  return QUOTATION_STATUS_OPTIONS.filter(
+    (option) => option.value !== current,
+  ).map((option) => ({
+    ...option,
+    variant: QUOTATION_STATUS_METADATA[option.value].variant,
+  }));
 }
