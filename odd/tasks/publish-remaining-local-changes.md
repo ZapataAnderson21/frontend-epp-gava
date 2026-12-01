@@ -34,11 +34,12 @@ Publish every remaining intended local change in the frontend and backend withou
   - Run purchase-order contracts, Prisma validation, and backend build.
   - Checks: Dashboard contracts (4/4), frontend lint (0 errors, 8 warnings), and frontend build passed. Backend purchase-order/PDF suites (20/20), Prisma validation, and Nest build passed.
 
-- [ ] **PRL-03 — Commit and publish both repositories**
+- [x] **PRL-03 — Commit and publish both repositories**
   - Commit the Dashboard and regenerated Prisma artifacts.
   - Push both `main` branches without force and verify remote hashes.
+  - Evidence: frontend source commit `1e430e0` and backend generated-client commit `92f6845` were pushed successfully to their respective `origin/main` branches without force.
 
 ## Progress
 
-- Current task: PRL-03.
-- Next step: commit, push, and verify both remote main hashes.
+- Current task: complete.
+- Next step: none; both working trees should be clean after this tracker closure is published.
