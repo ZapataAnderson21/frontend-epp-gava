@@ -36,14 +36,19 @@ Make every Dashboard tab keep the shared page shell stable and show a content-sh
   - Check: observe RED before implementation.
   - Evidence: `npm run test:dashboard-skeletons` failed 4/4 because the page-wide table skeletons remain and the layout-specific skeleton compositions do not exist.
 
-- [ ] **DLS-02 — Implement content-shaped scoped skeletons**
+- [x] **DLS-02 — Implement content-shaped scoped skeletons**
   - Add reusable Dashboard skeleton primitives and compositions.
   - Apply them to protection inventory, purchase orders, birthdays, and expirations without hiding the shared shell.
   - Keep stale loaded content mounted during subsequent requests.
+  - Evidence: added five Dashboard-specific skeleton compositions; removed page-wide loading returns; retained the shared shell and independently represented Vencimientos category loading.
+  - Commit: `3a48313` (`fix(dashboard): scope loading skeletons by section`).
 
-- [ ] **DLS-03 — Verify layout and regressions**
+- [x] **DLS-03 — Verify layout and regressions**
   - Run the focused contract, TypeScript/Vite build, lint, and relevant Dashboard checks.
   - Confirm responsive grids mirror the loaded layouts and no unrelated screen uses the new skeletons.
+  - Checks: Dashboard skeleton contract 4/4, shared toolbar contract 2/2, action hierarchy contract 4/4, TypeScript/Vite build, lint with 0 errors and 14 pre-existing warnings, and diff check all passed.
+  - Visual readback: protection and purchase-order loaded layouts were inspected in Brave at the active desktop viewport; the Dashboard shell, period selectors, card grids, and responsive section hierarchy remained stable.
+  - Size rationale: the 1,121-line work-unit count includes Prettier normalization of the previously compact Dashboard/expiration JSX plus the new shared skeleton composition file; no unrelated behavior was changed.
 
 ## Acceptance criteria
 
@@ -55,5 +60,6 @@ Make every Dashboard tab keep the shared page shell stable and show a content-sh
 
 ## Progress
 
-- Current task: DLS-02.
-- Next step: implement the shared compositions and scope loading to each active tab.
+- Current task: complete; DLS-01 through DLS-03 are verified locally.
+- Running authored line count: 1,121 lines across the contract and implementation commits.
+- Next step: optional manual throttled-network review before any explicitly authorized push or deployment.
