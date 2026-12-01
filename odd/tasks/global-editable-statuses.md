@@ -70,9 +70,12 @@ Standardize status presentation across SIR GAVA administrative tables and enable
   - Pending: define a backend quotation transition policy before restricting destinations or declaring final states.
   - Commit: `3edc7a3` (`feat(quotations): align and standardize status badges`).
 
-- [ ] **GES-06 — Standardize verified operational status surfaces**
+- [x] **GES-06 — Standardize verified operational status surfaces**
   - Apply shared informational badges to Emergencies, Work Clothing dispatches/returns/deliveries, monthly evaluation periods/workers, and purchase-order dashboard summaries.
   - Preserve specialized action buttons, confirmation dialogs, permissions, and side effects rather than replacing them with unsafe generic dropdowns.
+  - Checks: shared status contracts (8/8), work-clothing regression contracts (7/7), dashboard skeleton contracts (4/4), and frontend production build passed; Vite reported only the existing large-chunk warning.
+  - Evidence: all listed operational surfaces now use the shared informational badge. Work-clothing receive/return/annul actions and monthly evaluation open/close actions, permission checks, and close confirmation remain unchanged.
+  - Commit: `9a3438a` (`feat(ui): standardize operational status badges`).
 
 - [ ] **GES-07 — Complete the module audit and document intentional exclusions**
   - Confirm which inventory, SSOMA, payroll, and directory views have no mutable business status.
@@ -84,6 +87,6 @@ Standardize status presentation across SIR GAVA administrative tables and enable
 
 ## Progress
 
-- Current task: GES-06.
-- Running authored line count: 1,825.
-- Next step: migrate verified operational status surfaces to informational shared badges while preserving their specialized actions.
+- Current task: GES-07.
+- Running authored line count: 1,993.
+- Next step: complete the bounded audit of remaining status-bearing administrative views and record intentional exclusions.
