@@ -4,6 +4,7 @@ import ActionButton from "../../components/ActionButton";
 import { ErrorMessage } from "../../common/error";
 import { LoadingSkeletonTable } from "../../common/loading";
 import { Table } from "../../common/table";
+import { StatusBadge } from "../../common/status";
 import { workClothingApi, workerApi } from "../../data/apiUrl";
 import type { Worker, WorkClothingDelivery } from "../../data/types";
 import getAuthHeaders from "../../hooks/getAuthHeaders";
@@ -55,7 +56,7 @@ export default function WorkerDetail({ workerId, closeAction }: WorkerProps) {
     { label: "Proyecto", render: (row: WorkClothingDelivery) => row.project.name },
     { label: "Responsable", render: (row: WorkClothingDelivery) => `${row.custodianUser.name} ${row.custodianUser.lastName}` },
     { label: "Prendas", render: (row: WorkClothingDelivery) => row.items.map((item) => `${item.elementNameSnapshot} talla ${item.variantLabelSnapshot} × ${Number(item.quantity)}`).join(", ") },
-    { label: "Estado", render: (row: WorkClothingDelivery) => row.status === "registered" ? "Registrada" : "Anulada" },
+    { label: "Estado", render: (row: WorkClothingDelivery) => <StatusBadge label={row.status === "registered" ? "Registrada" : "Anulada"} variant={row.status === "registered" ? "success" : "danger"} /> },
     { label: "Acciones", render: (row: WorkClothingDelivery) => <ActionButton icon={<Download />} label="Descargar constancia PDF" onClick={() => void downloadPdf(row.workClothingDeliveryId)} variant="ghost" permission="workClothing.export" /> },
   ] as const;
 

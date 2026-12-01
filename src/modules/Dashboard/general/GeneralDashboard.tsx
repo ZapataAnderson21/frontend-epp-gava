@@ -19,6 +19,8 @@ import { useFetch } from "../../../hooks";
 import type { GeneralDashboardData } from "./types";
 import { money, shortDate } from "./format";
 import { ExpenseChart, ProjectExpenseChart, TrendChart } from "./GeneralCharts";
+import { StatusBadge } from "../../../common/status";
+import { getProjectStatusMetadata } from "../../Projects/projectStatusConfig";
 
 const actionClass =
   "inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-blue-600";
@@ -72,11 +74,6 @@ function ProjectTable({
   const pageCount = Math.max(1, Math.ceil(data.projects.length / 8));
   const safePage = Math.min(page, pageCount);
   const rows = data.projects.slice((safePage - 1) * 8, safePage * 8);
-  const statuses = {
-    active: "Activo",
-    inactive: "Inactivo",
-    completed: "Completado",
-  };
   return (
     <section className="min-w-0 rounded-2xl border border-slate-200 bg-white shadow-sm">
       <div className="p-5">
@@ -118,11 +115,10 @@ function ProjectTable({
                   <p className="mt-1 text-slate-600">{project.name}</p>
                 </td>
                 <td className="px-4 py-4">
-                  <span
-                    className={`whitespace-nowrap rounded-full px-2 py-1 ${project.status === "active" ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}
-                  >
-                    {statuses[project.status]}
-                  </span>
+                  <StatusBadge
+                    label={getProjectStatusMetadata(project.status).label}
+                    variant={getProjectStatusMetadata(project.status).variant}
+                  />
                 </td>
                 <td className="px-4 py-4">
                   {project.progress === null ? (

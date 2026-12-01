@@ -163,3 +163,21 @@ test("operational status surfaces use informational shared badges", () => {
   const dashboard = read(files[4]);
   assert.doesNotMatch(dashboard, /function StatusBadge/);
 });
+
+test("remaining administrative status tables use the shared badge", () => {
+  const files = [
+    "src/modules/DocumentExpirations/DocumentExpirations.tsx",
+    "src/modules/Dashboard/DocumentExpirationDashboard.tsx",
+    "src/modules/Dashboard/general/GeneralDashboard.tsx",
+    "src/modules/Dashboard/PurchaseOrderRenumberModal.tsx",
+    "src/modules/Projects/routes/Project/outlet/ProjectGantt/TaskTable.tsx",
+    "src/modules/Requests/components/WorkerClothingHistoryModal.tsx",
+    "src/modules/SSOMA/SsomaTalks.tsx",
+    "src/modules/StaffPayrolls/StaffPeople.tsx",
+    "src/modules/Workers/Worker.tsx",
+  ];
+
+  for (const file of files) {
+    assert.match(read(file), /StatusBadge/, file);
+  }
+});

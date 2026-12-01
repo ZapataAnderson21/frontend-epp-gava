@@ -1,29 +1,19 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ErrorMessage } from "../../common/error";
+import { StatusBadge } from "../../common/status";
 import Select from "../../components/Select";
 import { expiringDocumentsApi } from "../../data/apiUrl";
 import type {
   ExpiringDocumentCategory,
   ExpiringDocumentDashboardResponse,
-  ExpiringDocumentStatus,
 } from "../../data/types";
 import { useFetch } from "../../hooks";
+import { documentExpirationStatusMetadata } from "../DocumentExpirations/documentExpirationStatusConfig";
 import {
   DocumentExpirationContentSkeleton,
   ExpirationFilterSkeleton,
 } from "./DashboardSkeletons";
-
-const statusLabels: Record<ExpiringDocumentStatus, string> = {
-  expired: "Vencido",
-  upcoming: "Próximo a vencer",
-  valid: "Vigente",
-};
-const statusStyles: Record<ExpiringDocumentStatus, string> = {
-  expired: "bg-red-100 text-red-700",
-  upcoming: "bg-amber-100 text-amber-700",
-  valid: "bg-emerald-100 text-emerald-700",
-};
 
 export default function DocumentExpirationDashboard({
   month,
@@ -148,11 +138,10 @@ export default function DocumentExpirationDashboard({
                       </p>
                     </td>
                     <td className="px-4 py-3">
-                      <span
-                        className={`rounded-full px-3 py-1 text-2xs font-bold ${statusStyles[document.status]}`}
-                      >
-                        {statusLabels[document.status]}
-                      </span>
+                      <StatusBadge
+                        label={documentExpirationStatusMetadata[document.status].label}
+                        variant={documentExpirationStatusMetadata[document.status].variant}
+                      />
                     </td>
                   </tr>
                 ))}

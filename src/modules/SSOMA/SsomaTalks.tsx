@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Plus } from "lucide-react";
 import { ListToolbar, PageHeader, SearchInput } from "../../common/list";
+import { StatusBadge, type StatusVariant } from "../../common/status";
 import { useDebouncedValue } from "../../hooks";
 import { useAccess } from "../../permissions/AccessProvider";
 import { listSsomaTalks } from "./ssomaApi";
@@ -9,6 +10,15 @@ import { ssomaPermissionFlags, TALK_STATUSES, statusLabel } from "./ssomaRules";
 import type { SsomaTalkList, SsomaTalkStatus } from "./ssomaTypes";
 
 const pageSize = 10;
+const talkStatusVariants: Record<SsomaTalkStatus, StatusVariant> = {
+  draft: "neutral",
+  inProgress: "info",
+  open: "info",
+  closing: "warning",
+  closed: "success",
+  voided: "danger",
+  annulled: "danger",
+};
 
 export default function SsomaTalks() {
   const [searchText, setSearchText] = useState("");
@@ -103,7 +113,7 @@ export default function SsomaTalks() {
       {!loading && !error && result && result.items.length > 0 && <>
         <div className="grid gap-3 md:hidden">
           {result.items.map((talk) => <article key={talk.ssomaTalkId} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-            <div className="flex items-start justify-between gap-3"><h2 className="font-semibold text-slate-900">{talk.topic}</h2><span className="shrink-0 rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-800">{statusLabel(talk.status)}</span></div>
+            <div className="flex items-start justify-between gap-3"><h2 className="font-semibold text-slate-900">{talk.topic}</h2><StatusBadge label={statusLabel(talk.status)} variant={talkStatusVariants[talk.status]} /></div>
             <p className="mt-2 text-sm text-slate-600">{talk.project.code} · {talk.project.name}</p>
             <p className="mt-1 text-sm text-slate-600">{new Date(`${talk.talkDate.slice(0, 10)}T00:00:00`).toLocaleDateString("es-PE")} · {talk.trainer || "Facilitador por definir"}</p>
             <Link className="mt-4 inline-flex min-h-10 items-center font-semibold text-blue-700 underline" to={`/admin/ssoma/${talk.ssomaTalkId}`}>Ver charla</Link>
@@ -111,7 +121,7 @@ export default function SsomaTalks() {
         </div>
         <div className="hidden overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm md:block">
           <table className="w-full text-left text-sm"><thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-600"><tr><th className="px-4 py-3">Tema</th><th className="px-4 py-3">Proyecto</th><th className="px-4 py-3">Fecha</th><th className="px-4 py-3">Estado</th><th className="px-4 py-3"><span className="sr-only">Acción</span></th></tr></thead>
-            <tbody className="divide-y divide-slate-100">{result.items.map((talk) => <tr key={talk.ssomaTalkId}><td className="px-4 py-3 font-semibold text-slate-900">{talk.topic}<span className="block font-normal text-slate-500">{talk.trainer || "Facilitador por definir"}</span></td><td className="px-4 py-3">{talk.project.code} · {talk.project.name}</td><td className="px-4 py-3">{new Date(`${talk.talkDate.slice(0, 10)}T00:00:00`).toLocaleDateString("es-PE")}</td><td className="px-4 py-3">{statusLabel(talk.status)}</td><td className="px-4 py-3 text-right"><Link className="font-semibold text-blue-700 underline" to={`/admin/ssoma/${talk.ssomaTalkId}`}>Abrir</Link></td></tr>)}</tbody>
+            <tbody className="divide-y divide-slate-100">{result.items.map((talk) => <tr key={talk.ssomaTalkId}><td className="px-4 py-3 font-semibold text-slate-900">{talk.topic}<span className="block font-normal text-slate-500">{talk.trainer || "Facilitador por definir"}</span></td><td className="px-4 py-3">{talk.project.code} · {talk.project.name}</td><td className="px-4 py-3">{new Date(`${talk.talkDate.slice(0, 10)}T00:00:00`).toLocaleDateString("es-PE")}</td><td className="px-4 py-3"><StatusBadge label={statusLabel(talk.status)} variant={talkStatusVariants[talk.status]} /></td><td className="px-4 py-3 text-right"><Link className="font-semibold text-blue-700 underline" to={`/admin/ssoma/${talk.ssomaTalkId}`}>Abrir</Link></td></tr>)}</tbody>
           </table>
         </div>
         <nav className="mt-4 flex items-center justify-between gap-3" aria-label="Paginación de charlas">

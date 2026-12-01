@@ -3,6 +3,8 @@ import { createPortal } from "react-dom";
 import { purchaseOrderApi } from "../../data/apiUrl";
 import { useAccess } from "../../permissions/AccessProvider";
 import { useCurrentUser } from "../../hooks/useCurrentUser";
+import { StatusBadge } from "../../common/status";
+import { getPurchaseOrderStatusMetadata } from "../Purchases/purchaseOrderStatusConfig";
 
 type Order = {
   purchaseOrderId: number;
@@ -67,12 +69,6 @@ async function request<T>(path: string, body?: object): Promise<T> {
 const message = (error: unknown) =>
   error instanceof Error ? error.message : "No se pudo completar la solicitud.";
 const button = "rounded border px-3 py-2 disabled:opacity-50";
-const statusLabels: Record<string, string> = {
-  pending: "Pendiente",
-  authorized: "Autorizada",
-  delivered: "Entregada",
-  cancelled: "Cancelada",
-};
 function Changes({
   changes,
   applied = false,
@@ -105,7 +101,12 @@ function Changes({
                 <br />
                 {c.supplier}
               </td>
-              <td className="p-2">{statusLabels[c.status] || c.status}</td>
+              <td className="p-2">
+                <StatusBadge
+                  label={getPurchaseOrderStatusMetadata(c.status).label}
+                  variant={getPurchaseOrderStatusMetadata(c.status).variant}
+                />
+              </td>
             </tr>
           ))}
         </tbody>

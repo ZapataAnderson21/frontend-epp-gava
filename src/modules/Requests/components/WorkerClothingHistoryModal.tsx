@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 
 import { ErrorMessage } from "../../../common/error";
 import { LoadingSkeletonTable } from "../../../common/loading";
+import { StatusBadge } from "../../../common/status";
 import { ActionButton } from "../../../components";
 import { workClothingApi } from "../../../data/apiUrl";
 import type { WorkClothingDelivery, Worker } from "../../../data/types";
@@ -144,9 +145,18 @@ function HistoryDialog({
                           .join(", ")}
                       </td>
                       <td className="px-3 py-2">
-                        {delivery.status === "registered"
-                          ? "Registrada"
-                          : "Anulada"}
+                        <StatusBadge
+                          label={
+                            delivery.status === "registered"
+                              ? "Registrada"
+                              : "Anulada"
+                          }
+                          variant={
+                            delivery.status === "registered"
+                              ? "success"
+                              : "danger"
+                          }
+                        />
                       </td>
                       <td className="px-3 py-2">
                         {can("workClothing.export") ? (

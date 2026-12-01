@@ -4,6 +4,7 @@ import { Archive, History, Pencil, RotateCcw } from "lucide-react";
 import Permission from "../../common/auth/Permission";
 import { AddButton } from "../../common/button";
 import { ErrorMessage } from "../../common/error";
+import { StatusBadge } from "../../common/status";
 import { ListToolbar, PageHeader, SearchInput } from "../../common/list";
 import { LoadingSkeletonTable } from "../../common/loading";
 import { Panel } from "../../common/panel";
@@ -15,7 +16,6 @@ import type {
   ExpiringDocumentCategory,
   ExpiringDocumentHistory,
   ExpiringDocumentListResponse,
-  ExpiringDocumentStatus,
 } from "../../data/types";
 import {
   useApiAction,
@@ -23,6 +23,7 @@ import {
   useDebouncedValue,
   useFetch,
 } from "../../hooks";
+import { documentExpirationStatusMetadata } from "./documentExpirationStatusConfig";
 
 type PageTab = "documents" | "categories";
 
@@ -48,18 +49,6 @@ const emptyDocumentForm = {
   issueDate: "",
   expirationDate: "",
   notes: "",
-};
-
-const statusLabels: Record<ExpiringDocumentStatus, string> = {
-  expired: "Vencido",
-  upcoming: "Próximo a vencer",
-  valid: "Vigente",
-};
-
-const statusStyles: Record<ExpiringDocumentStatus, string> = {
-  expired: "bg-red-100 text-red-700",
-  upcoming: "bg-amber-100 text-amber-700",
-  valid: "bg-emerald-100 text-emerald-700",
 };
 
 export default function DocumentExpirations() {
@@ -883,13 +872,18 @@ function DocumentTable({
                 </p>
               </td>
               <td className="px-4 py-3">
-                <span
-                  className={`rounded-full px-3 py-1 text-2xs font-bold ${statusStyles[document.status]}`}
-                >
-                  {document.deletedAt
-                    ? "Archivado"
-                    : statusLabels[document.status]}
-                </span>
+                <StatusBadge
+                  label={
+                    document.deletedAt
+                      ? "Archivado"
+                      : documentExpirationStatusMetadata[document.status].label
+                  }
+                  variant={
+                    document.deletedAt
+                      ? "neutral"
+                      : documentExpirationStatusMetadata[document.status].variant
+                  }
+                />
               </td>
               <td className="px-4 py-3">
                 <div className="flex gap-2">

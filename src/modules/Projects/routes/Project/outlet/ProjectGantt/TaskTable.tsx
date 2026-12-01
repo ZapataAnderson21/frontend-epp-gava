@@ -11,7 +11,8 @@ import {
   User as TbUser,
 } from "lucide-react";
 import ActionButton from "../../../../../../components/ActionButton";
-import type { Task } from "./types";
+import { StatusBadge, type StatusVariant } from "../../../../../../common/status";
+import type { Task, TaskStatus } from "./types";
 import {
   STATUS_COLORS,
   STATUS_LABELS,
@@ -31,6 +32,13 @@ interface FlattenedTask extends Task {
   isExpanded: boolean;
   hasSubtasks: boolean;
 }
+
+const TASK_STATUS_VARIANTS: Record<TaskStatus, StatusVariant> = {
+  pending: "warning",
+  in_progress: "info",
+  completed: "success",
+  cancelled: "danger",
+};
 
 export default function TaskTable({
   tasks,
@@ -209,15 +217,10 @@ export default function TaskTable({
 
                   {/* Estado */}
                   <div className="col-span-1 px-2 py-3 flex justify-center">
-                    <span
-                      className="text-2xs px-2 py-1 rounded-full font-medium whitespace-nowrap"
-                      style={{
-                        backgroundColor: `${STATUS_COLORS[task.status]}20`,
-                        color: STATUS_COLORS[task.status],
-                      }}
-                    >
-                      {STATUS_LABELS[task.status]}
-                    </span>
+                    <StatusBadge
+                      label={STATUS_LABELS[task.status]}
+                      variant={TASK_STATUS_VARIANTS[task.status]}
+                    />
                   </div>
 
                   {/* Prioridad */}

@@ -4,6 +4,7 @@ import toast, { Toaster } from "react-hot-toast";
 import { ListToolbar, PageHeader, SearchInput } from "../../common/list";
 import Pagination from "../../common/table/Pagination";
 import Panel from "../../common/panel/Panel";
+import { StatusBadge } from "../../common/status";
 import ActionButton from "../../components/ActionButton";
 import { staffPayrollApi } from "../../data/apiUrl";
 import type { StaffPayrollPerson } from "../../data/types";
@@ -128,17 +129,14 @@ export default function StaffPeople() {
                       : "—"}
                   </td>
                   <td className="px-4 py-3">
-                    <span
-                      className={
+                    <StatusBadge
+                      label={
                         person.remunerationConfigured
-                          ? "rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-700"
-                          : "rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-800"
+                          ? "Configurada"
+                          : "Remuneración pendiente de configurar"
                       }
-                    >
-                      {person.remunerationConfigured
-                        ? "Configurada"
-                        : "Remuneración pendiente de configurar"}
-                    </span>
+                      variant={person.remunerationConfigured ? "success" : "warning"}
+                    />
                   </td>
                   <td className="px-4 py-3 text-right">
                     {can("staffPayroll.manage") && (
