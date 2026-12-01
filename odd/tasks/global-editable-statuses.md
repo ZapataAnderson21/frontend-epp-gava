@@ -38,19 +38,28 @@ Standardize status presentation across SIR GAVA administrative tables and enable
   - Evidence: observed RED with three missing-file failures before implementation and GREEN after adding the shared components and barrel.
   - Commit: `ddbe6e4` (`feat(ui): add shared status badge primitives`).
 
-- [ ] **GES-02 — Migrate Projects with verified status rules**
+- [x] **GES-02 — Migrate Projects with verified status rules**
   - Replace the legacy uppercase solid tag.
   - Allow authorized `active`/`inactive` changes from the table; keep `completed` informational/final in this surface.
   - Confirm inactivation, preserve backend blocker validation, update the row without a full-page reload, and show clear feedback.
+  - Checks: status contracts (4/4 at task closure), core toolbar contracts (5/5), and production build passed.
+  - Evidence: the table now exposes only `active → inactive` or `inactive → active`; `completed` remains informational. Inactivation requires confirmation and the existing backend endpoint still enforces inventory-return blockers.
+  - Commit: `e5f8522` (`feat(projects): enable verified inline status changes`).
 
-- [ ] **GES-03 — Migrate Requests without weakening transitions**
+- [x] **GES-03 — Migrate Requests without weakening transitions**
   - Adapt the existing request transition matrix to the shared editable component.
   - Preserve permission-specific destinations, requester-only completion, server validation, inventory side effects, and error rollback/refetch behavior.
+  - Checks: status contracts (5/5), commercial toolbar contracts (4/4), and production build passed.
+  - Evidence: the frontend destination list now mirrors the complete backend matrix, including draft submission and requester-only completion; rejection and inventory-receipt completion require confirmation.
+  - Commit: `64743cf` (`feat(requests): reuse verified editable status flow`).
 
-- [ ] **GES-04 — Secure and migrate Purchase Order statuses**
+- [x] **GES-04 — Secure and migrate Purchase Order statuses**
   - Add backend-enforced status transitions and a focused status update contract without weakening existing role/permission rules.
   - Use the shared editable badge in global and project-scoped order tables; final states remain informational.
   - Confirm consequential cancellation/delivery transitions and preserve notifications.
+  - Checks: backend transition tests (9/9), backend Nest build, frontend status contracts (6/6), and frontend production build passed; Vite reported only the existing large-chunk warning.
+  - Evidence: the backend now permits only `pending → authorized|cancelled` and `authorized → delivered|cancelled`; delivered and cancelled are final. Both order tables derive the same options from permissions, confirm cancellation/delivery, keep the previous value on server rejection, and retain notification side effects.
+  - Commits: backend `f073f40` (`feat(purchases): enforce purchase order status transitions`); frontend `ad57f59` (`feat(purchases): standardize editable order statuses`).
 
 - [ ] **GES-05 — Reconcile and migrate Quotation statuses safely**
   - Align frontend presentation values with the actual backend/Prisma enum without changing stored data.
@@ -71,6 +80,6 @@ Standardize status presentation across SIR GAVA administrative tables and enable
 
 ## Progress
 
-- Current task: GES-02.
-- Running authored line count: 368.
-- Next step: migrate the Projects table to the verified active/inactive workflow.
+- Current task: GES-05.
+- Running authored line count: 1,537.
+- Next step: reconcile the quotation enum mismatch and migrate quotation status presentation without inventing transitions.
