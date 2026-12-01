@@ -89,3 +89,20 @@ test("existing project purchase order routes remain registered", () => {
   assert.match(source, /path="new" element=\{<NewPurchaseOrder \/>\}/);
   assert.match(source, /path="edit\/:purchaseOrderId"/);
 });
+
+test("purchase order follow-up responsibility belongs to Angi Gonzales Cotrina", () => {
+  const signatures = read(
+    "src/modules/Projects/routes/Project/outlet/PurchaseOrders/components/SignaturesTable.tsx",
+  );
+
+  assert.match(
+    signatures,
+    /Seguimiento y Control[\s\S]*Angi Gonzales Cotrina/,
+  );
+  assert.equal(
+    signatures.match(/Angi Gonzales Cotrina/g)?.length,
+    2,
+    "Angi must appear for both preparation and follow-up",
+  );
+  assert.doesNotMatch(signatures, /Morayma Lloja Fernandez/);
+});
