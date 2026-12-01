@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import { Eye } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { ErrorMessage } from "../../common/error";
-import { LoadingSkeletonTable } from "../../common/loading";
 import Select from "../../components/Select";
 import ActionButton from "../../components/ActionButton";
 import { purchaseOrderApi } from "../../data/apiUrl";
@@ -15,6 +14,7 @@ import type {
 } from "../../data/types";
 import { useFetch } from "../../hooks";
 import PurchaseOrderDirectoryModal from "./PurchaseOrderDirectoryModal";
+import { PurchaseOrdersDashboardSkeleton } from "./DashboardSkeletons";
 
 interface PurchaseOrdersDashboardProps {
   month: number;
@@ -83,21 +83,25 @@ export default function PurchaseOrdersDashboard({
   const { data, loading, error, refetch } =
     useFetch<PurchaseOrderDashboardResponse>(dashboardUrl);
 
-  useEffect(() => { window.addEventListener('purchase-order-renumbered', refetch); return () => window.removeEventListener('purchase-order-renumbered', refetch); }, [refetch]);
+  useEffect(() => {
+    window.addEventListener("purchase-order-renumbered", refetch);
+    return () =>
+      window.removeEventListener("purchase-order-renumbered", refetch);
+  }, [refetch]);
   const openPurchaseOrder = (purchaseOrder: PurchaseOrderDashboardOrder) => {
     navigate(
       `/admin/projects/${purchaseOrder.projectId}/purchase-orders/${purchaseOrder.purchaseOrderId}`,
     );
   };
 
-  if (loading && !data) return <LoadingSkeletonTable />;
+  if (loading && !data) return <PurchaseOrdersDashboardSkeleton />;
   if (error) return <ErrorMessage errorMessage={error} />;
   if (!data) return null;
 
   const { totals } = data;
 
   return (
-    <section className="flex min-w-0 flex-col gap-6">
+    <section className="flex min-w-0 flex-col gap-6" aria-busy={loading}>
       <div className="flex flex-col gap-1">
         <h2 className="text-xl font-extrabold">Órdenes de Compra</h2>
         <p className="text-xs font-semibold text-gray-500">
@@ -535,15 +539,25 @@ function LatestOrdersTable({
   const [showAll, setShowAll] = useState(false);
   return (
     <article className="min-w-0">
-      {showAll && <PurchaseOrderDirectoryModal onClose={() => setShowAll(false)} />}
+      {showAll && (
+        <PurchaseOrderDirectoryModal onClose={() => setShowAll(false)} />
+      )}
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <div>
-        <h3 className="text-xl font-extrabold">Últimas órdenes registradas</h3>
-        <p className="text-xs font-semibold text-gray-500">
-          Detalle de las diez órdenes más recientes del periodo
-        </p>
+          <h3 className="text-xl font-extrabold">
+            Últimas órdenes registradas
+          </h3>
+          <p className="text-xs font-semibold text-gray-500">
+            Detalle de las diez órdenes más recientes del periodo
+          </p>
         </div>
-        <button type="button" onClick={() => setShowAll(true)} className="rounded-md bg-[#0047a3] px-4 py-2 text-sm font-bold text-white hover:bg-[#00357a]">Ver todas</button>
+        <button
+          type="button"
+          onClick={() => setShowAll(true)}
+          className="rounded-md bg-[#0047a3] px-4 py-2 text-sm font-bold text-white hover:bg-[#00357a]"
+        >
+          Ver todas
+        </button>
       </div>
       <div className="overflow-x-auto rounded-md border border-gray-200 bg-white shadow-sm">
         <table className="w-full min-w-[1280px] text-left text-xs">

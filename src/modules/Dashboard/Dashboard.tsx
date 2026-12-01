@@ -1,6 +1,5 @@
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { ErrorMessage } from "../../common/error";
-import { LoadingSkeletonTable } from "../../common/loading";
 import { Panel } from "../../common/panel";
 import Select from "../../components/Select";
 import { inventoryApi, workerApi } from "../../data/apiUrl";
@@ -14,6 +13,10 @@ import { useFetch } from "../../hooks";
 import { useAccess } from "../../permissions/AccessProvider";
 import { formatInventoryQuantity } from "../Elements/inventoryCatalog";
 import DocumentExpirationDashboard from "./DocumentExpirationDashboard";
+import {
+  BirthdayDashboardSkeleton,
+  ProtectionDashboardSkeleton,
+} from "./DashboardSkeletons";
 import PurchaseOrdersDashboard from "./PurchaseOrdersDashboard";
 import GeneralDashboard from "./general/GeneralDashboard";
 
@@ -33,11 +36,7 @@ const months = [
 ];
 
 type DashboardTab =
-  | "general"
-  | "protection"
-  | "orders"
-  | "birthdays"
-  | "expirations";
+  "general" | "protection" | "orders" | "birthdays" | "expirations";
 
 function formatMovementDate(value: string) {
   const date = new Date(value);
@@ -196,19 +195,6 @@ export default function Dashboard() {
     [workers, month, year],
   );
 
-  if (
-    (activeTab === "protection" && loading) ||
-    (activeTab === "birthdays" && workersLoading)
-  ) {
-    return <LoadingSkeletonTable />;
-  }
-
-  if (activeTab === "protection" && error)
-    return <ErrorMessage errorMessage={error} />;
-  if (activeTab === "birthdays" && workersError) {
-    return <ErrorMessage errorMessage={workersError} />;
-  }
-
   return (
     <Panel>
       <div className="flex w-full flex-col gap-7 p-2 text-gray-900">
@@ -285,215 +271,298 @@ export default function Dashboard() {
         ) : null}
 
         {activeTab === "protection" && can("inventory.view") ? (
-          <>
-            <section className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
-              <div className="flex min-w-0 flex-col gap-4">
-                <h2 className="text-xl font-extrabold">
-                  Elemento de Protección Personal
-                </h2>
-                <div className="min-h-[360px] min-w-0 rounded-md border border-gray-200 bg-white p-5 shadow-sm">
-                  <h3 className="mb-5 text-center text-base font-bold uppercase text-gray-500">
-                    Cantidad de EP pedidos - {months[month - 1]}
-                  </h3>
-                  {mostDelivered.length ? (
-                    <div
-                      ref={chartViewportRef}
-                      className="dashboard-chart-scrollbar h-72 w-full max-w-full overflow-auto overscroll-contain"
-                      tabIndex={0}
-                      aria-label="Gráfico desplazable de elementos de protección"
-                    >
-                      <div className="flex h-[22rem] w-max min-w-full items-end gap-4 border-b border-l border-gray-200 px-4 pb-8">
-                        {mostDelivered.map(
-                          (item: InventoryDashboardDeliveredItem) => {
-                            const height = Math.max(
-                              10,
-                              (Number(item.deliveredQuantity) / maxDelivered) *
-                                240,
-                            );
-                            const isActive =
-                              item.elementId === selectedElement?.elementId;
-
-                            return (
-                              <button
-                                key={item.elementId}
-                                type="button"
-                                className="group flex w-28 flex-none flex-col items-center justify-end gap-2"
-                                onClick={() =>
-                                  setSelectedElementId(item.elementId)
-                                }
-                              >
-                                <span className="text-2xs font-bold text-gray-500">
-                                  {formatInventoryQuantity(
-                                    item.deliveredQuantity,
-                                  )}
-                                </span>
-                                <span
-                                  className={`w-9 rounded-t transition-all ${
-                                    isActive
-                                      ? "bg-[#0047a3]"
-                                      : "bg-[#146c8d] group-hover:bg-[#0047a3]"
-                                  }`}
-                                  style={{ height }}
-                                />
-                                <span className="line-clamp-2 min-h-9 text-center text-2xs font-semibold text-gray-600">
-                                  {item.elementName}
-                                </span>
-                              </button>
-                            );
-                          },
-                        )}
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="flex h-72 items-center justify-center rounded-md border border-dashed border-gray-300 text-gray-500">
-                      No hay entregas registradas en este periodo.
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              <aside className="flex flex-col gap-4">
-                <h2 className="text-xl font-extrabold">
-                  {selectedElement?.elementName ?? "Detalle del EP"}
-                </h2>
-                <div className="grid grid-cols-2 gap-3">
-                  <Metric
-                    label="Tipo de elemento"
-                    value={selectedElement?.familyLabel ?? "-"}
-                  />
-                  <Metric
-                    label="Entregados este mes"
-                    value={
-                      selectedElement
-                        ? formatInventoryQuantity(
-                            selectedElement.deliveredQuantity,
-                          )
-                        : "0"
-                    }
-                  />
-                  <Metric
-                    label="Periodo"
-                    value={`${months[month - 1]} ${year}`}
-                  />
-                  <Metric
-                    label="Familia"
-                    value={selectedElement?.family ?? "-"}
-                  />
-                </div>
-
-                <div className="rounded-md border border-gray-200 bg-white p-4 shadow-sm">
-                  <h3 className="mb-3 text-base font-extrabold">
-                    Stock mínimo cercano
-                  </h3>
-                  <div className="flex flex-col gap-2">
-                    {(data?.minimumStock ?? []).map((item) => (
+          loading && !data ? (
+            <ProtectionDashboardSkeleton monthLabel={months[month - 1]} />
+          ) : error ? (
+            <ErrorMessage errorMessage={error} />
+          ) : (
+            <div className="flex flex-col gap-7" aria-busy={loading}>
+              <section className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
+                <div className="flex min-w-0 flex-col gap-4">
+                  <h2 className="text-xl font-extrabold">
+                    Elemento de Protección Personal
+                  </h2>
+                  <div className="min-h-[360px] min-w-0 rounded-md border border-gray-200 bg-white p-5 shadow-sm">
+                    <h3 className="mb-5 text-center text-base font-bold uppercase text-gray-500">
+                      Cantidad de EP pedidos - {months[month - 1]}
+                    </h3>
+                    {mostDelivered.length ? (
                       <div
-                        key={item.elementId}
-                        className="grid grid-cols-[1fr_auto] gap-3 rounded-md border border-gray-100 p-3"
+                        ref={chartViewportRef}
+                        className="dashboard-chart-scrollbar h-72 w-full max-w-full overflow-auto overscroll-contain"
+                        tabIndex={0}
+                        aria-label="Gráfico desplazable de elementos de protección"
                       >
-                        <div>
-                          <p className="font-bold">{item.elementName}</p>
-                          <p className="text-2xs font-semibold text-gray-500">
-                            {item.familyLabel} · mínimo{" "}
-                            {formatInventoryQuantity(item.stockMinimum)}
-                          </p>
-                        </div>
-                        <div className="text-right">
-                          <p className="text-base font-extrabold">
-                            {formatInventoryQuantity(item.officeStock)}
-                          </p>
-                          <p
-                            className={`text-2xs font-bold ${
-                              item.distanceToMinimum <= 0
-                                ? "text-red-600"
-                                : "text-amber-600"
-                            }`}
-                          >
-                            {item.distanceToMinimum <= 0
-                              ? "Bajo mínimo"
-                              : "Cerca"}
-                          </p>
+                        <div className="flex h-[22rem] w-max min-w-full items-end gap-4 border-b border-l border-gray-200 px-4 pb-8">
+                          {mostDelivered.map(
+                            (item: InventoryDashboardDeliveredItem) => {
+                              const height = Math.max(
+                                10,
+                                (Number(item.deliveredQuantity) /
+                                  maxDelivered) *
+                                  240,
+                              );
+                              const isActive =
+                                item.elementId === selectedElement?.elementId;
+
+                              return (
+                                <button
+                                  key={item.elementId}
+                                  type="button"
+                                  className="group flex w-28 flex-none flex-col items-center justify-end gap-2"
+                                  onClick={() =>
+                                    setSelectedElementId(item.elementId)
+                                  }
+                                >
+                                  <span className="text-2xs font-bold text-gray-500">
+                                    {formatInventoryQuantity(
+                                      item.deliveredQuantity,
+                                    )}
+                                  </span>
+                                  <span
+                                    className={`w-9 rounded-t transition-all ${
+                                      isActive
+                                        ? "bg-[#0047a3]"
+                                        : "bg-[#146c8d] group-hover:bg-[#0047a3]"
+                                    }`}
+                                    style={{ height }}
+                                  />
+                                  <span className="line-clamp-2 min-h-9 text-center text-2xs font-semibold text-gray-600">
+                                    {item.elementName}
+                                  </span>
+                                </button>
+                              );
+                            },
+                          )}
                         </div>
                       </div>
-                    ))}
-                    {!data?.minimumStock?.length ? (
-                      <p className="rounded-md border border-dashed border-gray-300 p-4 text-xs text-gray-500">
-                        Aún no hay stock mínimo configurado.
-                      </p>
-                    ) : null}
+                    ) : (
+                      <div className="flex h-72 items-center justify-center rounded-md border border-dashed border-gray-300 text-gray-500">
+                        No hay entregas registradas en este periodo.
+                      </div>
+                    )}
                   </div>
                 </div>
-              </aside>
-            </section>
 
-            <section>
-              <h2 className="mb-3 text-xl font-extrabold">
-                Últimos Movimientos
-              </h2>
+                <aside className="flex flex-col gap-4">
+                  <h2 className="text-xl font-extrabold">
+                    {selectedElement?.elementName ?? "Detalle del EP"}
+                  </h2>
+                  <div className="grid grid-cols-2 gap-3">
+                    <Metric
+                      label="Tipo de elemento"
+                      value={selectedElement?.familyLabel ?? "-"}
+                    />
+                    <Metric
+                      label="Entregados este mes"
+                      value={
+                        selectedElement
+                          ? formatInventoryQuantity(
+                              selectedElement.deliveredQuantity,
+                            )
+                          : "0"
+                      }
+                    />
+                    <Metric
+                      label="Periodo"
+                      value={`${months[month - 1]} ${year}`}
+                    />
+                    <Metric
+                      label="Familia"
+                      value={selectedElement?.family ?? "-"}
+                    />
+                  </div>
+
+                  <div className="rounded-md border border-gray-200 bg-white p-4 shadow-sm">
+                    <h3 className="mb-3 text-base font-extrabold">
+                      Stock mínimo cercano
+                    </h3>
+                    <div className="flex flex-col gap-2">
+                      {(data?.minimumStock ?? []).map((item) => (
+                        <div
+                          key={item.elementId}
+                          className="grid grid-cols-[1fr_auto] gap-3 rounded-md border border-gray-100 p-3"
+                        >
+                          <div>
+                            <p className="font-bold">{item.elementName}</p>
+                            <p className="text-2xs font-semibold text-gray-500">
+                              {item.familyLabel} · mínimo{" "}
+                              {formatInventoryQuantity(item.stockMinimum)}
+                            </p>
+                          </div>
+                          <div className="text-right">
+                            <p className="text-base font-extrabold">
+                              {formatInventoryQuantity(item.officeStock)}
+                            </p>
+                            <p
+                              className={`text-2xs font-bold ${
+                                item.distanceToMinimum <= 0
+                                  ? "text-red-600"
+                                  : "text-amber-600"
+                              }`}
+                            >
+                              {item.distanceToMinimum <= 0
+                                ? "Bajo mínimo"
+                                : "Cerca"}
+                            </p>
+                          </div>
+                        </div>
+                      ))}
+                      {!data?.minimumStock?.length ? (
+                        <p className="rounded-md border border-dashed border-gray-300 p-4 text-xs text-gray-500">
+                          Aún no hay stock mínimo configurado.
+                        </p>
+                      ) : null}
+                    </div>
+                  </div>
+                </aside>
+              </section>
+
+              <section>
+                <h2 className="mb-3 text-xl font-extrabold">
+                  Últimos Movimientos
+                </h2>
+                <div className="overflow-x-auto rounded-md border border-gray-200 bg-white">
+                  <table className="w-full min-w-[1040px] text-left text-xs">
+                    <thead className="bg-gray-50 text-2xs uppercase text-gray-500">
+                      <tr>
+                        <th className="px-4 py-3">Fecha</th>
+                        <th className="px-4 py-3">Elemento</th>
+                        <th className="px-4 py-3">Cantidad</th>
+                        <th className="px-4 py-3">Tipo mov.</th>
+                        <th className="px-4 py-3">Destino</th>
+                        <th className="px-4 py-3">Relacionado</th>
+                        <th className="px-4 py-3">Descripción</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {(data?.latestMovements ?? []).map(
+                        (movement: InventoryMovement) => (
+                          <tr
+                            key={movement.inventoryMovementId}
+                            className="border-t border-gray-100"
+                          >
+                            <td className="whitespace-nowrap px-4 py-3 text-gray-600">
+                              {formatMovementDate(movement.createdAt)}
+                            </td>
+                            <td className="px-4 py-3">
+                              <p className="font-semibold text-gray-900">
+                                {movement.elementName || "Elemento"}
+                              </p>
+                              {movement.elementCode ? (
+                                <p className="text-2xs font-semibold text-gray-500">
+                                  {movement.elementCode}
+                                </p>
+                              ) : null}
+                            </td>
+                            <td className="px-4 py-3">
+                              {formatInventoryQuantity(movement.quantity)}
+                            </td>
+                            <td className="px-4 py-3">
+                              <span
+                                className={`inline-flex rounded-md px-3 py-1.5 text-2xs font-extrabold text-white ${getMovementTone(
+                                  movement.movementType,
+                                )}`}
+                              >
+                                {translateMovementType(movement.movementType)}
+                              </span>
+                            </td>
+                            <td className="px-4 py-3">
+                              {translateInventoryLocation(movement.toLocation)}
+                            </td>
+                            <td className="px-4 py-3 font-semibold text-gray-800">
+                              {getMovementRelatedLabel(movement)}
+                            </td>
+                            <td className="px-4 py-3 text-gray-500">
+                              {movement.notes || "-"}
+                            </td>
+                          </tr>
+                        ),
+                      )}
+                      {!data?.latestMovements?.length ? (
+                        <tr>
+                          <td
+                            colSpan={7}
+                            className="px-4 py-8 text-center text-gray-500"
+                          >
+                            Todavía no hay movimientos registrados.
+                          </td>
+                        </tr>
+                      ) : null}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            </div>
+          )
+        ) : null}
+
+        {activeTab === "birthdays" && can("workers.view") ? (
+          workersLoading && !workers ? (
+            <BirthdayDashboardSkeleton
+              monthLabel={months[month - 1]}
+              year={year}
+            />
+          ) : workersError ? (
+            <ErrorMessage errorMessage={workersError} />
+          ) : (
+            <section className="flex flex-col gap-4">
+              <div className="flex flex-col gap-1">
+                <h2 className="text-xl font-extrabold">
+                  Cumpleaños de {months[month - 1]} {year}
+                </h2>
+                <p className="text-xs font-semibold text-gray-500">
+                  {birthdayWorkers.length} trabajador
+                  {birthdayWorkers.length === 1 ? "" : "es"} cumple
+                  {birthdayWorkers.length === 1 ? "" : "n"} años este mes.
+                </p>
+              </div>
+
               <div className="overflow-x-auto rounded-md border border-gray-200 bg-white">
-                <table className="w-full min-w-[1040px] text-left text-xs">
+                <table className="w-full min-w-[760px] text-left text-xs">
                   <thead className="bg-gray-50 text-2xs uppercase text-gray-500">
                     <tr>
-                      <th className="px-4 py-3">Fecha</th>
-                      <th className="px-4 py-3">Elemento</th>
-                      <th className="px-4 py-3">Cantidad</th>
-                      <th className="px-4 py-3">Tipo mov.</th>
-                      <th className="px-4 py-3">Destino</th>
-                      <th className="px-4 py-3">Relacionado</th>
-                      <th className="px-4 py-3">Descripción</th>
+                      <th className="px-4 py-3">Día</th>
+                      <th className="px-4 py-3">Trabajador</th>
+                      <th className="px-4 py-3">Tipo</th>
+                      <th className="px-4 py-3">Edad que cumple</th>
+                      <th className="px-4 py-3">Teléfono</th>
+                      <th className="px-4 py-3">Correo</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {(data?.latestMovements ?? []).map(
-                      (movement: InventoryMovement) => (
-                        <tr
-                          key={movement.inventoryMovementId}
-                          className="border-t border-gray-100"
-                        >
-                          <td className="whitespace-nowrap px-4 py-3 text-gray-600">
-                            {formatMovementDate(movement.createdAt)}
-                          </td>
-                          <td className="px-4 py-3">
-                            <p className="font-semibold text-gray-900">
-                              {movement.elementName || "Elemento"}
-                            </p>
-                            {movement.elementCode ? (
-                              <p className="text-2xs font-semibold text-gray-500">
-                                {movement.elementCode}
-                              </p>
-                            ) : null}
-                          </td>
-                          <td className="px-4 py-3">
-                            {formatInventoryQuantity(movement.quantity)}
-                          </td>
-                          <td className="px-4 py-3">
-                            <span
-                              className={`inline-flex rounded-md px-3 py-1.5 text-2xs font-extrabold text-white ${getMovementTone(
-                                movement.movementType,
-                              )}`}
-                            >
-                              {translateMovementType(movement.movementType)}
-                            </span>
-                          </td>
-                          <td className="px-4 py-3">
-                            {translateInventoryLocation(movement.toLocation)}
-                          </td>
-                          <td className="px-4 py-3 font-semibold text-gray-800">
-                            {getMovementRelatedLabel(movement)}
-                          </td>
-                          <td className="px-4 py-3 text-gray-500">
-                            {movement.notes || "-"}
-                          </td>
-                        </tr>
-                      ),
-                    )}
-                    {!data?.latestMovements?.length ? (
+                    {birthdayWorkers.map((worker) => (
+                      <tr
+                        key={worker.workerId}
+                        className="border-t border-gray-100"
+                      >
+                        <td className="px-4 py-3">
+                          <span className="inline-flex min-w-12 justify-center rounded-md bg-blue-50 px-3 py-2 text-sm font-extrabold text-[#0047a3]">
+                            {String(worker.birthdayDay).padStart(2, "0")}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 font-bold text-gray-900">
+                          {worker.fullName}
+                        </td>
+                        <td className="px-4 py-3">
+                          {normalizeWorkerTypeLabel(worker.workerType)}
+                        </td>
+                        <td className="px-4 py-3 text-base font-extrabold">
+                          {worker.ageTurning}
+                        </td>
+                        <td className="px-4 py-3">{worker.phone || "-"}</td>
+                        <td className="px-4 py-3">
+                          {worker.personalEmail || "-"}
+                        </td>
+                      </tr>
+                    ))}
+                    {!birthdayWorkers.length ? (
                       <tr>
                         <td
-                          colSpan={7}
-                          className="px-4 py-8 text-center text-gray-500"
+                          colSpan={6}
+                          className="px-4 py-10 text-center text-gray-500"
                         >
-                          Todavía no hay movimientos registrados.
+                          No hay cumpleaños registrados para este mes.
                         </td>
                       </tr>
                     ) : null}
@@ -501,74 +570,7 @@ export default function Dashboard() {
                 </table>
               </div>
             </section>
-          </>
-        ) : null}
-
-        {activeTab === "birthdays" && can("workers.view") ? (
-          <section className="flex flex-col gap-4">
-            <div className="flex flex-col gap-1">
-              <h2 className="text-xl font-extrabold">
-                Cumpleaños de {months[month - 1]} {year}
-              </h2>
-              <p className="text-xs font-semibold text-gray-500">
-                {birthdayWorkers.length} trabajador
-                {birthdayWorkers.length === 1 ? "" : "es"} cumple
-                {birthdayWorkers.length === 1 ? "" : "n"} años este mes.
-              </p>
-            </div>
-
-            <div className="overflow-x-auto rounded-md border border-gray-200 bg-white">
-              <table className="w-full min-w-[760px] text-left text-xs">
-                <thead className="bg-gray-50 text-2xs uppercase text-gray-500">
-                  <tr>
-                    <th className="px-4 py-3">Día</th>
-                    <th className="px-4 py-3">Trabajador</th>
-                    <th className="px-4 py-3">Tipo</th>
-                    <th className="px-4 py-3">Edad que cumple</th>
-                    <th className="px-4 py-3">Teléfono</th>
-                    <th className="px-4 py-3">Correo</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {birthdayWorkers.map((worker) => (
-                    <tr
-                      key={worker.workerId}
-                      className="border-t border-gray-100"
-                    >
-                      <td className="px-4 py-3">
-                        <span className="inline-flex min-w-12 justify-center rounded-md bg-blue-50 px-3 py-2 text-sm font-extrabold text-[#0047a3]">
-                          {String(worker.birthdayDay).padStart(2, "0")}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3 font-bold text-gray-900">
-                        {worker.fullName}
-                      </td>
-                      <td className="px-4 py-3">
-                        {normalizeWorkerTypeLabel(worker.workerType)}
-                      </td>
-                      <td className="px-4 py-3 text-base font-extrabold">
-                        {worker.ageTurning}
-                      </td>
-                      <td className="px-4 py-3">{worker.phone || "-"}</td>
-                      <td className="px-4 py-3">
-                        {worker.personalEmail || "-"}
-                      </td>
-                    </tr>
-                  ))}
-                  {!birthdayWorkers.length ? (
-                    <tr>
-                      <td
-                        colSpan={6}
-                        className="px-4 py-10 text-center text-gray-500"
-                      >
-                        No hay cumpleaños registrados para este mes.
-                      </td>
-                    </tr>
-                  ) : null}
-                </tbody>
-              </table>
-            </div>
-          </section>
+          )
         ) : null}
 
         {activeTab === "orders" && can("orders.view") ? (
