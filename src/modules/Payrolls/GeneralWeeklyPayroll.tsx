@@ -16,6 +16,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { generalPayrollApi } from "../../data/apiUrl";
 import { useApiAction, useFetch } from "../../hooks";
 import { useAccess } from "../../permissions/AccessProvider";
+import { AnimatedTabs } from "../../common/tabs";
 import PayrollConfigurationModal from "./PayrollConfigurationModal";
 import { GeneralPayrollGrid, ProjectPayrollGrid } from "./PayrollGrid";
 import ProjectWorkerSelectionModal from "./ProjectWorkerSelectionModal";
@@ -569,26 +570,20 @@ export default function GeneralWeeklyPayroll() {
 
       {payroll && (
         <>
-          <nav className="mb-5 flex gap-2 overflow-x-auto border-b border-gray-200 pb-px">
-            <button
-              type="button"
-              onClick={() => setActiveTab("general")}
-              className={`shrink-0 border-b-2 px-4 py-3 font-bold transition ${activeTab === "general" ? "border-[#0047a3] text-[#0047a3]" : "border-transparent text-gray-500 hover:text-[#0f2545]"}`}
-            >
-              General
-            </button>
-            {payroll.projects.map((project) => (
-              <button
-                key={project.generalPayrollProjectId}
-                type="button"
-                onClick={() => setActiveTab(project.generalPayrollProjectId)}
-                title={payrollLocationName(project)}
-                className={`max-w-64 shrink-0 truncate border-b-2 px-4 py-3 font-bold transition ${activeTab === project.generalPayrollProjectId ? "border-[#0047a3] text-[#0047a3]" : "border-transparent text-gray-500 hover:text-[#0f2545]"}`}
-              >
-                {payrollLocationName(project)}
-              </button>
-            ))}
-          </nav>
+          <AnimatedTabs<number | "general">
+            tabs={[
+              { value: "general", label: "General" },
+              ...payroll.projects.map((project) => ({
+                value: project.generalPayrollProjectId,
+                label: payrollLocationName(project),
+              })),
+            ]}
+            value={activeTab}
+            onChange={setActiveTab}
+            layoutId="weekly-payroll-tab-indicator"
+            ariaLabel="Planilla general y proyectos"
+            className="mb-5"
+          />
 
           {payroll.workers.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-gray-300 p-10 text-center">

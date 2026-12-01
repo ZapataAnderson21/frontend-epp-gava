@@ -5,6 +5,7 @@ import Permission from "../../common/auth/Permission";
 import { AddButton } from "../../common/button";
 import { ErrorMessage } from "../../common/error";
 import { StatusBadge } from "../../common/status";
+import { AnimatedTabs } from "../../common/tabs";
 import { ListToolbar, PageHeader, SearchInput } from "../../common/list";
 import { LoadingSkeletonTable } from "../../common/loading";
 import { Panel } from "../../common/panel";
@@ -248,20 +249,16 @@ export default function DocumentExpirations() {
             }
           />
 
-          <div className="flex gap-5 border-b border-gray-300">
-            <PageTabButton
-              active={tab === "documents"}
-              onClick={() => setTab("documents")}
-            >
-              Documentos
-            </PageTabButton>
-            <PageTabButton
-              active={tab === "categories"}
-              onClick={() => setTab("categories")}
-            >
-              Categorías y avisos
-            </PageTabButton>
-          </div>
+          <AnimatedTabs<PageTab>
+            tabs={[
+              { value: "documents", label: "Documentos" },
+              { value: "categories", label: "Categorías y avisos" },
+            ]}
+            value={tab}
+            onChange={setTab}
+            layoutId="document-expiration-tab-indicator"
+            ariaLabel="Secciones de vencimientos documentales"
+          />
 
           {message ? (
             <div className="rounded-md bg-emerald-50 p-3 text-xs font-semibold text-emerald-700">
@@ -980,25 +977,6 @@ function Field({
       <span>{label}</span>
       {children}
     </label>
-  );
-}
-function PageTabButton({
-  active,
-  onClick,
-  children,
-}: {
-  active: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`pb-2 text-base font-bold ${active ? "border-b-4 border-gray-900" : "text-gray-400"}`}
-    >
-      {children}
-    </button>
   );
 }
 function ActionButton({

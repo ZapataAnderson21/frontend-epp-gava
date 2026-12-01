@@ -1,5 +1,5 @@
-import { motion } from "framer-motion";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { AnimatedTabIndicator } from "../../../../../../../common/tabs";
 import {
   moduleForPath,
   useAccess,
@@ -30,32 +30,19 @@ export default function NavbarItemProject({
     : location.pathname === basePath || location.pathname === `${basePath}/`;
 
   return (
-    <div
+    <button
+      type="button"
+      role="tab"
+      aria-selected={isActive}
       onClick={() => navigate(fullPath)}
-      className={`relative text-gray-500 p-2 rounded-tr-xl rounded-tl-xl cursor-pointer z-10 ${
-        isActive ? "text-primary font-semibold" : "hover:text-gray-700"
+      className={`relative shrink-0 px-2 pb-2 text-base transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+        isActive ? "font-semibold text-primary" : "text-gray-500 hover:text-gray-700"
       }`}
     >
-      {/* Fondo animado */}
-      {isActive && (
-        <motion.div
-          layoutId="navbar-active-bg"
-          className="absolute inset-0 bg-primary-50 rounded-tr-xl rounded-tl-xl border-b-2 border-primary -z-10"
-          initial={false}
-          transition={{
-            type: "spring",
-            stiffness: 400,
-            damping: 30,
-          }}
-        />
-      )}
-
-      {/* Borde inferior para items inactivos */}
-      {!isActive && (
-        <div className="absolute inset-0 border-b-2 border-transparent hover:border-gray-200 rounded-tr-xl rounded-tl-xl -z-10 transition-colors" />
-      )}
-
       {name}
-    </div>
+      {isActive ? (
+        <AnimatedTabIndicator layoutId="project-navigation-tab-indicator" />
+      ) : null}
+    </button>
   );
 }

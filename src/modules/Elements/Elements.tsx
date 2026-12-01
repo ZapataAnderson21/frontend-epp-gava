@@ -5,6 +5,7 @@ import { ErrorMessage } from "../../common/error";
 import { ListToolbar, PageHeader, SearchInput } from "../../common/list";
 import { LoadingSkeletonTable } from "../../common/loading";
 import { Panel } from "../../common/panel";
+import { AnimatedTabs } from "../../common/tabs";
 import { elementApi } from "../../data/apiUrl";
 import type {
   ElementCategoryType,
@@ -403,26 +404,16 @@ function InventoryContent({
         ) : null}
 
         <div className="flex flex-col gap-5 border-b border-gray-300 pb-4">
-          <div className="flex flex-wrap gap-8">
-            {mainTabs.map((tab) => {
-              const active = activeTab === tab.key;
-
-              return (
-                <button
-                  key={tab.key}
-                  type="button"
-                  onClick={() => handleTabChange(tab.key)}
-                  className={`border-b-4 px-1 pb-2 text-lg font-extrabold transition-colors ${
-                    active
-                      ? "border-gray-900 text-gray-900"
-                      : "border-transparent text-gray-400 hover:text-gray-700"
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
-          </div>
+          <AnimatedTabs<InventoryMainTab>
+            tabs={mainTabs.map((tab) => ({
+              value: tab.key,
+              label: tab.label,
+            }))}
+            value={activeTab}
+            onChange={handleTabChange}
+            layoutId="legacy-inventory-tab-indicator"
+            ariaLabel="Secciones del catálogo de inventario"
+          />
 
           <div className="flex flex-col gap-3">
             <div>

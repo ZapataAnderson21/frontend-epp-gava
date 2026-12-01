@@ -6,6 +6,7 @@ import { ErrorMessage } from "../../common/error";
 import { ListToolbar, PageHeader, SearchInput } from "../../common/list";
 import { LoadingSkeletonTable } from "../../common/loading";
 import { Panel } from "../../common/panel";
+import { AnimatedTabs } from "../../common/tabs";
 import DeleteConfirmDialog from "../../components/DeleteConfirmDialog";
 import Select from "../../components/Select";
 import { elementApi } from "../../data/apiUrl";
@@ -146,6 +147,8 @@ export default function CatalogAreaPage({ area }: CatalogAreaPageProps) {
           key: group.key,
           label: group.label,
         }));
+  const activeTabKey =
+    area === "inventory" ? activeInventoryFamily.key : activeSsomaGroup.key;
 
   return (
     <Panel>
@@ -170,43 +173,23 @@ export default function CatalogAreaPage({ area }: CatalogAreaPageProps) {
             : "Catálogo de ropa de trabajo, EPP y equipos de seguridad."}
         </p>
 
-        <nav
-          className="flex gap-2 overflow-x-auto border-b border-gray-200 pb-2"
-          aria-label={
+        <AnimatedTabs
+          tabs={tabs.map((tab) => ({ value: tab.key, label: tab.label }))}
+          value={activeTabKey}
+          onChange={(key) =>
+            navigate(
+              area === "inventory"
+                ? `/admin/inventory/${key}`
+                : `/admin/ssoma-resources/${key}`,
+            )
+          }
+          layoutId={`${area}-catalog-tab-indicator`}
+          ariaLabel={
             area === "inventory"
               ? "Categorías de inventario"
               : "Familias de Recursos SSOMA"
           }
-        >
-          {tabs.map((tab) => {
-            const active =
-              tab.key ===
-              (area === "inventory"
-                ? activeInventoryFamily.key
-                : activeSsomaGroup.key);
-            return (
-              <button
-                key={tab.key}
-                type="button"
-                aria-current={active ? "page" : undefined}
-                onClick={() =>
-                  navigate(
-                    area === "inventory"
-                      ? `/admin/inventory/${tab.key}`
-                      : `/admin/ssoma-resources/${tab.key}`,
-                  )
-                }
-                className={`shrink-0 rounded-lg px-4 py-2 text-sm font-bold transition-colors motion-reduce:transition-none ${
-                  active
-                    ? "bg-[#0047a3] text-white"
-                    : "text-gray-600 hover:bg-[#0047a3]/10 hover:text-[#0047a3]"
-                }`}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
-        </nav>
+        />
 
         <section className="flex flex-col gap-4 rounded-xl border border-gray-200 bg-white p-4 sm:p-5">
           <header>

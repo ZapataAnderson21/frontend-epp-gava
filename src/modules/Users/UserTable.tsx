@@ -6,15 +6,12 @@ import { ErrorMessage } from "../../common/error";
 import { ListToolbar, SearchInput } from "../../common/list";
 import { LoadingSkeletonTable } from "../../common/loading";
 import { Table } from "../../common/table";
+import Select from "../../components/Select";
 import { userApi } from "../../data/apiUrl";
 import type { User } from "../../data/types";
 import { useDebouncedValue, usePaginatedFetch } from "../../hooks";
 import { useApiAction } from "../../hooks/useApiAction";
 import { useAccess } from "../../permissions/AccessProvider";
-
-interface UserTableProps {
-  showInactive?: boolean;
-}
 
 const formatDate = (value?: string | null) => {
   if (!value) return "-";
@@ -30,9 +27,13 @@ const formatDate = (value?: string | null) => {
 const isReleasedEmail = (email: string) =>
   email.includes("+inactivo-") && email.endsWith("@disabled.local");
 
-export default function UserTable({ showInactive = false }: UserTableProps) {
+export default function UserTable() {
   const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState<"active" | "inactive">(
+    "active",
+  );
   const debouncedSearch = useDebouncedValue(search);
+  const showInactive = statusFilter === "inactive";
 
   const { can } = useAccess();
   const isAdmin =
@@ -126,24 +127,6 @@ export default function UserTable({ showInactive = false }: UserTableProps) {
       : []),
   ] as const;
 
-  if (loading && !pagination) {
-    return <LoadingSkeletonTable />;
-  }
-
-  if (error) {
-    return <ErrorMessage errorMessage={error} />;
-  }
-
-  if (!users.length && !search) {
-    return (
-      <div className="text-gray-500">
-        {showInactive
-          ? "No hay usuarios inactivos."
-          : "No hay usuarios disponibles."}
-      </div>
-    );
-  }
-
   return (
     <div className="flex w-full min-w-0 flex-col gap-4">
       <ListToolbar
@@ -155,10 +138,35 @@ export default function UserTable({ showInactive = false }: UserTableProps) {
             ariaLabel="Buscar usuarios"
           />
         }
-        hasActiveFilters={Boolean(search)}
-        onClear={() => setSearch("")}
+        filters={
+          <label className="flex min-w-44 flex-col gap-1 text-xs font-medium text-gray-700">
+            Estado
+            <Select<"active" | "inactive">
+              name="user-status-filter"
+              value={statusFilter}
+              onChange={(value) => {
+                setStatusFilter(value);
+                setPage(1);
+              }}
+              options={[
+                { value: "active", label: "Activos" },
+                { value: "inactive", label: "Inactivos" },
+              ]}
+              ariaLabel="Filtrar usuarios por estado"
+            />
+          </label>
+        }
+        hasActiveFilters={Boolean(search) || statusFilter !== "active"}
+        onClear={() => {
+          setSearch("");
+          setStatusFilter("active");
+          setPage(1);
+        }}
       />
-      {users.length ? (
+      {error ? <ErrorMessage errorMessage={error} /> : null}
+      {loading && !pagination ? (
+        <LoadingSkeletonTable />
+      ) : users.length ? (
         <Table<User>
           data={users}
           columns={columns}
@@ -168,11 +176,15 @@ export default function UserTable({ showInactive = false }: UserTableProps) {
           loading={loading}
           getRowKey={(row) => row.userId}
         />
-      ) : (
+      ) : !error ? (
         <div className="rounded-md border border-dashed border-gray-300 bg-white p-8 text-center text-gray-500">
-          No hay usuarios que coincidan con la búsqueda.
+          {search
+            ? "No hay usuarios que coincidan con la búsqueda."
+            : showInactive
+              ? "No hay usuarios inactivos."
+              : "No hay usuarios disponibles."}
         </div>
-      )}
+      ) : null}
       <Toaster position="top-center" />
     </div>
   );

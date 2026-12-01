@@ -20,6 +20,7 @@ import { Panel } from "../../common/panel";
 import { Table } from "../../common/table";
 import { LoadingSkeletonTable } from "../../common/loading";
 import { StatusBadge, type StatusVariant } from "../../common/status";
+import { AnimatedTabs } from "../../common/tabs";
 import {
   projectApi,
   workerApi,
@@ -105,26 +106,18 @@ export default function WorkClothing() {
         title="Entrega de ropa de trabajo"
         description="Despachos de Logística, custodia del PDR y entregas a trabajadores."
       />
-      <div className="mb-5 flex flex-wrap gap-2 border-b border-gray-200 pb-3">
-        {([
-          ["dispatches", "Despachos y recepciones"],
-          ["custody", "Custodia y entrega rápida"],
-          ["deliveries", "Historial de entregas"],
-        ] as const).map(([value, label]) => (
-          <button
-            key={value}
-            type="button"
-            onClick={() => setTab(value)}
-            className={`rounded-md px-4 py-2 text-sm font-semibold transition-colors ${
-              tab === value
-                ? "bg-[#0047a3] text-white"
-                : "text-gray-600 hover:bg-blue-50 hover:text-[#0047a3]"
-            }`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      <AnimatedTabs<Tab>
+        tabs={[
+          { value: "dispatches", label: "Despachos y recepciones" },
+          { value: "custody", label: "Custodia y entrega rápida" },
+          { value: "deliveries", label: "Historial de entregas" },
+        ]}
+        value={tab}
+        onChange={setTab}
+        layoutId="work-clothing-tab-indicator"
+        ariaLabel="Secciones de entrega de ropa de trabajo"
+        className="mb-5"
+      />
       <div className="w-full">
         {tab === "dispatches" ? <Dispatches /> : null}
         {tab === "custody" ? <Custody /> : null}

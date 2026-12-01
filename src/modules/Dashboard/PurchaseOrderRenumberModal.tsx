@@ -4,6 +4,7 @@ import { purchaseOrderApi } from "../../data/apiUrl";
 import { useAccess } from "../../permissions/AccessProvider";
 import { useCurrentUser } from "../../hooks/useCurrentUser";
 import { StatusBadge } from "../../common/status";
+import { AnimatedTabs } from "../../common/tabs";
 import { getPurchaseOrderStatusMetadata } from "../Purchases/purchaseOrderStatusConfig";
 
 type Order = {
@@ -309,27 +310,23 @@ export default function PurchaseOrderRenumberModal({
             Cerrar
           </button>
         </div>
+        <div className="my-4">
+          <AnimatedTabs<"edit" | "history">
+            tabs={[
+              ...(allowed
+                ? [{ value: "edit" as const, label: "Corregir numeración", disabled: busy }]
+                : []),
+              ...(historyAllowed
+                ? [{ value: "history" as const, label: "Historial de correcciones", disabled: busy }]
+                : []),
+            ]}
+            value={tab}
+            onChange={setTab}
+            layoutId="purchase-order-renumber-tab-indicator"
+            ariaLabel="Secciones de numeración de órdenes de compra"
+          />
+        </div>
         <div className="my-4 flex flex-wrap gap-3">
-          {allowed && (
-            <button
-              className={button}
-              disabled={busy}
-              aria-pressed={tab === "edit"}
-              onClick={() => setTab("edit")}
-            >
-              Corregir numeración
-            </button>
-          )}
-          {historyAllowed && (
-            <button
-              className={button}
-              disabled={busy}
-              aria-pressed={tab === "history"}
-              onClick={() => setTab("history")}
-            >
-              Historial de correcciones
-            </button>
-          )}
           <label>
             Año{" "}
             <input

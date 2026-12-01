@@ -11,6 +11,7 @@ import { SeeButton } from "../../../../../common/button";
 import { ErrorMessage } from "../../../../../common/error";
 import { LoadingSkeletonTable } from "../../../../../common/loading";
 import { Table } from "../../../../../common/table";
+import { AnimatedTabs } from "../../../../../common/tabs";
 import ActionButton from "../../../../../components/ActionButton";
 import DeleteConfirmDialog from "../../../../../components/DeleteConfirmDialog";
 import Select from "../../../../../components/Select";
@@ -682,33 +683,27 @@ export default function ProjectInventory() {
           />
         </div>
 
-        <div className="flex flex-wrap items-end gap-8 border-b border-gray-300">
-          {projectInventoryTabs.map((tab) => {
-            const isActive = activeTab === tab.key;
-
-            return (
-              <button
-                key={tab.key}
-                type="button"
-                className={`pb-2 text-lg font-extrabold transition-colors ${
-                  isActive
-                    ? "border-b-4 border-gray-900 text-gray-950"
-                    : "text-gray-400 hover:text-gray-700"
-                }`}
-                onClick={() => {
-                  setActiveTab(tab.key);
-                  setSelectedEntry(null);
-                  setSelectedAssignEntry(null);
-                }}
-              >
+        <AnimatedTabs<ProjectInventoryTab>
+          tabs={projectInventoryTabs.map((tab) => ({
+            value: tab.key,
+            label: (
+              <>
                 {tab.label}
                 <span className="ml-2 rounded-full bg-gray-100 px-2 py-0.5 text-2xs font-bold text-gray-600">
                   {tabCounts[tab.key] ?? 0}
                 </span>
-              </button>
-            );
-          })}
-        </div>
+              </>
+            ),
+          }))}
+          value={activeTab}
+          onChange={(value) => {
+            setActiveTab(value);
+            setSelectedEntry(null);
+            setSelectedAssignEntry(null);
+          }}
+          layoutId="project-inventory-tab-indicator"
+          ariaLabel="Categorías del inventario del proyecto"
+        />
 
         <h2 className="text-xl font-extrabold text-gray-900">{activeTitle}</h2>
 

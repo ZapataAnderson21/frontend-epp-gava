@@ -6,7 +6,11 @@ export default function NavbarProject() {
   const { user } = useCurrentUser();
 
   return (
-    <div className="relative flex flex-row gap-4 overflow-auto text-nowrap w-full min-h-12 mb-6 z-10">
+    <div
+      role="tablist"
+      aria-label="Secciones del proyecto"
+      className="relative mb-6 flex min-h-12 w-full flex-row gap-4 overflow-auto text-nowrap"
+    >
       <NavbarItemProject to="" name="Resumen" />
 
       <Permission user={user} permission="orders.view">

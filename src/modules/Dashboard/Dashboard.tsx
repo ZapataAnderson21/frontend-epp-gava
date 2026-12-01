@@ -1,7 +1,7 @@
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
-import { motion } from "motion/react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ErrorMessage } from "../../common/error";
 import { Panel } from "../../common/panel";
+import { AnimatedTabs } from "../../common/tabs";
 import Select from "../../components/Select";
 import { inventoryApi, workerApi } from "../../data/apiUrl";
 import type {
@@ -204,46 +204,28 @@ export default function Dashboard() {
             <h1 className="text-2xl font-extrabold tracking-tight">
               Dashboard
             </h1>
-            <div className="mt-4 flex flex-wrap gap-6 border-b border-gray-300">
-              <TabButton
-                active={activeTab === "general"}
-                onClick={() => setActiveTab("general")}
-              >
-                General
-              </TabButton>
-              {can("inventory.view") && (
-                <TabButton
-                  active={activeTab === "protection"}
-                  onClick={() => setActiveTab("protection")}
-                >
-                  Elementos de Protección
-                </TabButton>
-              )}
-              {can("orders.view") && (
-                <TabButton
-                  active={activeTab === "orders"}
-                  onClick={() => setActiveTab("orders")}
-                >
-                  Órdenes de Compra
-                </TabButton>
-              )}
-              {can("workers.view") && (
-                <TabButton
-                  active={activeTab === "birthdays"}
-                  onClick={() => setActiveTab("birthdays")}
-                >
-                  Cumpleaños
-                </TabButton>
-              )}
-              {can("documents.view") && (
-                <TabButton
-                  active={activeTab === "expirations"}
-                  onClick={() => setActiveTab("expirations")}
-                >
-                  Vencimientos
-                </TabButton>
-              )}
-            </div>
+            <AnimatedTabs<DashboardTab>
+              tabs={[
+                { value: "general", label: "General" },
+                ...(can("inventory.view")
+                  ? [{ value: "protection" as const, label: "Elementos de Protección" }]
+                  : []),
+                ...(can("orders.view")
+                  ? [{ value: "orders" as const, label: "Órdenes de Compra" }]
+                  : []),
+                ...(can("workers.view")
+                  ? [{ value: "birthdays" as const, label: "Cumpleaños" }]
+                  : []),
+                ...(can("documents.view")
+                  ? [{ value: "expirations" as const, label: "Vencimientos" }]
+                  : []),
+              ]}
+              value={activeTab}
+              onChange={setActiveTab}
+              layoutId="dashboard-tab-indicator"
+              ariaLabel="Secciones del dashboard"
+              className="mt-4"
+            />
           </div>
 
           <div className="flex flex-wrap gap-2">
@@ -583,37 +565,6 @@ export default function Dashboard() {
         ) : null}
       </div>
     </Panel>
-  );
-}
-
-function TabButton({
-  active,
-  children,
-  onClick,
-}: {
-  active: boolean;
-  children: ReactNode;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`relative px-1 pb-2 text-base cursor-pointer ${
-        active ? "text-primary font-semibold" : "text-gray-400"
-      }`}
-    >
-      {children}
-      {active ? (
-        <motion.span
-          layoutId="dashboard-tab-indicator"
-          className="absolute inset-x-0 bottom-0 h-[3px] rounded-full bg-primary"
-          initial={false}
-          transition={{ type: "spring", stiffness: 400, damping: 30 }}
-          aria-hidden="true"
-        />
-      ) : null}
-    </button>
   );
 }
 
