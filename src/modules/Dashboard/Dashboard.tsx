@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { motion } from "motion/react";
 import { ErrorMessage } from "../../common/error";
 import { Panel } from "../../common/panel";
 import Select from "../../components/Select";
@@ -598,11 +599,20 @@ function TabButton({
     <button
       type="button"
       onClick={onClick}
-      className={`px-1 pb-2 text-base font-bold ${
-        active ? "border-b-4 border-gray-900" : "text-gray-400"
+      className={`relative px-1 pb-2 text-base cursor-pointer ${
+        active ? "text-primary font-semibold" : "text-gray-400"
       }`}
     >
       {children}
+      {active ? (
+        <motion.span
+          layoutId="dashboard-tab-indicator"
+          className="absolute inset-x-0 bottom-0 h-[3px] rounded-full bg-primary"
+          initial={false}
+          transition={{ type: "spring", stiffness: 400, damping: 30 }}
+          aria-hidden="true"
+        />
+      ) : null}
     </button>
   );
 }
