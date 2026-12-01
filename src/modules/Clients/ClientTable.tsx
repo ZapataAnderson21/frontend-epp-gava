@@ -47,14 +47,8 @@ export default function ClientTable() {
     },
   ] as const;
 
-  if (loading && !pagination) return <LoadingSkeletonTable />;
-
   if (error && !error.toLowerCase().includes("no se encontraron clientes")) {
     return <ErrorMessage errorMessage={error} />;
-  }
-
-  if (!clients.length && !search) {
-    return <div className="text-center text-gray-500 w-full">No hay clientes disponibles.</div>;
   }
 
   return (
@@ -71,7 +65,9 @@ export default function ClientTable() {
         hasActiveFilters={Boolean(search)}
         onClear={() => setSearch("")}
       />
-      {clients.length ? (
+      {loading && !pagination ? (
+        <LoadingSkeletonTable columnCount={6} />
+      ) : clients.length ? (
         <Table<Client>
           data={clients}
           columns={columns}
@@ -83,7 +79,9 @@ export default function ClientTable() {
         />
       ) : (
         <div className="rounded-md border border-dashed border-gray-300 bg-white p-8 text-center text-gray-500">
-          No hay clientes que coincidan con la búsqueda.
+          {search
+            ? "No hay clientes que coincidan con la búsqueda."
+            : "No hay clientes disponibles."}
         </div>
       )}
     </div>

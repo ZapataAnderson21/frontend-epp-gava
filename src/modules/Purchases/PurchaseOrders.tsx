@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { AddButton } from "../../common/button";
 import { ErrorMessage } from "../../common/error";
 import { PageHeader } from "../../common/list";
-import { LoadingSkeletonTable } from "../../common/loading";
 import { Panel } from "../../common/panel";
 import { projectApi, supplierApi } from "../../data/apiUrl";
 import type { Project, Supplier } from "../../data/types";
@@ -19,7 +18,6 @@ export default function PurchaseOrders() {
   const projects = useFetch<Project[]>(projectApi);
   const suppliers = useFetch<Supplier[]>(supplierApi);
 
-  if (projects.loading || suppliers.loading) return <LoadingSkeletonTable />;
   if (projects.error) return <ErrorMessage errorMessage={projects.error} />;
   if (suppliers.error) return <ErrorMessage errorMessage={suppliers.error} />;
 

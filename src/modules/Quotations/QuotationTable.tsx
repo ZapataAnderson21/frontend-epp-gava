@@ -177,10 +177,6 @@ export default function QuotationTable() {
     },
   ] as const;
 
-  if ((loading && !pagination) || loadingClients) {
-    return <LoadingSkeletonTable />;
-  }
-
   if (
     error &&
     !error.toLowerCase().includes("no se encontraron cotizaciones")
@@ -231,6 +227,7 @@ export default function QuotationTable() {
                 value={clientFilter}
                 onChange={(value) => setClientFilter(Number(value))}
                 options={clientOptions}
+                disabled={loadingClients}
               />
             </div>
           </>
@@ -249,7 +246,9 @@ export default function QuotationTable() {
         }}
       />
 
-      {quotations.length ? (
+      {loading && !pagination ? (
+        <LoadingSkeletonTable columnCount={7} />
+      ) : quotations.length ? (
         <Table<Quotation>
           data={quotations}
           columns={columns}

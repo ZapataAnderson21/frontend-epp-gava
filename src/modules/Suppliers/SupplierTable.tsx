@@ -43,12 +43,7 @@ export default function SupplierTable() {
     },
   ] as const;
 
-  if (loading && !pagination) return <LoadingSkeletonTable />;
   if (error) return <ErrorMessage errorMessage={error} />;
-
-  if (!loading && !pagination && !suppliers.length && !search) {
-    return <div className="text-center text-gray-500">No hay proveedores disponibles.</div>;
-  }
 
   return (
     <div className="flex w-full min-w-0 flex-col gap-4">
@@ -65,7 +60,9 @@ export default function SupplierTable() {
         onClear={() => setSearch("")}
       />
 
-      {suppliers.length ? (
+      {loading && !pagination ? (
+        <LoadingSkeletonTable columnCount={6} />
+      ) : suppliers.length ? (
         <Table<Supplier>
           data={suppliers}
           columns={columns}
@@ -77,7 +74,9 @@ export default function SupplierTable() {
         />
       ) : (
         <div className="rounded-md border border-dashed border-gray-300 bg-white p-8 text-center text-gray-500">
-          No hay proveedores que coincidan con la búsqueda.
+          {search
+            ? "No hay proveedores que coincidan con la búsqueda."
+            : "No hay proveedores disponibles."}
         </div>
       )}
     </div>

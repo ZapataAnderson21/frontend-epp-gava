@@ -245,7 +245,6 @@ export default function PurchaseOrderTable({
     },
   ] as const;
 
-  if (loading && !pagination) return <LoadingSkeletonTable />;
   if (error) return <ErrorMessage errorMessage={error} />;
 
   return (
@@ -310,7 +309,9 @@ export default function PurchaseOrderTable({
         onClear={clearFilters}
       />
 
-      {purchaseOrders.length ? (
+      {loading && !pagination ? (
+        <LoadingSkeletonTable columnCount={7} />
+      ) : purchaseOrders.length ? (
         <Table<PurchaseOrder>
           data={purchaseOrders}
           columns={columns}

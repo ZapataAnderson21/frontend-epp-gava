@@ -345,7 +345,6 @@ function InventoryContent({
     );
   };
 
-  if (loading) return <LoadingSkeletonTable />;
   if (error) return <ErrorMessage errorMessage={error} />;
 
   return (
@@ -513,7 +512,9 @@ function InventoryContent({
           </div>
         </div>
 
-        {activeTab === "fall" && epaView === "groups" ? (
+        {loading ? (
+          <LoadingSkeletonTable columnCount={6} />
+        ) : activeTab === "fall" && epaView === "groups" ? (
           <EpaGroupView
             groups={filteredFallProtectionGroups}
             hasFallProtectionElements={filteredElements.length > 0}
