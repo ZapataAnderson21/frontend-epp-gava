@@ -7,6 +7,7 @@ import { ErrorMessage } from "../../common/error";
 import { ListToolbar, SearchInput } from "../../common/list";
 import { LoadingSkeletonTable } from "../../common/loading";
 import { Table } from "../../common/table";
+import { EditableStatusBadge } from "../../common/status";
 import { Select } from "../../components";
 import ActionButton from "../../components/ActionButton";
 import { purchaseOrderApi } from "../../data/apiUrl";
@@ -17,13 +18,21 @@ import type {
   PurchaseOrderType,
   Supplier,
 } from "../../data/types";
-import { useDebouncedValue, usePaginatedFetch } from "../../hooks";
+import {
+  useApiAction,
+  useDebouncedValue,
+  usePaginatedFetch,
+} from "../../hooks";
 import { useAccess } from "../../permissions/AccessProvider";
 import {
   PURCHASE_ORDER_STATUS_FILTER_OPTIONS,
   PURCHASE_ORDER_TYPE_FILTER_OPTIONS,
   PURCHASE_ORDER_TYPE_LABELS,
 } from "./purchaseOrderConfig";
+import {
+  getPurchaseOrderStatusMetadata,
+  getPurchaseOrderStatusOptions,
+} from "./purchaseOrderStatusConfig";
 
 interface PurchaseOrderTableProps {
   projects: Project[];
@@ -64,11 +73,46 @@ export default function PurchaseOrderTable({
     pagination,
     loading,
     error,
+    refetch,
     setPage,
     setPageSize,
   } = usePaginatedFetch<PurchaseOrder>(`${purchaseOrderApi}paginated`, {
     params,
   });
+  const { execute, loading: updatingStatus } = useApiAction<PurchaseOrder>();
+
+  const changeStatus = async (
+    purchaseOrderId: number,
+    nextStatus: PurchaseOrderStatus,
+  ) => {
+    try {
+      await execute(`${purchaseOrderApi}${purchaseOrderId}`, "PATCH", {
+        status: nextStatus,
+      });
+      refetch();
+      toast.success("Estado actualizado con éxito");
+    } catch (caught: unknown) {
+      toast.error(
+        caught instanceof Error
+          ? caught.message
+          : "Error al actualizar el estado",
+      );
+    }
+  };
+
+  const confirmStatusChange = (nextStatus: PurchaseOrderStatus) => {
+    if (nextStatus === "cancelled") {
+      return window.confirm(
+        "¿Deseas cancelar esta orden de compra? Esta acción cerrará su flujo.",
+      );
+    }
+    if (nextStatus === "delivered") {
+      return window.confirm(
+        "¿Confirmas que la orden de compra fue entregada? Este estado es final.",
+      );
+    }
+    return true;
+  };
 
   const projectOptions = useMemo(
     () => [
@@ -116,7 +160,9 @@ export default function PurchaseOrderTable({
       URL.revokeObjectURL(url);
     } catch (caught: unknown) {
       toast.error(
-        caught instanceof Error ? caught.message : "No se pudo descargar el PDF",
+        caught instanceof Error
+          ? caught.message
+          : "No se pudo descargar el PDF",
       );
     }
   };
@@ -141,7 +187,26 @@ export default function PurchaseOrderTable({
       render: (order: PurchaseOrder) =>
         PURCHASE_ORDER_TYPE_LABELS[order.purchaseOrderType],
     },
-    { key: "status" as const, label: "Estado" },
+    {
+      key: "status" as const,
+      label: "Estado",
+      render: (order: PurchaseOrder) => {
+        const metadata = getPurchaseOrderStatusMetadata(order.status);
+        return (
+          <EditableStatusBadge
+            label={metadata.label}
+            variant={metadata.variant}
+            options={getPurchaseOrderStatusOptions(order.status, can)}
+            loading={updatingStatus}
+            onChange={(option) =>
+              changeStatus(order.purchaseOrderId, option.value)
+            }
+            confirmChange={(option) => confirmStatusChange(option.value)}
+            ariaLabel={`Cambiar estado de ${order.codeComplete ?? order.code}`}
+          />
+        );
+      },
+    },
     {
       key: "createdAt" as const,
       label: "Fecha de creación",
@@ -197,42 +262,42 @@ export default function PurchaseOrderTable({
         }
         filters={
           <>
-        <label className="flex flex-col gap-1 text-xs text-gray-700">
-          Proyecto
-          <Select
-            name="purchase-order-project-filter"
-            value={projectId}
-            onChange={(value) => setProjectId(Number(value))}
-            options={projectOptions}
-          />
-        </label>
-        <label className="flex flex-col gap-1 text-xs text-gray-700">
-          Proveedor
-          <Select
-            name="purchase-order-supplier-filter"
-            value={supplierId}
-            onChange={(value) => setSupplierId(Number(value))}
-            options={supplierOptions}
-          />
-        </label>
-        <label className="flex flex-col gap-1 text-xs text-gray-700">
-          Tipo
-          <Select<PurchaseOrderType | "">
-            name="purchase-order-type-filter"
-            value={purchaseOrderType}
-            onChange={setPurchaseOrderType}
-            options={PURCHASE_ORDER_TYPE_FILTER_OPTIONS}
-          />
-        </label>
-        <label className="flex flex-col gap-1 text-xs text-gray-700">
-          Estado
-          <Select<PurchaseOrderStatus | "">
-            name="purchase-order-status-filter"
-            value={status}
-            onChange={setStatus}
-            options={PURCHASE_ORDER_STATUS_FILTER_OPTIONS}
-          />
-        </label>
+            <label className="flex flex-col gap-1 text-xs text-gray-700">
+              Proyecto
+              <Select
+                name="purchase-order-project-filter"
+                value={projectId}
+                onChange={(value) => setProjectId(Number(value))}
+                options={projectOptions}
+              />
+            </label>
+            <label className="flex flex-col gap-1 text-xs text-gray-700">
+              Proveedor
+              <Select
+                name="purchase-order-supplier-filter"
+                value={supplierId}
+                onChange={(value) => setSupplierId(Number(value))}
+                options={supplierOptions}
+              />
+            </label>
+            <label className="flex flex-col gap-1 text-xs text-gray-700">
+              Tipo
+              <Select<PurchaseOrderType | "">
+                name="purchase-order-type-filter"
+                value={purchaseOrderType}
+                onChange={setPurchaseOrderType}
+                options={PURCHASE_ORDER_TYPE_FILTER_OPTIONS}
+              />
+            </label>
+            <label className="flex flex-col gap-1 text-xs text-gray-700">
+              Estado
+              <Select<PurchaseOrderStatus | "">
+                name="purchase-order-status-filter"
+                value={status}
+                onChange={setStatus}
+                options={PURCHASE_ORDER_STATUS_FILTER_OPTIONS}
+              />
+            </label>
           </>
         }
         hasActiveFilters={

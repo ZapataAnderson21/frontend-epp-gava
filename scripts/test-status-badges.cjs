@@ -97,3 +97,25 @@ test("request rows preserve the backend transition matrix through shared badges"
   assert.match(config, /requests\.attend/);
   assert.match(config, /requests\.manage/);
 });
+
+test("purchase order rows share the verified lifecycle and status badge", () => {
+  const globalTable = read("src/modules/Purchases/PurchaseOrderTable.tsx");
+  const projectTable = read(
+    "src/modules/Projects/routes/Project/outlet/PurchaseOrders/PurchaseOrderTable.tsx",
+  );
+  const config = read("src/modules/Purchases/purchaseOrderStatusConfig.ts");
+
+  for (const table of [globalTable, projectTable]) {
+    assert.match(table, /EditableStatusBadge/);
+    assert.match(table, /getPurchaseOrderStatusOptions/);
+    assert.match(table, /window\.confirm/);
+    assert.match(table, /purchaseOrderApi/);
+  }
+  assert.doesNotMatch(projectTable, /components\/StatusTag/);
+  assert.match(config, /pending/);
+  assert.match(config, /authorized/);
+  assert.match(config, /delivered/);
+  assert.match(config, /cancelled/);
+  assert.match(config, /orders\.authorize/);
+  assert.match(config, /orders\.manage/);
+});

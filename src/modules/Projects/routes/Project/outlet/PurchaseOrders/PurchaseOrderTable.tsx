@@ -10,6 +10,7 @@ import { ErrorMessage } from "../../../../../../common/error";
 import { ListToolbar, SearchInput } from "../../../../../../common/list";
 import { LoadingSkeletonTable } from "../../../../../../common/loading";
 import { Table } from "../../../../../../common/table";
+import { EditableStatusBadge } from "../../../../../../common/status";
 import { DeleteConfirmDialog, Select } from "../../../../../../components";
 import { purchaseOrderApi } from "../../../../../../data/apiUrl";
 import type {
@@ -19,7 +20,10 @@ import type {
 } from "../../../../../../data/types";
 import { useApiAction, useFetch } from "../../../../../../hooks";
 import { useAccess } from "../../../../../../permissions/AccessProvider";
-import StatusTag, { statusOptions } from "./components/StatusTag";
+import {
+  getPurchaseOrderStatusMetadata,
+  getPurchaseOrderStatusOptions,
+} from "../../../../../Purchases/purchaseOrderStatusConfig";
 
 const CURRENCIES: Currency[] = ["PEN", "USD", "EUR"];
 const PURCHASE_ORDER_TYPES = [
@@ -110,15 +114,17 @@ const PurchaseOrderTable = forwardRef<
   PurchaseOrderTableHandle,
   PurchaseOrderTableProps
 >(function PurchaseOrderTable({ projectId }, ref) {
+  const { can } = useAccess();
   const {
     data: purchaseOrders,
     loading,
     error,
     setData,
+    refetch,
   } = useFetch<PurchaseOrder[]>(`${purchaseOrderApi}project/${projectId}`, [
     projectId,
   ]);
-  const { execute } = useApiAction<unknown>();
+  const { execute, loading: updatingStatus } = useApiAction<unknown>();
   const [supplierFilter, setSupplierFilter] = useState<number>(0);
   const [typeFilter, setTypeFilter] = useState<PurchaseOrderTypeFilter>("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("");
@@ -156,8 +162,7 @@ const PurchaseOrderTable = forwardRef<
     return processedPurchaseOrders.filter((purchaseOrder) => {
       const currency = purchaseOrder.supplier?.currency;
       return (
-        (supplierFilter === 0 ||
-          purchaseOrder.supplierId === supplierFilter) &&
+        (supplierFilter === 0 || purchaseOrder.supplierId === supplierFilter) &&
         (!typeFilter || purchaseOrder.purchaseOrderType === typeFilter) &&
         (!statusFilter || purchaseOrder.statusCode === statusFilter) &&
         (!currencyFilter || currency === currencyFilter) &&
@@ -213,44 +218,33 @@ const PurchaseOrderTable = forwardRef<
 
   const handleStatusChange = async (
     purchaseOrderId: number,
-    newStatus: string,
+    newStatus: PurchaseOrderDashboardStatus,
   ) => {
-    const previousOrders = purchaseOrders ? [...purchaseOrders] : [];
-    const newStatusLabel =
-      statusOptions.find((option) => option.value === newStatus)?.label ||
-      newStatus;
-
-    setData(
-      (previous) =>
-        previous?.map((purchaseOrder) =>
-          purchaseOrder.purchaseOrderId === purchaseOrderId
-            ? {
-                ...purchaseOrder,
-                status: newStatusLabel,
-                statusCode: newStatus as PurchaseOrderDashboardStatus,
-              }
-            : purchaseOrder,
-        ) ?? null,
-    );
-
     try {
-      const result = await execute(
-        `${purchaseOrderApi}${purchaseOrderId}`,
-        "PATCH",
-        { status: newStatus },
-      );
-
-      if (result.statusCode >= 200 && result.statusCode < 300) {
-        toast.success("Estado actualizado con éxito");
-      } else {
-        throw new Error(result.message || "Error al actualizar");
-      }
+      await execute(`${purchaseOrderApi}${purchaseOrderId}`, "PATCH", {
+        status: newStatus,
+      });
+      refetch();
+      toast.success("Estado actualizado con éxito");
     } catch (err: unknown) {
-      setData(previousOrders);
       toast.error(
         err instanceof Error ? err.message : "Error al actualizar el estado",
       );
     }
+  };
+
+  const confirmStatusChange = (newStatus: PurchaseOrderDashboardStatus) => {
+    if (newStatus === "cancelled") {
+      return window.confirm(
+        "¿Deseas cancelar esta orden de compra? Esta acción cerrará su flujo.",
+      );
+    }
+    if (newStatus === "delivered") {
+      return window.confirm(
+        "¿Confirmas que la orden de compra fue entregada? Este estado es final.",
+      );
+    }
+    return true;
   };
 
   const handleDelete = (purchaseOrderId: number) => {
@@ -265,8 +259,7 @@ const PurchaseOrderTable = forwardRef<
     setData(
       (previous) =>
         previous?.filter(
-          (purchaseOrder) =>
-            purchaseOrder.purchaseOrderId !== pendingDeleteId,
+          (purchaseOrder) => purchaseOrder.purchaseOrderId !== pendingDeleteId,
         ) ?? null,
     );
 
@@ -359,42 +352,42 @@ const PurchaseOrderTable = forwardRef<
         }
         filters={
           <>
-        <div className="flex min-w-0 flex-col gap-1">
-          <label className="text-xs text-gray-700">Proveedor</label>
-          <Select
-            name="supplier-filter"
-            value={supplierFilter}
-            onChange={(value) => setSupplierFilter(Number(value))}
-            options={supplierOptions}
-          />
-        </div>
-        <div className="flex min-w-0 flex-col gap-1">
-          <label className="text-xs text-gray-700">Tipo</label>
-          <Select<PurchaseOrderTypeFilter>
-            name="purchase-order-type-filter"
-            value={typeFilter}
-            onChange={setTypeFilter}
-            options={PURCHASE_ORDER_TYPES}
-          />
-        </div>
-        <div className="flex min-w-0 flex-col gap-1">
-          <label className="text-xs text-gray-700">Estado</label>
-          <Select<StatusFilter>
-            name="purchase-order-status-filter"
-            value={statusFilter}
-            onChange={setStatusFilter}
-            options={STATUS_FILTER_OPTIONS}
-          />
-        </div>
-        <div className="flex min-w-0 flex-col gap-1">
-          <label className="text-xs text-gray-700">Moneda</label>
-          <Select<CurrencyFilter>
-            name="purchase-order-currency-filter"
-            value={currencyFilter}
-            onChange={setCurrencyFilter}
-            options={CURRENCY_OPTIONS}
-          />
-        </div>
+            <div className="flex min-w-0 flex-col gap-1">
+              <label className="text-xs text-gray-700">Proveedor</label>
+              <Select
+                name="supplier-filter"
+                value={supplierFilter}
+                onChange={(value) => setSupplierFilter(Number(value))}
+                options={supplierOptions}
+              />
+            </div>
+            <div className="flex min-w-0 flex-col gap-1">
+              <label className="text-xs text-gray-700">Tipo</label>
+              <Select<PurchaseOrderTypeFilter>
+                name="purchase-order-type-filter"
+                value={typeFilter}
+                onChange={setTypeFilter}
+                options={PURCHASE_ORDER_TYPES}
+              />
+            </div>
+            <div className="flex min-w-0 flex-col gap-1">
+              <label className="text-xs text-gray-700">Estado</label>
+              <Select<StatusFilter>
+                name="purchase-order-status-filter"
+                value={statusFilter}
+                onChange={setStatusFilter}
+                options={STATUS_FILTER_OPTIONS}
+              />
+            </div>
+            <div className="flex min-w-0 flex-col gap-1">
+              <label className="text-xs text-gray-700">Moneda</label>
+              <Select<CurrencyFilter>
+                name="purchase-order-currency-filter"
+                value={currencyFilter}
+                onChange={setCurrencyFilter}
+                options={CURRENCY_OPTIONS}
+              />
+            </div>
           </>
         }
         hasActiveFilters={
@@ -510,18 +503,26 @@ const PurchaseOrderTable = forwardRef<
           {
             label: "Estado",
             width: "8rem",
-            render: (purchaseOrder) => (
-              <StatusTag
-                status={purchaseOrder.status}
-                editable={true}
-                onStatusChange={(newStatus) =>
-                  handleStatusChange(
-                    purchaseOrder.purchaseOrderId,
-                    newStatus,
-                  )
-                }
-              />
-            ),
+            render: (purchaseOrder) => {
+              const status = purchaseOrder.statusCode ?? purchaseOrder.status;
+              const metadata = getPurchaseOrderStatusMetadata(status);
+              return (
+                <EditableStatusBadge
+                  label={metadata.label}
+                  variant={metadata.variant}
+                  options={getPurchaseOrderStatusOptions(status, can)}
+                  loading={updatingStatus}
+                  onChange={(option) =>
+                    handleStatusChange(
+                      purchaseOrder.purchaseOrderId,
+                      option.value,
+                    )
+                  }
+                  confirmChange={(option) => confirmStatusChange(option.value)}
+                  ariaLabel={`Cambiar estado de ${purchaseOrder.code}`}
+                />
+              );
+            },
           },
           {
             label: "Acciones",
