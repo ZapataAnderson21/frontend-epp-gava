@@ -86,12 +86,16 @@ Standardize status presentation across SIR GAVA administrative tables and enable
   - Pending: define authoritative backend transition matrices before enabling direct table editing for Gantt tasks or restricting the existing quotation workflow.
   - Commit: `9c8d481` (`feat(ui): standardize remaining status surfaces`).
 
-- [ ] **GES-08 — Run integration and regression validation**
+- [x] **GES-08 — Run integration and regression validation**
   - Verify semantic colors, valid/invalid transitions, final states, rollback/error handling, filters after updates, accessibility, TypeScript, builds, lint, and focused frontend/backend tests.
   - Record commits, checks, limitations, and the final transition matrix.
+  - Checks: frontend status badges (9/9), dashboard skeletons (4/4), STAFF payroll (8/8), SSOMA (35/35), SSOMA work clothing (7/7), inventory/SSOMA (5/5), and commercial toolbar/filter contracts (4/4) all passed; frontend lint passed with zero errors and eight warnings; frontend production build passed. Backend purchase-order transition tests (9/9) and Nest build passed.
+  - Final transition matrix: Projects expose only `active ↔ inactive` from the table and keep `completed` informational; Requests retain the complete server-backed permission matrix; Purchase Orders permit only `pending → authorized|cancelled` and `authorized → delivered|cancelled`, with `delivered` and `cancelled` final.
+  - Limitations: quotation and Gantt-task transition policies remain undefined and therefore were not hardened or newly exposed as generic editable controls. Lint retains eight non-blocking pre-existing/export-structure warnings, and Vite retains the existing large-chunk warning.
+  - Verification did not add visible Git changes in either repository; unrelated local changes remain preserved.
 
 ## Progress
 
-- Current task: GES-08.
-- Running authored line count: 2,182.
-- Next step: run the final frontend/backend regression matrix and close the feature with observed evidence.
+- Current task: complete.
+- Running authored line count: 2,197.
+- Next step: await explicit authorization before any push, deployment, or production action.
