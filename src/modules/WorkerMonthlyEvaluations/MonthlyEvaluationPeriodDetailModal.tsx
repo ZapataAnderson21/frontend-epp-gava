@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import toast, { Toaster } from "react-hot-toast";
 import { ErrorMessage } from "../../common/error";
 import { Loading } from "../../common/loading";
+import { StatusBadge } from "../../common/status";
 import { Table } from "../../common/table";
 import DeleteConfirmDialog from "../../components/DeleteConfirmDialog";
 import ActionButton from "../../components/ActionButton";
@@ -177,20 +178,15 @@ export default function MonthlyEvaluationPeriodDetailModal({
       width: "12rem",
       render: (row: WorkerMonthlyEvaluationPeriodWorker) => {
         if (!row.evaluated) {
-          return (
-            <span className="px-2 py-1 rounded-full text-2xs font-semibold text-gray-700 bg-gray-100">
-              PENDIENTE
-            </span>
-          );
+          return <StatusBadge label="Pendiente" variant="warning" />;
         }
 
         const isOpen = row.status === "open";
         return (
-          <span
-            className={`px-2 py-1 rounded-full text-2xs font-semibold text-white ${isOpen ? "bg-emerald-600" : "bg-gray-500"}`}
-          >
-            {isOpen ? "ABIERTA" : "CERRADA"}
-          </span>
+          <StatusBadge
+            label={isOpen ? "Abierta" : "Cerrada"}
+            variant={isOpen ? "info" : "neutral"}
+          />
         );
       },
     },
@@ -282,11 +278,10 @@ export default function MonthlyEvaluationPeriodDetailModal({
       </h2>
 
       <div className="flex flex-wrap items-center gap-3 mb-4">
-        <span
-          className={`px-3 py-1 rounded-full text-xs font-semibold text-white ${detail.status === "open" ? "bg-emerald-600" : "bg-gray-500"}`}
-        >
-          {detail.status === "open" ? "ABIERTA" : "CERRADA"}
-        </span>
+        <StatusBadge
+          label={detail.status === "open" ? "Abierta" : "Cerrada"}
+          variant={detail.status === "open" ? "info" : "neutral"}
+        />
 
         {detail.templateSuggestion ? (
           hasEvaluations ? (

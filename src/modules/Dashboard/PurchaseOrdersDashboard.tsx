@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Eye } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { ErrorMessage } from "../../common/error";
+import { StatusBadge } from "../../common/status";
 import Select from "../../components/Select";
 import ActionButton from "../../components/ActionButton";
 import { purchaseOrderApi } from "../../data/apiUrl";
@@ -15,6 +16,7 @@ import type {
 import { useFetch } from "../../hooks";
 import PurchaseOrderDirectoryModal from "./PurchaseOrderDirectoryModal";
 import { PurchaseOrdersDashboardSkeleton } from "./DashboardSkeletons";
+import { getPurchaseOrderStatusMetadata } from "../Purchases/purchaseOrderStatusConfig";
 
 interface PurchaseOrdersDashboardProps {
   month: number;
@@ -23,27 +25,23 @@ interface PurchaseOrdersDashboardProps {
 
 const statusMetadata: Record<
   PurchaseOrderDashboardStatus,
-  { label: string; color: string; badge: string }
+  { label: string; color: string }
 > = {
   pending: {
     label: "Pendiente",
     color: "#f59e0b",
-    badge: "bg-amber-100 text-amber-800",
   },
   authorized: {
     label: "Autorizada",
     color: "#2563eb",
-    badge: "bg-blue-100 text-blue-800",
   },
   delivered: {
     label: "Entregada",
     color: "#059669",
-    badge: "bg-emerald-100 text-emerald-800",
   },
   cancelled: {
     label: "Cancelada",
     color: "#dc2626",
-    badge: "bg-red-100 text-red-800",
   },
 };
 
@@ -626,7 +624,7 @@ function LatestOrdersTable({
                   {formatCurrency(purchaseOrder.margin, currency)}
                 </td>
                 <td className="px-4 py-3">
-                  <StatusBadge status={purchaseOrder.status} />
+                  <PurchaseOrderStatusBadge status={purchaseOrder.status} />
                 </td>
                 <td className="px-4 py-3 text-center">
                   <ActionButton
@@ -655,15 +653,13 @@ function LatestOrdersTable({
   );
 }
 
-function StatusBadge({ status }: { status: PurchaseOrderDashboardStatus }) {
-  const metadata = statusMetadata[status];
-  return (
-    <span
-      className={`inline-flex whitespace-nowrap rounded-md px-2.5 py-1.5 text-2xs font-extrabold ${metadata.badge}`}
-    >
-      {metadata.label}
-    </span>
-  );
+function PurchaseOrderStatusBadge({
+  status,
+}: {
+  status: PurchaseOrderDashboardStatus;
+}) {
+  const metadata = getPurchaseOrderStatusMetadata(status);
+  return <StatusBadge label={metadata.label} variant={metadata.variant} />;
 }
 
 function EmptyState({ message }: { message: string }) {

@@ -19,6 +19,7 @@ import { PageHeader } from "../../common/list";
 import { Panel } from "../../common/panel";
 import { Table } from "../../common/table";
 import { LoadingSkeletonTable } from "../../common/loading";
+import { StatusBadge, type StatusVariant } from "../../common/status";
 import {
   projectApi,
   workerApi,
@@ -33,6 +34,9 @@ import type {
   WorkClothingDispatch,
   WorkClothingStockEntry,
   WorkClothingReturn,
+  WorkClothingDeliveryStatus,
+  WorkClothingDispatchStatus,
+  WorkClothingReturnStatus,
 } from "../../data/types";
 import { useCurrentUser, useFetch } from "../../hooks";
 import { useApiAction } from "../../hooks/useApiAction";
@@ -69,6 +73,25 @@ const formatDate = (value: string) =>
 
 const fullName = (user?: User) =>
   user ? `${user.name} ${user.lastName}`.trim() : "—";
+
+const workClothingStatusMetadata: Record<
+  WorkClothingDispatchStatus | WorkClothingDeliveryStatus | WorkClothingReturnStatus,
+  { label: string; variant: StatusVariant }
+> = {
+  inTransit: { label: "En tránsito", variant: "info" },
+  received: { label: "Recibido", variant: "success" },
+  discrepancy: { label: "Con discrepancia", variant: "danger" },
+  pending: { label: "En tránsito", variant: "warning" },
+  confirmed: { label: "Confirmada", variant: "success" },
+  cancelled: { label: "Cancelada", variant: "danger" },
+  registered: { label: "Registrada", variant: "success" },
+  annulled: { label: "Anulada", variant: "danger" },
+};
+
+function WorkClothingStatusBadge({ status }: { status: keyof typeof workClothingStatusMetadata }) {
+  const metadata = workClothingStatusMetadata[status];
+  return <StatusBadge label={metadata.label} variant={metadata.variant} />;
+}
 
 export default function WorkClothing() {
   const [searchParams] = useSearchParams();
@@ -258,8 +281,7 @@ function Dispatches() {
     },
     {
       label: "Estado",
-      render: (row: WorkClothingDispatch) =>
-        row.status === "inTransit" ? "En tránsito" : row.status === "received" ? "Recibido" : "Con discrepancia",
+      render: (row: WorkClothingDispatch) => <WorkClothingStatusBadge status={row.status} />,
     },
     {
       label: "Acciones",
@@ -382,7 +404,7 @@ function Dispatches() {
               { label: "Proyecto", render: (row: WorkClothingReturn) => row.project.name },
               { label: "PDR", render: (row: WorkClothingReturn) => fullName(row.custodianUser) },
               { label: "Prendas", render: (row: WorkClothingReturn) => row.items.map((entry) => `${entry.elementNameSnapshot} ${entry.variantLabelSnapshot} × ${Number(entry.quantity)}`).join(", ") },
-              { label: "Estado", render: (row: WorkClothingReturn) => row.status === "pending" ? "En tránsito" : row.status === "confirmed" ? "Confirmada" : "Cancelada" },
+              { label: "Estado", render: (row: WorkClothingReturn) => <WorkClothingStatusBadge status={row.status} /> },
               { label: "Acciones", render: (row: WorkClothingReturn) => row.status === "pending" ? <ActionButton icon={<Check />} label="Confirmar recepción física" onClick={() => void confirmReturn(row)} variant="ghost" permission="workClothing.return" disabled={saving} /> : null },
             ]}
           />
@@ -544,7 +566,7 @@ function Deliveries() {
     { label: "Proyecto", render: (row: WorkClothingDelivery) => row.project.name },
     { label: "PDR", render: (row: WorkClothingDelivery) => fullName(row.custodianUser) },
     { label: "Prendas", render: (row: WorkClothingDelivery) => row.items.map((item) => `${item.elementNameSnapshot} ${item.variantLabelSnapshot} × ${Number(item.quantity)}`).join(", ") },
-    { label: "Estado", render: (row: WorkClothingDelivery) => row.status === "registered" ? "Registrada" : "Anulada" },
+    { label: "Estado", render: (row: WorkClothingDelivery) => <WorkClothingStatusBadge status={row.status} /> },
     {
       label: "Acciones",
       render: (row: WorkClothingDelivery) => (

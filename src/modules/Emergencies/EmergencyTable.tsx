@@ -5,23 +5,27 @@ import SeeButton from "../../common/button/SeeButton";
 import { ErrorMessage } from "../../common/error";
 import { ListToolbar, PageHeader, SearchInput } from "../../common/list";
 import { LoadingSkeletonTable } from "../../common/loading";
+import { StatusBadge } from "../../common/status";
 import { Table } from "../../common/table";
 import Select from "../../components/Select";
 import { emergencyApi } from "../../data/apiUrl";
 import type { EmergencyType } from "../../data/types";
 import { useFetch } from "../../hooks";
 
-const labelStatus: Record<string, string> = {
-  pending: "PENDIENTE",
-  addressed: "ATENDIDA",
-  rejected: "RECHAZADA",
-};
+const emergencyStatusMetadata = {
+  pending: { label: "Pendiente", variant: "warning" },
+  addressed: { label: "Atendida", variant: "success" },
+  rejected: { label: "Rechazada", variant: "danger" },
+} as const;
 
-const bgStatusColor: Record<string, string> = {
-  pending: "#d97706", // amber-500
-  addressed: "#228b22", // green
-  rejected: "#c53030", // red-600
-};
+function getEmergencyStatusMetadata(status: string) {
+  return (
+    emergencyStatusMetadata[status as keyof typeof emergencyStatusMetadata] ?? {
+      label: status,
+      variant: "neutral" as const,
+    }
+  );
+}
 
 export default function EmergencyTable() {
   const [search, setSearch] = useState("");
@@ -68,17 +72,9 @@ export default function EmergencyTable() {
       label: "Estado",
       width: "8rem",
       render: (row: EmergencyType) => {
+        const metadata = getEmergencyStatusMetadata(row.status);
         return (
-          <span
-            className={`px-2 py-1 rounded-full text-white font-semibold text-xs`}
-            style={{
-              backgroundColor:
-                bgStatusColor[row.status as keyof typeof bgStatusColor] ||
-                "#9ca3af",
-            }}
-          >
-            {labelStatus[row.status as keyof typeof labelStatus]}
-          </span>
+          <StatusBadge label={metadata.label} variant={metadata.variant} />
         );
       },
     },
@@ -111,10 +107,7 @@ export default function EmergencyTable() {
     <PageHeader
       title="Emergencias"
       action={
-        <AddButton
-          label="Nueva emergencia"
-          onClick={navigateToNewProject}
-        />
+        <AddButton label="Nueva emergencia" onClick={navigateToNewProject} />
       }
     />
   );
@@ -159,8 +152,7 @@ export default function EmergencyTable() {
       emergency.projectName.toLocaleLowerCase().includes(normalizedSearch) ||
       emergency.userName.toLocaleLowerCase().includes(normalizedSearch);
     return (
-      matchesSearch &&
-      (!statusFilter || emergency.status === statusFilter)
+      matchesSearch && (!statusFilter || emergency.status === statusFilter)
     );
   });
 

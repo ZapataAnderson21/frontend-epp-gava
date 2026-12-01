@@ -137,3 +137,29 @@ test("quotation rows use backend enum values through shared badges", () => {
   }
   assert.doesNotMatch(config, /rejected/);
 });
+
+test("operational status surfaces use informational shared badges", () => {
+  const files = [
+    "src/modules/Emergencies/EmergencyTable.tsx",
+    "src/modules/WorkClothing/WorkClothing.tsx",
+    "src/modules/WorkerMonthlyEvaluations/WorkerMonthlyEvaluations.tsx",
+    "src/modules/WorkerMonthlyEvaluations/MonthlyEvaluationPeriodDetailModal.tsx",
+    "src/modules/Dashboard/PurchaseOrdersDashboard.tsx",
+  ];
+
+  for (const file of files) {
+    assert.match(read(file), /StatusBadge/);
+  }
+
+  const workClothing = read(files[1]);
+  assert.match(workClothing, /Confirmar recepción completa/);
+  assert.match(workClothing, /Confirmar recepción física/);
+  assert.match(workClothing, /Anular entrega/);
+
+  const periodDetail = read(files[3]);
+  assert.match(periodDetail, /handleTogglePeriodStatus/);
+  assert.match(periodDetail, /DeleteConfirmDialog/);
+
+  const dashboard = read(files[4]);
+  assert.doesNotMatch(dashboard, /function StatusBadge/);
+});

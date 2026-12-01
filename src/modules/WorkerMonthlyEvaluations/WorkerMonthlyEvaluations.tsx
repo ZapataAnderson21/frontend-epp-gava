@@ -12,6 +12,7 @@ import { ErrorMessage } from "../../common/error";
 import { ListToolbar, PageHeader } from "../../common/list";
 import { LoadingSkeletonTable } from "../../common/loading";
 import { Panel } from "../../common/panel";
+import { StatusBadge } from "../../common/status";
 import { Table } from "../../common/table";
 import Select from "../../components/Select";
 import type {
@@ -121,16 +122,12 @@ export default function WorkerMonthlyEvaluations() {
       key: "status",
       label: "Estado",
       width: "8rem",
-      render: (row: WorkerMonthlyEvaluationPeriod) => {
-        const isOpen = row.status === "open";
-        return (
-          <span
-            className={`px-2 py-1 rounded-full text-2xs font-semibold text-white ${isOpen ? "bg-emerald-600" : "bg-gray-500"}`}
-          >
-            {isOpen ? "ABIERTA" : "CERRADA"}
-          </span>
-        );
-      },
+      render: (row: WorkerMonthlyEvaluationPeriod) => (
+        <StatusBadge
+          label={row.status === "open" ? "Abierta" : "Cerrada"}
+          variant={row.status === "open" ? "info" : "neutral"}
+        />
+      ),
     },
     {
       key: "evaluatedWorkers",
