@@ -34,15 +34,17 @@ export default function ProjectInfoCard({
   };
 
   return (
-    <div className="flex h-full w-full flex-col gap-2 rounded-xl border border-gray-50 bg-white px-5 py-7 shadow-sm">
+    <section className="flex w-full flex-col gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
       <h3 className="text-lg font-extrabold text-gray-800">
         Información del Proyecto
       </h3>
-      <div className="grid w-full grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
+      <div className="grid w-full grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2">
         <div>
           <h4 className="font-bold">Código</h4>
-          <div
-            className="flex w-fit cursor-pointer items-center gap-2"
+          <button
+            type="button"
+            aria-label="Copiar código del proyecto"
+            className="flex w-fit items-center gap-2 rounded-sm text-left outline-none focus-visible:ring-2 focus-visible:ring-[#0047A3] focus-visible:ring-offset-2"
             onClick={copyCode}
           >
             <MdOutlineContentCopy className="size-4 text-gray-700" />
@@ -53,7 +55,7 @@ export default function ProjectInfoCard({
                 project?.code || "N/A"
               )}
             </span>
-          </div>
+          </button>
         </div>
 
         <div>
@@ -81,7 +83,7 @@ export default function ProjectInfoCard({
           </span>
         </div>
 
-        <div className="col-span-2">
+        <div>
           <h4 className="font-bold">Duración</h4>
           <div className="flex items-center gap-2">
             <TbCalendar className="size-4 text-gray-700" />
@@ -97,7 +99,7 @@ export default function ProjectInfoCard({
           </div>
         </div>
 
-        <div className="col-span-1 md:col-span-2">
+        <div className="sm:col-span-2">
           <h4 className="font-bold">Descripción</h4>
           <span className="text-xs text-gray-500">
             {loading ? (
@@ -111,6 +113,6 @@ export default function ProjectInfoCard({
           </span>
         </div>
       </div>
-    </div>
+    </section>
   );
 }

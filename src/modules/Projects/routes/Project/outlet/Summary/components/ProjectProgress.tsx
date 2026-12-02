@@ -4,6 +4,7 @@ import {
   Circle as TbCircleFilled,
   CircleAlert as TbAlertCircle,
   Clock as TbClock,
+  GanttChartSquare,
 } from "lucide-react";
 
 import { useFetch } from "../../../../../../../hooks";
@@ -25,6 +26,7 @@ interface ProjectProgressProps {
   loading?: boolean;
   /** ID del proyecto para cargar las estadísticas */
   projectId?: number | string;
+  onOpenGantt?: () => void;
 }
 
 // Colores para cada estado
@@ -39,6 +41,7 @@ const STATUS_COLORS = {
 export default function ProjectProgress({
   loading: externalLoading = false,
   projectId,
+  onOpenGantt,
 }: ProjectProgressProps) {
   // Fetch de estadísticas desde el API
   const { data: taskStats, loading: statsLoading } =
@@ -67,8 +70,8 @@ export default function ProjectProgress({
     (activeTasks > 0 ? Math.round((stats.completed / activeTasks) * 100) : 0);
 
   // Configuración del círculo
-  const size = 140;
-  const strokeWidth = 10;
+  const size = 112;
+  const strokeWidth = 8;
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
   const progressOffset = circumference - (progress / 100) * circumference;
@@ -118,12 +121,23 @@ export default function ProjectProgress({
   // Si no hay tareas
   if (stats.total === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-8 text-gray-400">
-        <TbChecks className="text-4xl mb-2" />
-        <span className="text-xs">Sin tareas registradas</span>
-        <span className="text-2xs mt-1">
+      <div className="flex flex-col items-center justify-center py-4 text-center text-slate-500">
+        <GanttChartSquare className="mb-2 size-7 text-slate-400" aria-hidden="true" />
+        <span className="text-sm font-semibold text-slate-700">
+          Sin tareas registradas
+        </span>
+        <span className="mt-1 text-xs">
           Agrega tareas desde el diagrama de Gantt
         </span>
+        {onOpenGantt && (
+          <button
+            type="button"
+            onClick={onOpenGantt}
+            className="mt-3 rounded-lg px-3 py-2 text-sm font-semibold text-[#0047A3] outline-none transition-colors hover:bg-blue-50 focus-visible:ring-2 focus-visible:ring-[#0047A3] focus-visible:ring-offset-2"
+          >
+            Ver diagrama de Gantt
+          </button>
+        )}
       </div>
     );
   }
@@ -289,6 +303,15 @@ export default function ProjectProgress({
           </span>
         )}
       </div>
+      {onOpenGantt && (
+        <button
+          type="button"
+          onClick={onOpenGantt}
+          className="mt-3 self-end rounded-lg px-3 py-2 text-sm font-semibold text-[#0047A3] outline-none transition-colors hover:bg-blue-50 focus-visible:ring-2 focus-visible:ring-[#0047A3] focus-visible:ring-offset-2"
+        >
+          Ver diagrama de Gantt
+        </button>
+      )}
     </div>
   );
 }

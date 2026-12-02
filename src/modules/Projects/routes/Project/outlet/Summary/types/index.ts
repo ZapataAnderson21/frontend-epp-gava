@@ -1,4 +1,5 @@
-import type { Project, Currency } from "../../../../../../../data/types";
+import type { Project } from "../../../../../../../data/types";
+import type { SummaryCurrency } from "../components/CurrencyToggle";
 
 export interface PurchaseOrderAmountTotals {
   totalPEN: number;
@@ -42,8 +43,8 @@ export interface UseSummaryReturn {
   endDate: string;
   
   // Currency
-  currency: Currency;
-  setCurrency: (currency: Currency) => void;
+  currency: SummaryCurrency;
+  setCurrency: (currency: SummaryCurrency) => void;
   
   // Loading states
   pettyCashLoading: boolean;

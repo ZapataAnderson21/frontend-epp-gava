@@ -49,10 +49,9 @@ export default function Summary() {
   if (error) return <ErrorMessage errorMessage={error} />;
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-4 gap-6 w-full">
+    <div className="grid w-full grid-cols-1 items-start gap-5 lg:grid-cols-2 xl:grid-cols-3">
       <Toaster position="top-center" reverseOrder={false} />
-      <div className="col-span-1 w-full flex flex-col gap-6">
-        {/* ===== Card 1: Información del Proyecto ===== */}
+      <div className="flex min-w-0 flex-col gap-5">
         <ProjectInfoCard
           project={project}
           loading={loading}
@@ -60,16 +59,15 @@ export default function Summary() {
           endDate={endDate}
         />
 
-        {/* ===== Card 2: Resumen de registros ===== */}
         <Permission user={user} permission="projects.view">
           <RecordsSummaryCard project={project} loading={loading} />
         </Permission>
       </div>
 
-      {/* ===== Card 3: Resumen económico ===== */}
-      <Permission user={user} permission="finance.view">
-        {completeFinance ? (
-          <EconomicSummaryCard
+      <div className="min-w-0">
+        <Permission user={user} permission="finance.view">
+          {completeFinance ? (
+            <EconomicSummaryCard
             currency={currency}
             setCurrency={setCurrency}
             purchaseOrderSaleLoading={purchaseOrderSaleLoading}
@@ -95,26 +93,25 @@ export default function Summary() {
             payrollTotalsAmounts={payrollTotalsAmounts}
             pettyCashTotals={pettyCashTotals}
             utilitiesTotals={utilitiesTotals}
-          />
-        ) : (
-          <p className="rounded-xl bg-slate-50 p-5 text-sm text-slate-500">
-            El resumen económico requiere acceso a todas sus fuentes.
-          </p>
-        )}
-      </Permission>
+            />
+          ) : (
+            <p className="rounded-xl bg-slate-50 p-5 text-sm text-slate-500">
+              El resumen económico requiere acceso a todas sus fuentes.
+            </p>
+          )}
+        </Permission>
+      </div>
 
-      {/* ===== Card 4: Avance del proyecto ===== */}
-      <Permission permission="progress.view">
-        <ProjectProgressCard projectId={projectId} />
-      </Permission>
-
-      {/* ===== Card 5: Línea de tiempo del proyecto ===== */}
-      <ProjectTimelineCard
-        loading={loading}
-        status={project?.status}
-        startDate={project?.startDate}
-        endDate={project?.endDate}
-      />
+      <div className="flex min-w-0 flex-col gap-5 lg:col-span-2 xl:col-span-1">
+        <ProjectTimelineCard
+          loading={loading}
+          startDate={project?.startDate}
+          endDate={project?.endDate}
+        />
+        <Permission permission="progress.view">
+          <ProjectProgressCard projectId={projectId} />
+        </Permission>
+      </div>
     </div>
   );
 }

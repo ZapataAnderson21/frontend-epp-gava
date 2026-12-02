@@ -7,7 +7,7 @@ import {
   purchaseOrderApi,
   serviceSaleApi,
 } from "../../../../../../../data/apiUrl";
-import type { Currency, Project } from "../../../../../../../data/types";
+import type { Project } from "../../../../../../../data/types";
 import { useFetch } from "../../../../../../../hooks";
 import { useAccess } from "../../../../../../../permissions/AccessProvider";
 import type {
@@ -17,6 +17,7 @@ import type {
   PurchaseOrderAmountTotals,
   UseSummaryReturn,
 } from "../types";
+import type { SummaryCurrency } from "../components/CurrencyToggle";
 
 const toAmountsByCurrency = (
   amounts?: PurchaseOrderAmountTotals,
@@ -32,7 +33,7 @@ export function useSummary(): UseSummaryReturn {
   const { id: projectId } = useParams<{ id: string }>();
 
   // Currency state
-  const [currency, setCurrency] = useState<Currency>("PEN");
+  const [currency, setCurrency] = useState<SummaryCurrency>("PEN");
 
   // Date states
   const [startDate, setStartDate] = useState<string>("");

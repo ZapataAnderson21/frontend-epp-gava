@@ -1,5 +1,4 @@
 import { useNavigate } from "react-router-dom";
-import { SeeButton } from "../../../../../../../common/button";
 import { ProjectProgress } from "../components";
 
 interface ProjectProgressCardProps {
@@ -10,12 +9,14 @@ export default function ProjectProgressCard({ projectId }: ProjectProgressCardPr
   const navigate = useNavigate();
 
   return (
-    <div className="flex flex-col w-full bg-white border border-gray-50 rounded-xl p-5 shadow-sm">
-      <div className="flex flex-wrap items-center justify-between mb-4">
+    <section className="flex w-full flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="mb-4 flex flex-wrap items-center justify-between">
         <h3 className="text-lg font-extrabold text-gray-800">Avance del Proyecto</h3>
-        <SeeButton onClick={() => navigate(`/admin/projects/${projectId}/progress`)} />
       </div>
-      <ProjectProgress projectId={projectId} />
-    </div>
+      <ProjectProgress
+        projectId={projectId}
+        onOpenGantt={() => navigate(`/admin/projects/${projectId}/progress`)}
+      />
+    </section>
   );
 }

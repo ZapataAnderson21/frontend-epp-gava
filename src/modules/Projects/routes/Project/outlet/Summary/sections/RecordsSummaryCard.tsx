@@ -1,12 +1,34 @@
+import { Link } from "react-router-dom";
+import { TextSkeleton } from "../../../../../../../common/loading";
 import type { Project } from "../../../../../../../data/types";
 import { useAccess } from "../../../../../../../permissions/AccessProvider";
-import { TextSkeleton } from "../../../../../../../common/loading";
 import ColumnCard from "../components/ColumnCard";
-import { Link } from "react-router-dom";
 
 interface RecordsSummaryCardProps {
   project: Project | null;
   loading?: boolean;
+}
+
+interface RecordRowProps {
+  label: string;
+  count: number;
+  loading: boolean;
+  to: string;
+}
+
+function RecordRow({ label, count, loading, to }: RecordRowProps) {
+  return (
+    <Link
+      to={to}
+      className="flex items-center justify-between gap-4 rounded-lg px-3 py-2 text-sm transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0047A3]"
+      aria-label={`Ver ${count} ${label.toLocaleLowerCase("es-PE")}`}
+    >
+      <span className="text-slate-600">{label}</span>
+      <span className="font-semibold tabular-nums text-slate-900">
+        {loading ? <TextSkeleton className="h-4 w-8" /> : count}
+      </span>
+    </Link>
+  );
 }
 
 export default function RecordsSummaryCard({
@@ -14,73 +36,47 @@ export default function RecordsSummaryCard({
   loading = false,
 }: RecordsSummaryCardProps) {
   const { can } = useAccess();
+  const rows = [
+    {
+      permission: "orders.view",
+      label: "Órdenes de compra",
+      count: project?.purchaseOrders?.length ?? 0,
+      to: "purchase-orders",
+    },
+    {
+      permission: "requests.view",
+      label: "Requerimientos",
+      count: project?.requests?.length ?? 0,
+      to: "requests",
+    },
+    {
+      permission: "cash.view",
+      label: "Caja chica",
+      count: project?.pettyCashes?.length ?? 0,
+      to: "petty-cash",
+    },
+    {
+      permission: "incomes.view",
+      label: "Ingresos",
+      count: project?.serviceSales?.length ?? 0,
+      to: "incomes",
+    },
+    {
+      permission: "emergencies.view",
+      label: "Emergencias",
+      count: project?.emergencies?.length ?? 0,
+      to: "emergencies",
+    },
+  ];
+
   return (
     <ColumnCard title="Resumen de registros">
-      <div className="w-full rounded-xl">
-        {can("orders.view") && (
-          <Link
-            to="purchase-orders"
-            className="flex cursor-pointer flex-row justify-between rounded-tl-xl rounded-tr-xl bg-sky-50 p-2 transition-colors hover:bg-sky-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14519d]"
-            aria-label={`Ver ${project?.purchaseOrders?.length ?? 0} órdenes de compra`}
-          >
-            <span>Órdenes de Compra</span>
-            <span className="font-semibold">
-              {loading ? (
-                <TextSkeleton className="h-4 w-8" />
-              ) : (
-                (project?.purchaseOrders?.length ?? 0)
-              )}
-            </span>
-          </Link>
-        )}
-        {can("requests.view") && (
-          <div className="flex flex-row justify-between bg-gray-50 p-2">
-            <span>Requerimientos</span>
-            <span className="font-semibold">
-              {loading ? (
-                <TextSkeleton className="h-4 w-8" />
-              ) : (
-                (project?.requests?.length ?? 0)
-              )}
-            </span>
-          </div>
-        )}
-        {can("cash.view") && (
-          <div className="flex flex-row justify-between bg-sky-50 p-2">
-            <span>Caja Chica</span>
-            <span className="font-semibold">
-              {loading ? (
-                <TextSkeleton className="h-4 w-8" />
-              ) : (
-                (project?.pettyCashes?.length ?? 0)
-              )}
-            </span>
-          </div>
-        )}
-        {can("incomes.view") && (
-          <div className="flex flex-row justify-between bg-gray-50 p-2">
-            <span>Ingresos</span>
-            <span className="font-semibold">
-              {loading ? (
-                <TextSkeleton className="h-4 w-8" />
-              ) : (
-                (project?.serviceSales?.length ?? 0)
-              )}
-            </span>
-          </div>
-        )}
-        {can("emergencies.view") && (
-          <div className="flex flex-row justify-between bg-sky-50 p-2 rounded-br-xl rounded-bl-xl">
-            <span>Emergencias</span>
-            <span className="font-semibold">
-              {loading ? (
-                <TextSkeleton className="h-4 w-8" />
-              ) : (
-                (project?.emergencies?.length ?? 0)
-              )}
-            </span>
-          </div>
-        )}
+      <div className="w-full divide-y divide-slate-100">
+        {rows
+          .filter((row) => can(row.permission))
+          .map((row) => (
+            <RecordRow key={row.to} {...row} loading={loading} />
+          ))}
       </div>
     </ColumnCard>
   );

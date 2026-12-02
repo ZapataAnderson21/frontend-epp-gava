@@ -6,6 +6,8 @@ import { HeaderActions } from "./sections";
 import { HeaderPanel, Panel } from "../../../../common/panel";
 import { ErrorMessage } from "../../../../common/error";
 import { NavbarProject } from "./outlet/PurchaseOrders/components";
+import { StatusBadge } from "../../../../common/status";
+import { getProjectStatusMetadata } from "../../projectStatusConfig";
 
 export default function Project() {
   const { id: projectId } = useParams<{ id: string }>();
@@ -14,6 +16,8 @@ export default function Project() {
 
   if (error) return <ErrorMessage errorMessage={error} />;
 
+  const statusMetadata = getProjectStatusMetadata(project?.status ?? "");
+
   return (
     <Panel>
 
@@ -21,7 +25,18 @@ export default function Project() {
         {projectId && <HeaderActions />}
       </div>
 
-      <HeaderPanel loading={loading} name={`${project ? project?.name : ""}`} />
+      <HeaderPanel
+        loading={loading}
+        name={`${project ? project?.name : ""}`}
+        titleAdornment={
+          !loading && project?.status ? (
+            <StatusBadge
+              label={statusMetadata.label}
+              variant={statusMetadata.variant}
+            />
+          ) : undefined
+        }
+      />
 
       <NavbarProject />
 
