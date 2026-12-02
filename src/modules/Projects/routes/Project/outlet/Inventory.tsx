@@ -9,7 +9,7 @@ import toast, { Toaster } from "react-hot-toast";
 import { useLocation, useParams } from "react-router-dom";
 import { SeeButton } from "../../../../../common/button";
 import { ErrorMessage } from "../../../../../common/error";
-import { LoadingSkeletonTable } from "../../../../../common/loading";
+import { ProjectInventorySkeleton } from "../../../../../common/loading";
 import { Table } from "../../../../../common/table";
 import { AnimatedTabs } from "../../../../../common/tabs";
 import ActionButton from "../../../../../components/ActionButton";
@@ -33,11 +33,7 @@ import {
 } from "../../../../Elements/inventoryCatalog";
 
 type ProjectInventoryTab =
-  | "protection"
-  | "safety"
-  | "ssomaSupply"
-  | "fallProtection"
-  | "officeMaterial";
+  "protection" | "safety" | "ssomaSupply" | "fallProtection" | "officeMaterial";
 type AssignmentDraft = {
   localId: number;
   workerId: number;
@@ -636,7 +632,7 @@ export default function ProjectInventory() {
   const isEntryReturnHighlighted = (entry: ProjectInventoryEntry) =>
     getProjectEntryIds(entry).some((id) => highlightedReturnIds.includes(id));
 
-  if (loading) return <LoadingSkeletonTable />;
+  if (loading && !data) return <ProjectInventorySkeleton />;
   if (error) return <ErrorMessage errorMessage={error} />;
   if (!data)
     return (

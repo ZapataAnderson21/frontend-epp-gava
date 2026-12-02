@@ -6,7 +6,7 @@ import { projectApi, userApi, taskApi } from "../../../../../../data/apiUrl";
 import type { Project, User } from "../../../../../../data/types";
 import { ErrorMessage } from "../../../../../../common/error";
 import { AddButton } from "../../../../../../common/button";
-import { LoadingSkeletonTable } from "../../../../../../common/loading";
+import { GanttSkeleton } from "../../../../../../common/loading";
 import type { Task, CreateTaskDto, UpdateTaskDto, TaskStatus } from "./types";
 import GanttChart from "./GanttChart";
 import TaskModal from "./TaskModal";
@@ -36,22 +36,30 @@ export default function ProjectGantt() {
     loading: tasksLoading,
     error: tasksError,
     setData: setTasks,
-  } = useFetch<Task[]>(`${taskApi}project/${projectId}`, [projectId, refreshKey]);
+  } = useFetch<Task[]>(`${taskApi}project/${projectId}`, [
+    projectId,
+    refreshKey,
+  ]);
 
   // Fetch users for assignments
   const { data: users } = useFetch<User[]>(userApi, []);
 
   // API action hooks
-  const { execute: executeCreate, loading: createLoading } = useApiAction<Task>();
-  const { execute: executeUpdate, loading: updateLoading } = useApiAction<Task>();
-  const { execute: executeDelete, loading: deleteLoading } =
-    useApiAction<{ message: string }>();
-  const { execute: executeStatusChange, loading: statusLoading } = useApiAction<Task>();
+  const { execute: executeCreate, loading: createLoading } =
+    useApiAction<Task>();
+  const { execute: executeUpdate, loading: updateLoading } =
+    useApiAction<Task>();
+  const { execute: executeDelete, loading: deleteLoading } = useApiAction<{
+    message: string;
+  }>();
+  const { execute: executeStatusChange, loading: statusLoading } =
+    useApiAction<Task>();
   const { execute: executeReorder } = useApiAction<Task>();
 
   const loading = projectLoading || tasksLoading;
   const error = projectError || tasksError;
-  const apiLoading = createLoading || updateLoading || deleteLoading || statusLoading;
+  const apiLoading =
+    createLoading || updateLoading || deleteLoading || statusLoading;
 
   // Refresh tasks after any mutation
   const refreshTasks = useCallback(() => {
@@ -83,7 +91,10 @@ export default function ProjectGantt() {
   }, []);
 
   const handleSaveTask = useCallback(
-    async (taskData: Partial<Task>, assignedUserIds: number[]): Promise<boolean> => {
+    async (
+      taskData: Partial<Task>,
+      assignedUserIds: number[],
+    ): Promise<boolean> => {
       if (taskData.taskId) {
         // Actualizar tarea existente - PATCH /task/:taskId
         const updateDto: UpdateTaskDto = {
@@ -120,7 +131,7 @@ export default function ProjectGantt() {
       refreshTasks();
       return true;
     },
-    [projectId, parentTask, executeCreate, executeUpdate, refreshTasks]
+    [projectId, parentTask, executeCreate, executeUpdate, refreshTasks],
   );
 
   const handleConfirmDelete = useCallback(async () => {
@@ -147,7 +158,7 @@ export default function ProjectGantt() {
     async (taskId: number, status: TaskStatus) => {
       // Guardar estado anterior para revertir si falla
       const previousTasks = tasks ? [...tasks] : [];
-      
+
       // Función para actualizar el estado de una tarea recursivamente
       const updateTaskStatus = (taskList: Task[]): Task[] => {
         return taskList.map((task) => {
@@ -165,7 +176,9 @@ export default function ProjectGantt() {
       setTasks((prev) => (prev ? updateTaskStatus(prev) : prev));
 
       try {
-        await executeStatusChange(`${taskApi}${taskId}/status`, "PATCH", { status });
+        await executeStatusChange(`${taskApi}${taskId}/status`, "PATCH", {
+          status,
+        });
         toast.success("Estado actualizado");
       } catch (err: unknown) {
         // Revertir si falla
@@ -175,7 +188,7 @@ export default function ProjectGantt() {
         toast.error(errorMessage);
       }
     },
-    [tasks, setTasks, executeStatusChange]
+    [tasks, setTasks, executeStatusChange],
   );
 
   // Handler para reordenar tareas con actualización optimista
@@ -187,7 +200,7 @@ export default function ProjectGantt() {
       const rootTasks = tasks
         .filter((t) => !t.parentTaskId)
         .sort((a, b) => a.displayOrder - b.displayOrder);
-      
+
       // Encontrar la tarea y su índice actual entre las tareas raíz ordenadas
       const currentIndex = rootTasks.findIndex((t) => t.taskId === taskId);
       if (currentIndex === -1 || currentIndex === newIndex) return;
@@ -237,7 +250,7 @@ export default function ProjectGantt() {
         toast.error(errorMessage);
       }
     },
-    [tasks, setTasks, executeReorder]
+    [tasks, setTasks, executeReorder],
   );
 
   if (error) return <ErrorMessage errorMessage={error} />;
@@ -248,28 +261,30 @@ export default function ProjectGantt() {
         <AddButton onClick={handleAddTask} />
       </div>
 
-      {/* Estadísticas */}
-      <div className="p-4 bg-white rounded-xl border border-gray-200 shadow-sm w-full">
-        <TaskStats tasks={tasks || []} />
-      </div>
+      {loading && !tasks ? (
+        <GanttSkeleton />
+      ) : (
+        <>
+          {/* Estadísticas */}
+          <div className="p-4 bg-white rounded-xl border border-gray-200 shadow-sm w-full">
+            <TaskStats tasks={tasks || []} />
+          </div>
 
-      {/* Diagrama de Gantt */}
-      <div className="flex-1 min-h-[400px] max-w-full">
-        {loading ? (
-          <LoadingSkeletonTable />
-        ) : (
-          <GanttChart
-            tasks={tasks || []}
-            projectStartDate={project?.startDate}
-            projectEndDate={project?.endDate}
-            onEdit={handleEditTask}
-            onDelete={handleDeleteTask}
-            onAddSubtask={handleAddSubtask}
-            onStatusChange={handleStatusChange}
-            onReorder={handleReorder}
-          />
-        )}
-      </div>
+          {/* Diagrama de Gantt */}
+          <div className="flex-1 min-h-[400px] max-w-full">
+            <GanttChart
+              tasks={tasks || []}
+              projectStartDate={project?.startDate}
+              projectEndDate={project?.endDate}
+              onEdit={handleEditTask}
+              onDelete={handleDeleteTask}
+              onAddSubtask={handleAddSubtask}
+              onStatusChange={handleStatusChange}
+              onReorder={handleReorder}
+            />
+          </div>
+        </>
+      )}
 
       {/* Modal de tarea */}
       <TaskModal

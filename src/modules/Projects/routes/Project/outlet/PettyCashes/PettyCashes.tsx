@@ -5,18 +5,42 @@ import {
 import { useState } from "react";
 import { useParams } from "react-router-dom";
 import Permission from "../../../../../../common/auth/Permission";
-import {
-  AddButton,
-  SecondaryButton,
-} from "../../../../../../common/button";
+import { AddButton, SecondaryButton } from "../../../../../../common/button";
 import { ErrorMessage } from "../../../../../../common/error";
 import { PageHeader } from "../../../../../../common/list";
+import { MetricCardSkeleton } from "../../../../../../common/loading";
 import { pettyCashApi } from "../../../../../../data/apiUrl";
 import { useCurrentUser, useFetch } from "../../../../../../hooks";
 import { NewPettyCash, PettyCash, PettyCashTable } from "./";
 
 import { motion } from "framer-motion";
 import toast, { Toaster } from "react-hot-toast";
+
+function PettyCashMetricCard({
+  title,
+  amount,
+  loading,
+}: {
+  title: string;
+  amount: number | null;
+  loading: boolean;
+}) {
+  if (loading) return <MetricCardSkeleton title={title} />;
+
+  return (
+    <motion.article
+      initial={{ opacity: 0, y: 4 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.2 }}
+      className="col-span-1 flex min-h-28 flex-col gap-2 rounded-xl border border-gray-100 bg-white p-4 text-base font-bold shadow-sm"
+    >
+      <h4 className="text-lg font-bold">{title}</h4>
+      <p className="flex-1 text-xl font-extrabold">
+        S/ {Number(amount).toFixed(2)}
+      </p>
+    </motion.article>
+  );
+}
 
 export default function PettyCashes() {
   const { user } = useCurrentUser();
@@ -154,146 +178,42 @@ export default function PettyCashes() {
           }
         />
         <Permission permission="finance.view">
-          <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 mt-4 w-full">
-            <motion.div
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              transition={{ type: "spring", stiffness: 260, damping: 20 }}
-              style={{
-                boxShadow:
-                  "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
-              }}
-              className="border border-gray-100 text-base font-bold p-4 rounded-md col-span-1 flex flex-col gap-2"
-            >
-              <h4 className="text-lg font-bold">Comidas</h4>
-              <p className="flex-1 text-xl font-extrabold">
-                {mealsAmountLoading ? (
-                  <CgSpinner className="animate-spin" />
-                ) : (
-                  `S/ ${Number(mealsAmount)?.toFixed(2) || "0.00"}`
-                )}
-              </p>
-            </motion.div>
-
-            <motion.div
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              transition={{ type: "spring", stiffness: 260, damping: 20 }}
-              style={{
-                boxShadow:
-                  "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
-              }}
-              className="border border-gray-100 text-base font-bold p-4 rounded-md col-span-1 flex flex-col gap-2"
-            >
-              <h4 className="text-lg font-bold">Combustible</h4>
-              <p className="flex-1 text-xl font-extrabold">
-                {fuelAmountLoading ? (
-                  <CgSpinner className="animate-spin" />
-                ) : (
-                  `S/ ${Number(fuelAmount)?.toFixed(2) || "0.00"}`
-                )}
-              </p>
-            </motion.div>
-
-            <motion.div
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              transition={{ type: "spring", stiffness: 260, damping: 20 }}
-              style={{
-                boxShadow:
-                  "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
-              }}
-              className="border border-gray-100 text-base font-bold p-4 rounded-md col-span-1 flex flex-col gap-2"
-            >
-              <h4 className="text-lg font-bold">Transporte</h4>
-              <p className="flex-1 text-xl font-extrabold">
-                {transportAmountLoading ? (
-                  <CgSpinner className="animate-spin" />
-                ) : (
-                  `S/ ${Number(transportAmount)?.toFixed(2) || "0.00"}`
-                )}
-              </p>
-            </motion.div>
-
-            <motion.div
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              transition={{ type: "spring", stiffness: 260, damping: 20 }}
-              style={{
-                boxShadow:
-                  "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
-              }}
-              className="border border-gray-100 text-base font-bold p-4 rounded-md col-span-1 flex flex-col gap-2"
-            >
-              <h4 className="text-lg font-bold">Suministros</h4>
-              <p className="flex-1 text-xl font-extrabold">
-                {suppliesAmountLoading ? (
-                  <CgSpinner className="animate-spin" />
-                ) : (
-                  `S/ ${Number(suppliesAmount)?.toFixed(2) || "0.00"}`
-                )}
-              </p>
-            </motion.div>
-
-            <motion.div
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              transition={{ type: "spring", stiffness: 260, damping: 20 }}
-              style={{
-                boxShadow:
-                  "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
-              }}
-              className="border border-gray-100 text-base font-bold p-4 rounded-md col-span-1 flex flex-col gap-2"
-            >
-              <h4 className="text-lg font-bold">Equipos de Seguridad</h4>
-              <p className="flex-1 text-xl font-extrabold">
-                {safetyEquipmentAmountLoading ? (
-                  <CgSpinner className="animate-spin" />
-                ) : (
-                  `S/ ${Number(safetyEquipmentAmount)?.toFixed(2) || "0.00"}`
-                )}
-              </p>
-            </motion.div>
-
-            <motion.div
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              transition={{ type: "spring", stiffness: 260, damping: 20 }}
-              style={{
-                boxShadow:
-                  "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
-              }}
-              className="border border-gray-100 text-base font-bold p-4 rounded-md col-span-1 flex flex-col gap-2"
-            >
-              <h4 className="text-lg font-bold">Servicios</h4>
-              <p className="flex-1 text-xl font-extrabold">
-                {servicesAmountLoading ? (
-                  <CgSpinner className="animate-spin" />
-                ) : (
-                  `S/ ${Number(servicesAmount)?.toFixed(2) || "0.00"}`
-                )}
-              </p>
-            </motion.div>
-
-            <motion.div
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              transition={{ type: "spring", stiffness: 260, damping: 20 }}
-              style={{
-                boxShadow:
-                  "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
-              }}
-              className="border border-gray-100 text-base font-bold p-4 rounded-md col-span-1 flex flex-col gap-2"
-            >
-              <h4 className="text-lg font-bold">Otros Gastos</h4>
-              <p className="flex-1 text-xl font-extrabold">
-                {otherAmountLoading ? (
-                  <CgSpinner className="animate-spin" />
-                ) : (
-                  `S/ ${Number(otherAmount)?.toFixed(2) || "0.00"}`
-                )}
-              </p>
-            </motion.div>
+          <section className="mt-4 grid w-full grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+            <PettyCashMetricCard
+              title="Comidas"
+              amount={mealsAmount}
+              loading={mealsAmountLoading}
+            />
+            <PettyCashMetricCard
+              title="Combustible"
+              amount={fuelAmount}
+              loading={fuelAmountLoading}
+            />
+            <PettyCashMetricCard
+              title="Transporte"
+              amount={transportAmount}
+              loading={transportAmountLoading}
+            />
+            <PettyCashMetricCard
+              title="Suministros"
+              amount={suppliesAmount}
+              loading={suppliesAmountLoading}
+            />
+            <PettyCashMetricCard
+              title="Equipos de Seguridad"
+              amount={safetyEquipmentAmount}
+              loading={safetyEquipmentAmountLoading}
+            />
+            <PettyCashMetricCard
+              title="Servicios"
+              amount={servicesAmount}
+              loading={servicesAmountLoading}
+            />
+            <PettyCashMetricCard
+              title="Otros Gastos"
+              amount={otherAmount}
+              loading={otherAmountLoading}
+            />
           </section>
         </Permission>
 

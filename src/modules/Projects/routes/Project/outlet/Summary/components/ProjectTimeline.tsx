@@ -3,10 +3,9 @@ import {
   CalendarCheck as TbCalendarCheck,
   CalendarClock as TbCalendarTime,
   CalendarX as TbCalendarOff,
-  LoaderCircle as CgSpinner,
   TriangleAlert as TbAlertTriangle,
 } from "lucide-react";
-
+import { ProjectSummarySkeleton } from "../../../../../../../common/loading";
 
 interface ProjectTimelineProps {
   loading?: boolean;
@@ -31,8 +30,12 @@ export default function ProjectTimeline({
 }: ProjectTimelineProps) {
   const today = new Date();
   // Usar solo la fecha (sin hora) para comparaciones correctas
-  const todayMidnight = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-  
+  const todayMidnight = new Date(
+    today.getFullYear(),
+    today.getMonth(),
+    today.getDate(),
+  );
+
   const start = parseUtcDateAsLocal(startDate);
   const end = parseUtcDateAsLocal(endDate);
 
@@ -50,13 +53,21 @@ export default function ProjectTimeline({
       };
     }
 
-    const totalDays = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
-    const daysElapsed = Math.ceil((todayMidnight.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
-    const daysRemaining = Math.ceil((end.getTime() - todayMidnight.getTime()) / (1000 * 60 * 60 * 24));
+    const totalDays = Math.ceil(
+      (end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24),
+    );
+    const daysElapsed = Math.ceil(
+      (todayMidnight.getTime() - start.getTime()) / (1000 * 60 * 60 * 24),
+    );
+    const daysRemaining = Math.ceil(
+      (end.getTime() - todayMidnight.getTime()) / (1000 * 60 * 60 * 24),
+    );
 
     // Determinar estado
-    let status: "sin-fechas" | "no-iniciado" | "en-curso" | "por-vencer" | "vencido" = "en-curso";
-    
+    let status:
+      "sin-fechas" | "no-iniciado" | "en-curso" | "por-vencer" | "vencido" =
+      "en-curso";
+
     if (todayMidnight < start) {
       status = "no-iniciado";
     } else if (daysRemaining < 0) {
@@ -65,7 +76,10 @@ export default function ProjectTimeline({
       status = "por-vencer";
     }
 
-    const progress = Math.min(100, Math.max(0, Math.round((daysElapsed / totalDays) * 100)));
+    const progress = Math.min(
+      100,
+      Math.max(0, Math.round((daysElapsed / totalDays) * 100)),
+    );
 
     return {
       progress,
@@ -85,7 +99,8 @@ export default function ProjectTimeline({
   const strokeWidth = 10;
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
-  const progressOffset = circumference - (metrics.progress / 100) * circumference;
+  const progressOffset =
+    circumference - (metrics.progress / 100) * circumference;
 
   // Color según el estado
   const getStatusColor = () => {
@@ -108,44 +123,46 @@ export default function ProjectTimeline({
   // Formatear fecha
   const formatDate = (date: Date | null) => {
     if (!date) return "—";
-    return date.toLocaleDateString("es-PE", { day: "2-digit", month: "short", year: "numeric" });
+    return date.toLocaleDateString("es-PE", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
   };
 
   // Info items
   const timelineItems = [
-    { 
-      label: "Inicio", 
-      value: formatDate(start), 
-      icon: TbCalendarCheck, 
-      color: "#22c55e" 
+    {
+      label: "Inicio",
+      value: formatDate(start),
+      icon: TbCalendarCheck,
+      color: "#22c55e",
     },
-    { 
-      label: "Fin", 
-      value: formatDate(end), 
-      icon: TbCalendarOff, 
-      color: "#ef4444" 
+    {
+      label: "Fin",
+      value: formatDate(end),
+      icon: TbCalendarOff,
+      color: "#ef4444",
     },
-    { 
-      label: "Días transcurridos", 
-      value: start ? `${metrics.daysElapsed}` : "—", 
-      icon: TbCalendarTime, 
-      color: "#3b82f6" 
+    {
+      label: "Días transcurridos",
+      value: start ? `${metrics.daysElapsed}` : "—",
+      icon: TbCalendarTime,
+      color: "#3b82f6",
     },
-    { 
-      label: "Días restantes", 
-      value: end ? `${metrics.daysRemaining}` : "—", 
-      icon: TbCalendarTime, 
-      color: metrics.daysRemaining <= 7 && metrics.daysRemaining > 0 ? "#f59e0b" : "#6b7280" 
+    {
+      label: "Días restantes",
+      value: end ? `${metrics.daysRemaining}` : "—",
+      icon: TbCalendarTime,
+      color:
+        metrics.daysRemaining <= 7 && metrics.daysRemaining > 0
+          ? "#f59e0b"
+          : "#6b7280",
     },
   ];
 
   if (loading) {
-    return (
-      <div className="flex flex-col items-center justify-center py-8">
-        <CgSpinner className="animate-spin text-3xl text-gray-400" />
-        <span className="text-xs text-gray-500 mt-2">Cargando...</span>
-      </div>
-    );
+    return <ProjectSummarySkeleton />;
   }
 
   // Si no hay fechas configuradas
@@ -154,7 +171,9 @@ export default function ProjectTimeline({
       <div className="flex flex-col items-center justify-center py-8 text-gray-400">
         <TbCalendarTime className="text-4xl mb-2" />
         <span className="text-xs">Sin fechas configuradas</span>
-        <span className="text-2xs mt-1">Edita el proyecto para agregar fechas</span>
+        <span className="text-2xs mt-1">
+          Edita el proyecto para agregar fechas
+        </span>
       </div>
     );
   }
@@ -164,7 +183,10 @@ export default function ProjectTimeline({
       {/* Sección superior: Radial + Info rápida */}
       <div className="flex items-center justify-center gap-6">
         {/* Radial Chart */}
-        <div className="relative flex-shrink-0" style={{ width: size, height: size }}>
+        <div
+          className="relative flex-shrink-0"
+          style={{ width: size, height: size }}
+        >
           <svg
             width={size}
             height={size}
@@ -215,14 +237,16 @@ export default function ProjectTimeline({
         {/* Resumen rápido */}
         <div className="flex flex-col gap-2">
           <div className="text-center">
-            <span className="text-2xl font-extrabold text-gray-800">{metrics.daysRemaining}</span>
+            <span className="text-2xl font-extrabold text-gray-800">
+              {metrics.daysRemaining}
+            </span>
             <span className="text-xs text-gray-500 ml-1">días</span>
           </div>
           <span className="text-xs text-gray-500">restantes</span>
-          
+
           {/* Alerta si está por vencer o vencido */}
           {metrics.status === "por-vencer" && (
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, x: -10 }}
               animate={{ opacity: 1, x: 0 }}
               className="flex items-center gap-1 text-amber-600 bg-amber-50 px-2 py-1 rounded-md mt-1"
@@ -231,9 +255,9 @@ export default function ProjectTimeline({
               <span className="text-2xs font-medium">Por vencer</span>
             </motion.div>
           )}
-          
+
           {metrics.status === "vencido" && (
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, x: -10 }}
               animate={{ opacity: 1, x: 0 }}
               className="flex items-center gap-1 text-red-600 bg-red-50 px-2 py-1 rounded-md mt-1"
@@ -261,7 +285,9 @@ export default function ProjectTimeline({
             <item.icon className="text-base" style={{ color: item.color }} />
             <div className="flex flex-col">
               <span className="text-2xs text-gray-500">{item.label}</span>
-              <span className="text-xs font-bold text-gray-800">{item.value}</span>
+              <span className="text-xs font-bold text-gray-800">
+                {item.value}
+              </span>
             </div>
           </motion.div>
         ))}

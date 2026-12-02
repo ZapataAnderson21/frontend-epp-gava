@@ -1,12 +1,10 @@
 import {
   Calendar as TbCalendar,
   Copy as MdOutlineContentCopy,
-  LoaderCircle as CgSpinner,
   MapPin as TbLocation,
 } from "lucide-react";
-
-
 import toast from "react-hot-toast";
+import { TextSkeleton } from "../../../../../../../common/loading";
 import type { Project } from "../../../../../../../data/types";
 import { getProjectTypeLabel } from "../../../../../projectTypes";
 
@@ -17,71 +15,100 @@ interface ProjectInfoCardProps {
   endDate: string;
 }
 
-export default function ProjectInfoCard({ project, loading, startDate, endDate }: ProjectInfoCardProps) {
+const formatDate = (value: string) =>
+  value ? value.split("-").reverse().join("/") : "";
+
+export default function ProjectInfoCard({
+  project,
+  loading,
+  startDate,
+  endDate,
+}: ProjectInfoCardProps) {
   const copyCode = () => {
     if (project?.code) {
       navigator.clipboard.writeText(project.code);
-      toast('Código copiado al portapapeles', {
+      toast("Código copiado al portapapeles", {
         icon: <MdOutlineContentCopy />,
       });
     }
   };
 
   return (
-    <div className="w-full flex flex-col gap-2 bg-white border border-gray-50 rounded-xl px-5 py-7 shadow-sm h-full">
-      <h3 className="text-lg font-extrabold text-gray-800">Información del Proyecto</h3>
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2 gap-2 w-full">
-        
-        <div className="col-span-1">
+    <div className="flex h-full w-full flex-col gap-2 rounded-xl border border-gray-50 bg-white px-5 py-7 shadow-sm">
+      <h3 className="text-lg font-extrabold text-gray-800">
+        Información del Proyecto
+      </h3>
+      <div className="grid w-full grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
+        <div>
           <h4 className="font-bold">Código</h4>
-          <div className="flex flex-row gap-2 items-center cursor-pointer w-fit" onClick={copyCode}>
+          <div
+            className="flex w-fit cursor-pointer items-center gap-2"
+            onClick={copyCode}
+          >
             <MdOutlineContentCopy className="size-4 text-gray-700" />
             <span className="text-xs text-gray-500">
-              {loading ? <CgSpinner className="size-4 animate-spin" /> : project?.code || "N/A"}
+              {loading ? (
+                <TextSkeleton className="h-3 w-24" />
+              ) : (
+                project?.code || "N/A"
+              )}
             </span>
           </div>
         </div>
 
-        <div className="col-span-1">
+        <div>
           <h4 className="font-bold">Ubicación</h4>
-          <div className="flex flex-row gap-2 justify-start items-center">
+          <div className="flex items-center justify-start gap-2">
             <TbLocation className="size-4 text-gray-700" />
             <span className="text-xs text-gray-500">
-              {loading ? <CgSpinner className="animate-spin" /> : project?.location || "—"}
+              {loading ? (
+                <TextSkeleton className="h-3 w-32" />
+              ) : (
+                project?.location || "—"
+              )}
             </span>
           </div>
         </div>
 
-        <div className="col-span-1">
+        <div>
           <h4 className="font-bold">Tipo</h4>
           <span className="text-xs text-gray-500">
             {loading ? (
-              <CgSpinner className="size-4 animate-spin" />
+              <TextSkeleton className="h-3 w-20" />
             ) : (
               getProjectTypeLabel(project?.type)
             )}
           </span>
         </div>
 
-        
         <div className="col-span-2">
           <h4 className="font-bold">Duración</h4>
-          <div className="flex flex-row gap-2 items-center">
-            <TbCalendar className="size-4 text-gray-700" />            
+          <div className="flex items-center gap-2">
+            <TbCalendar className="size-4 text-gray-700" />
             <span className="text-xs text-gray-500">
-              {loading ? <CgSpinner className="size-4 animate-spin" /> : startDate ? 
-              startDate.split("-").reverse().join("/").concat(` - ${endDate.split("-").reverse().join("/")}`): "—"}
+              {loading ? (
+                <TextSkeleton className="h-3 w-40" />
+              ) : startDate ? (
+                [formatDate(startDate), formatDate(endDate)].join(" - ")
+              ) : (
+                "—"
+              )}
             </span>
           </div>
         </div>
 
         <div className="col-span-1 md:col-span-2">
           <h4 className="font-bold">Descripción</h4>
-          <div className="flex flex-row gap-2 items-center">
-            <span className="text-xs text-gray-500">
-                {loading ? <CgSpinner className="size-4 animate-spin" /> : project?.description ? project.description : "N/A"}
+          <span className="text-xs text-gray-500">
+            {loading ? (
+              <span className="flex flex-col gap-2 pt-1">
+                <TextSkeleton className="h-3 w-full" />
+                <TextSkeleton className="h-3 w-4/5" />
               </span>
-          </div>
+            ) : (
+              project?.description || "N/A"
+            )}
+          </span>
         </div>
       </div>
     </div>

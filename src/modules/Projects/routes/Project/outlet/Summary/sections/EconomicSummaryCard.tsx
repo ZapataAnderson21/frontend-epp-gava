@@ -1,6 +1,6 @@
 import { type Currency, CurrencyFilter, MoneyTrendCard } from "../components";
 import { SectionProjectSummary } from "../components";
-import { LoaderCircle as CgSpinner } from "lucide-react";
+import { TextSkeleton } from "../../../../../../../common/loading";
 
 interface AmountsByCurrency {
   PEN: number;
@@ -68,7 +68,8 @@ export default function EconomicSummaryCard({
     (payrollTotalsAmounts[currency] ?? 0) +
     (pettyCashTotals[currency] ?? 0);
 
-  const totalExpensesLoading = purchaseOrderPurchaseLoading || payrollTotalsLoading || pettyCashLoading;
+  const totalExpensesLoading =
+    purchaseOrderPurchaseLoading || payrollTotalsLoading || pettyCashLoading;
   const totalIncome =
     (purchaseOrdersSaleTotals[currency] ?? 0) +
     (registeredIncomeTotals[currency] ?? 0);
@@ -78,7 +79,9 @@ export default function EconomicSummaryCard({
     <div className="col-span-1">
       <div className="flex flex-col w-full bg-white border border-gray-50 rounded-xl p-5 shadow-sm h-full">
         <div className="flex flex-col mb-4 gap-2">
-          <h3 className="text-lg font-extrabold text-gray-800">Resumen Económico</h3>
+          <h3 className="text-lg font-extrabold text-gray-800">
+            Resumen Económico
+          </h3>
           <div className="flex w-full justify-end">
             <div className="w-fit">
               <CurrencyFilter currency={currency} onChange={setCurrency} />
@@ -92,7 +95,7 @@ export default function EconomicSummaryCard({
             trend="up"
             summary={
               totalIncomeLoading ? (
-                <CgSpinner className="animate-spin text-xl" />
+                <TextSkeleton className="h-6 w-32" />
               ) : (
                 formatMoney(totalIncome, currency)
               )
@@ -130,18 +133,18 @@ export default function EconomicSummaryCard({
             trend="down"
             summary={
               totalExpensesLoading ? (
-                <CgSpinner className="animate-spin text-xl" />
+                <TextSkeleton className="h-6 w-32" />
               ) : (
                 formatMoney(totalExpenses, currency)
               )
             }
           >
             <MoneyTrendCard
-              index={1} 
-              loading={purchaseOrderPurchaseLoading} 
+              index={1}
+              loading={purchaseOrderPurchaseLoading}
               title="Materiales"
-              trend="down" 
-              currency={currency} 
+              trend="down"
+              currency={currency}
               amountsByCurrency={purchaseOrdersPurchaseTotalsByType.materials}
             />
             <MoneyTrendCard
@@ -154,31 +157,31 @@ export default function EconomicSummaryCard({
             />
             <MoneyTrendCard
               index={3}
-              loading={payrollTotalsLoading} 
-              title="Planillas" 
-              trend="down" 
-              currency={currency} 
-              amountsByCurrency={payrollTotalsAmounts} 
+              loading={payrollTotalsLoading}
+              title="Planillas"
+              trend="down"
+              currency={currency}
+              amountsByCurrency={payrollTotalsAmounts}
             />
             <MoneyTrendCard
               index={4}
-              loading={pettyCashLoading} 
-              title="Caja Chica" 
-              trend="down" 
-              currency={currency} 
-              amountsByCurrency={pettyCashTotals} 
+              loading={pettyCashLoading}
+              title="Caja Chica"
+              trend="down"
+              currency={currency}
+              amountsByCurrency={pettyCashTotals}
             />
           </SectionProjectSummary>
 
           {/* Utilidades */}
           <SectionProjectSummary title="Utilidades" trend="equal">
-            <MoneyTrendCard 
+            <MoneyTrendCard
               index={1}
-              loading={loading} 
-              title={currency} 
-              trend="flat" 
-              currency={currency} 
-              amountsByCurrency={utilitiesTotals} 
+              loading={loading}
+              title={currency}
+              trend="flat"
+              currency={currency}
+              amountsByCurrency={utilitiesTotals}
             />
           </SectionProjectSummary>
         </div>

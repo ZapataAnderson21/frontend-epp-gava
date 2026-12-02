@@ -8,7 +8,10 @@ import {
 } from "../../../../../../common/button";
 import { ErrorMessage } from "../../../../../../common/error";
 import { ListToolbar, SearchInput } from "../../../../../../common/list";
-import { LoadingSkeletonTable } from "../../../../../../common/loading";
+import {
+  ProjectTableSkeleton,
+  TextSkeleton,
+} from "../../../../../../common/loading";
 import { Table } from "../../../../../../common/table";
 import { EditableStatusBadge } from "../../../../../../common/status";
 import { DeleteConfirmDialog, Select } from "../../../../../../components";
@@ -18,7 +21,12 @@ import type {
   PurchaseOrder,
   PurchaseOrderDashboardStatus,
 } from "../../../../../../data/types";
-import { useApiAction, useFetch } from "../../../../../../hooks";
+import {
+  useApiAction,
+  useDebouncedValue,
+  useFetch,
+  usePaginatedFetch,
+} from "../../../../../../hooks";
 import { useAccess } from "../../../../../../permissions/AccessProvider";
 import {
   getPurchaseOrderStatusMetadata,
@@ -70,10 +78,12 @@ function FinancialTotalCard({
   title,
   totals,
   tone,
+  loading,
 }: {
   title: string;
   totals: TotalsByCurrency;
   tone: "income" | "expense" | "utility";
+  loading?: boolean;
 }) {
   const { can } = useAccess();
   if (!can("finance.view")) return null;
@@ -93,7 +103,11 @@ function FinancialTotalCard({
               {currency}
             </span>
             <strong className="block text-sm">
-              {formatMoney(totals[currency], currency)}
+              {loading ? (
+                <TextSkeleton className="mt-1 h-4 w-24" />
+              ) : (
+                formatMoney(totals[currency], currency)
+              )}
             </strong>
           </div>
         ))}
@@ -115,15 +129,6 @@ const PurchaseOrderTable = forwardRef<
   PurchaseOrderTableProps
 >(function PurchaseOrderTable({ projectId }, ref) {
   const { can } = useAccess();
-  const {
-    data: purchaseOrders,
-    loading,
-    error,
-    setData,
-    refetch,
-  } = useFetch<PurchaseOrder[]>(`${purchaseOrderApi}project/${projectId}`, [
-    projectId,
-  ]);
   const { execute, loading: updatingStatus } = useApiAction<unknown>();
   const [supplierFilter, setSupplierFilter] = useState<number>(0);
   const [typeFilter, setTypeFilter] = useState<PurchaseOrderTypeFilter>("");
@@ -132,6 +137,39 @@ const PurchaseOrderTable = forwardRef<
   const [codeQuery, setCodeQuery] = useState("");
   const [pendingDeleteId, setPendingDeleteId] = useState<number | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const debouncedSearch = useDebouncedValue(codeQuery, 350);
+
+  const queryParams = useMemo(
+    () => ({
+      search: debouncedSearch.trim() || undefined,
+      supplierId: supplierFilter || undefined,
+      purchaseOrderType: typeFilter || undefined,
+      status: statusFilter || undefined,
+      currency: currencyFilter || undefined,
+      order: "desc",
+    }),
+    [currencyFilter, debouncedSearch, statusFilter, supplierFilter, typeFilter],
+  );
+
+  const {
+    items: purchaseOrders,
+    pagination,
+    loading,
+    error,
+    refetch,
+    setPage,
+    setPageSize,
+  } = usePaginatedFetch<PurchaseOrder>(
+    `${purchaseOrderApi}project/${projectId}/paginated`,
+    { params: queryParams, enabled: projectId > 0 },
+  );
+  const {
+    data: allPurchaseOrders,
+    loading: totalsLoading,
+    refetch: refetchTotals,
+  } = useFetch<PurchaseOrder[]>(`${purchaseOrderApi}project/${projectId}`, [
+    projectId,
+  ]);
 
   const processedPurchaseOrders = useMemo<PurchaseOrderRow[]>(
     () =>
@@ -142,9 +180,18 @@ const PurchaseOrderTable = forwardRef<
     [purchaseOrders],
   );
 
+  const processedAllPurchaseOrders = useMemo<PurchaseOrderRow[]>(
+    () =>
+      (allPurchaseOrders ?? purchaseOrders).map((purchaseOrder) => ({
+        ...purchaseOrder,
+        supplierName: purchaseOrder.supplier?.name ?? "N/A",
+      })),
+    [allPurchaseOrders, purchaseOrders],
+  );
+
   const supplierOptions = useMemo(() => {
     const seen = new Map<number, string>();
-    (purchaseOrders || []).forEach((purchaseOrder) => {
+    processedAllPurchaseOrders.forEach((purchaseOrder) => {
       if (purchaseOrder.supplierId && purchaseOrder.supplier?.name) {
         seen.set(purchaseOrder.supplierId, purchaseOrder.supplier.name);
       }
@@ -155,27 +202,29 @@ const PurchaseOrderTable = forwardRef<
         .sort((first, second) => first[1].localeCompare(second[1], "es"))
         .map(([value, label]) => ({ value, label })),
     ];
-  }, [purchaseOrders]);
+  }, [processedAllPurchaseOrders]);
 
-  const filteredPurchaseOrders = useMemo(() => {
-    const query = codeQuery.trim().toLocaleLowerCase();
-    return processedPurchaseOrders.filter((purchaseOrder) => {
+  const filteredAllPurchaseOrders = useMemo(() => {
+    const query = debouncedSearch.trim().toLocaleLowerCase();
+    return processedAllPurchaseOrders.filter((purchaseOrder) => {
       const currency = purchaseOrder.supplier?.currency;
       return (
         (supplierFilter === 0 || purchaseOrder.supplierId === supplierFilter) &&
         (!typeFilter || purchaseOrder.purchaseOrderType === typeFilter) &&
         (!statusFilter || purchaseOrder.statusCode === statusFilter) &&
         (!currencyFilter || currency === currencyFilter) &&
-        (!query || purchaseOrder.code.toLocaleLowerCase().includes(query))
+        (!query ||
+          purchaseOrder.code.toLocaleLowerCase().includes(query) ||
+          purchaseOrder.supplierName.toLocaleLowerCase().includes(query))
       );
     });
   }, [
-    processedPurchaseOrders,
+    processedAllPurchaseOrders,
     supplierFilter,
     typeFilter,
     statusFilter,
     currencyFilter,
-    codeQuery,
+    debouncedSearch,
   ]);
 
   const filteredTotals = useMemo(() => {
@@ -184,7 +233,7 @@ const PurchaseOrderTable = forwardRef<
     const utility = emptyTotals();
     let activeOrders = 0;
 
-    filteredPurchaseOrders.forEach((purchaseOrder) => {
+    filteredAllPurchaseOrders.forEach((purchaseOrder) => {
       if (
         purchaseOrder.statusCode === "cancelled" ||
         purchaseOrder.status === "Cancelada"
@@ -202,7 +251,7 @@ const PurchaseOrderTable = forwardRef<
     });
 
     return { income, expense, utility, activeOrders };
-  }, [filteredPurchaseOrders]);
+  }, [filteredAllPurchaseOrders]);
 
   const navigate = useNavigate();
 
@@ -225,6 +274,7 @@ const PurchaseOrderTable = forwardRef<
         status: newStatus,
       });
       refetch();
+      refetchTotals();
       toast.success("Estado actualizado con éxito");
     } catch (err: unknown) {
       toast.error(
@@ -255,19 +305,12 @@ const PurchaseOrderTable = forwardRef<
     if (!pendingDeleteId) return;
 
     setDeleting(true);
-    const previousOrders = purchaseOrders ? [...purchaseOrders] : [];
-    setData(
-      (previous) =>
-        previous?.filter(
-          (purchaseOrder) => purchaseOrder.purchaseOrderId !== pendingDeleteId,
-        ) ?? null,
-    );
-
     try {
       await execute(`${purchaseOrderApi}${pendingDeleteId}`, "DELETE");
+      refetch();
+      refetchTotals();
       toast.success("Orden de compra eliminada con éxito");
     } catch (err: unknown) {
-      setData(previousOrders);
       toast.error(
         err instanceof Error
           ? err.message
@@ -331,12 +374,8 @@ const PurchaseOrderTable = forwardRef<
     setCurrencyFilter("");
   };
 
-  if (loading) return <LoadingSkeletonTable />;
-  if (error) return <ErrorMessage errorMessage={error} />;
-  if (!processedPurchaseOrders.length)
-    return (
-      <ErrorMessage errorMessage="No hay órdenes de compra disponibles." />
-    );
+  const initialLoading = loading && !pagination;
+  if (error && !pagination) return <ErrorMessage errorMessage={error} />;
 
   return (
     <>
@@ -346,7 +385,7 @@ const PurchaseOrderTable = forwardRef<
           <SearchInput
             value={codeQuery}
             onChange={setCodeQuery}
-            placeholder="Buscar por código de orden"
+            placeholder="Buscar por código o proveedor"
             ariaLabel="Buscar órdenes de compra del proyecto"
           />
         }
@@ -400,6 +439,12 @@ const PurchaseOrderTable = forwardRef<
         onClear={clearFilters}
       />
 
+      {loading && pagination && (
+        <p className="mb-3 text-xs font-medium text-gray-500" role="status">
+          Actualizando resultados…
+        </p>
+      )}
+
       <section className="mb-4" aria-live="polite">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm font-semibold text-gray-700">
@@ -413,140 +458,166 @@ const PurchaseOrderTable = forwardRef<
           <article className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-slate-700">
             <p className="text-sm font-bold">Cantidad de órdenes</p>
             <strong className="mt-3 block text-3xl text-[#14519d]">
-              {filteredPurchaseOrders.length}
+              {totalsLoading ? (
+                <TextSkeleton className="h-9 w-16" />
+              ) : (
+                filteredAllPurchaseOrders.length
+              )}
             </strong>
             <span className="text-xs text-gray-500">
-              {filteredTotals.activeOrders} consideradas en los totales
+              {totalsLoading ? (
+                <TextSkeleton className="h-3 w-32" />
+              ) : (
+                <>{filteredTotals.activeOrders} consideradas en los totales</>
+              )}
             </span>
           </article>
           <FinancialTotalCard
             title="Total de gastos"
             totals={filteredTotals.expense}
             tone="expense"
+            loading={totalsLoading}
           />
           <FinancialTotalCard
             title="Total de ingresos"
             totals={filteredTotals.income}
             tone="income"
+            loading={totalsLoading}
           />
           <FinancialTotalCard
             title="Utilidades"
             totals={filteredTotals.utility}
             tone="utility"
+            loading={totalsLoading}
           />
         </div>
       </section>
 
-      <Table<PurchaseOrderRow>
-        data={filteredPurchaseOrders}
-        getRowKey={(purchaseOrder) => purchaseOrder.purchaseOrderId}
-        columns={[
-          { key: "code", label: "Código OC", width: "13rem" },
-          { key: "supplierName", label: "Proveedor", width: "14rem" },
-          {
-            label: "Tipo",
-            width: "7rem",
-            render: (purchaseOrder) =>
-              purchaseOrder.purchaseOrderType === "services"
-                ? "Servicios"
-                : "Materiales",
-          },
-          {
-            label: "Moneda",
-            width: "6rem",
-            align: "center",
-            render: (purchaseOrder) => purchaseOrder.supplier?.currency ?? "-",
-          },
-          {
-            label: "Gasto",
-            width: "9rem",
-            align: "right",
-            permission: "finance.view",
-            render: (purchaseOrder) => {
-              const currency = purchaseOrder.supplier?.currency;
-              return isCurrency(currency)
-                ? formatMoney(Number(purchaseOrder.purchaseAmount), currency)
-                : "-";
+      {initialLoading ? (
+        <ProjectTableSkeleton columnCount={9} rowCount={6} />
+      ) : (
+        <Table<PurchaseOrderRow>
+          data={processedPurchaseOrders}
+          getRowKey={(purchaseOrder) => purchaseOrder.purchaseOrderId}
+          pagination={pagination}
+          onPageChange={setPage}
+          onPageSizeChange={setPageSize}
+          loading={loading}
+          columns={[
+            { key: "code", label: "Código OC", width: "13rem" },
+            { key: "supplierName", label: "Proveedor", width: "14rem" },
+            {
+              label: "Tipo",
+              width: "7rem",
+              render: (purchaseOrder) =>
+                purchaseOrder.purchaseOrderType === "services"
+                  ? "Servicios"
+                  : "Materiales",
             },
-          },
-          {
-            label: "Ingreso",
-            width: "9rem",
-            align: "right",
-            permission: "finance.view",
-            render: (purchaseOrder) => {
-              const currency = purchaseOrder.supplier?.currency;
-              return isCurrency(currency)
-                ? formatMoney(Number(purchaseOrder.saleAmount), currency)
-                : "-";
+            {
+              label: "Moneda",
+              width: "6rem",
+              align: "center",
+              render: (purchaseOrder) =>
+                purchaseOrder.supplier?.currency ?? "-",
             },
-          },
-          {
-            label: "Utilidad",
-            width: "9rem",
-            align: "right",
-            permission: "finance.view",
-            render: (purchaseOrder) => {
-              const currency = purchaseOrder.supplier?.currency;
-              const utility =
-                Number(purchaseOrder.saleAmount) -
-                Number(purchaseOrder.purchaseAmount);
-              return (
-                <strong
-                  className={utility < 0 ? "text-red-700" : "text-emerald-700"}
-                >
-                  {isCurrency(currency) ? formatMoney(utility, currency) : "-"}
-                </strong>
-              );
+            {
+              label: "Gasto",
+              width: "9rem",
+              align: "right",
+              permission: "finance.view",
+              render: (purchaseOrder) => {
+                const currency = purchaseOrder.supplier?.currency;
+                return isCurrency(currency)
+                  ? formatMoney(Number(purchaseOrder.purchaseAmount), currency)
+                  : "-";
+              },
             },
-          },
-          {
-            label: "Estado",
-            width: "8rem",
-            render: (purchaseOrder) => {
-              const status = purchaseOrder.statusCode ?? purchaseOrder.status;
-              const metadata = getPurchaseOrderStatusMetadata(status);
-              return (
-                <EditableStatusBadge
-                  label={metadata.label}
-                  variant={metadata.variant}
-                  options={getPurchaseOrderStatusOptions(status, can)}
-                  loading={updatingStatus}
-                  onChange={(option) =>
-                    handleStatusChange(
-                      purchaseOrder.purchaseOrderId,
-                      option.value,
-                    )
-                  }
-                  confirmChange={(option) => confirmStatusChange(option.value)}
-                  ariaLabel={`Cambiar estado de ${purchaseOrder.code}`}
-                />
-              );
+            {
+              label: "Ingreso",
+              width: "9rem",
+              align: "right",
+              permission: "finance.view",
+              render: (purchaseOrder) => {
+                const currency = purchaseOrder.supplier?.currency;
+                return isCurrency(currency)
+                  ? formatMoney(Number(purchaseOrder.saleAmount), currency)
+                  : "-";
+              },
             },
-          },
-          {
-            label: "Acciones",
-            width: "8rem",
-            render: (purchaseOrder) => (
-              <div className="flex items-center gap-2">
-                {purchaseOrder.status === "Pendiente" ? (
-                  <EditButton
-                    onClick={() => handleEdit(purchaseOrder.purchaseOrderId)}
+            {
+              label: "Utilidad",
+              width: "9rem",
+              align: "right",
+              permission: "finance.view",
+              render: (purchaseOrder) => {
+                const currency = purchaseOrder.supplier?.currency;
+                const utility =
+                  Number(purchaseOrder.saleAmount) -
+                  Number(purchaseOrder.purchaseAmount);
+                return (
+                  <strong
+                    className={
+                      utility < 0 ? "text-red-700" : "text-emerald-700"
+                    }
+                  >
+                    {isCurrency(currency)
+                      ? formatMoney(utility, currency)
+                      : "-"}
+                  </strong>
+                );
+              },
+            },
+            {
+              label: "Estado",
+              width: "8rem",
+              render: (purchaseOrder) => {
+                const status = purchaseOrder.statusCode ?? purchaseOrder.status;
+                const metadata = getPurchaseOrderStatusMetadata(status);
+                return (
+                  <EditableStatusBadge
+                    label={metadata.label}
+                    variant={metadata.variant}
+                    options={getPurchaseOrderStatusOptions(status, can)}
+                    loading={updatingStatus}
+                    onChange={(option) =>
+                      handleStatusChange(
+                        purchaseOrder.purchaseOrderId,
+                        option.value,
+                      )
+                    }
+                    confirmChange={(option) =>
+                      confirmStatusChange(option.value)
+                    }
+                    ariaLabel={`Cambiar estado de ${purchaseOrder.code}`}
                   />
-                ) : (
-                  <SeeButton
-                    onClick={() => handleSee(purchaseOrder.purchaseOrderId)}
+                );
+              },
+            },
+            {
+              label: "Acciones",
+              width: "8rem",
+              render: (purchaseOrder) => (
+                <div className="flex items-center gap-2">
+                  {purchaseOrder.status === "Pendiente" ? (
+                    <EditButton
+                      onClick={() => handleEdit(purchaseOrder.purchaseOrderId)}
+                    />
+                  ) : (
+                    <SeeButton
+                      onClick={() => handleSee(purchaseOrder.purchaseOrderId)}
+                    />
+                  )}
+                  <DeleteButton
+                    onClick={() => handleDelete(purchaseOrder.purchaseOrderId)}
                   />
-                )}
-                <DeleteButton
-                  onClick={() => handleDelete(purchaseOrder.purchaseOrderId)}
-                />
-              </div>
-            ),
-          },
-        ]}
-      />
-      {!filteredPurchaseOrders.length && (
+                </div>
+              ),
+            },
+          ]}
+        />
+      )}
+      {!loading && !processedPurchaseOrders.length && (
         <p className="mt-3 text-center text-gray-500">
           No hay resultados con esos filtros.
         </p>

@@ -62,7 +62,7 @@ export default function Summary() {
 
         {/* ===== Card 2: Resumen de registros ===== */}
         <Permission user={user} permission="projects.view">
-          <RecordsSummaryCard project={project} />
+          <RecordsSummaryCard project={project} loading={loading} />
         </Permission>
       </div>
 

@@ -22,6 +22,7 @@
     "test:dashboard-skeletons": "node --test scripts/test-dashboard-skeletons.cjs",
     "test:animated-tabs": "node --test scripts/test-animated-tabs.cjs",
     "test:project-navigation-shell": "node --test scripts/test-project-navigation-shell.cjs",
+    "test:project-detail-loading": "node --test scripts/test-project-detail-loading-states.cjs",
     "test:list-loading-skeletons": "node --test scripts/test-list-loading-skeletons.cjs",
     "test:status-badges": "node --test scripts/test-status-badges.cjs",
     "preview": "vite preview"

@@ -4,10 +4,10 @@ import {
   Circle as TbCircleFilled,
   CircleAlert as TbAlertCircle,
   Clock as TbClock,
-  LoaderCircle as CgSpinner,
 } from "lucide-react";
 
 import { useFetch } from "../../../../../../../hooks";
+import { ProjectSummarySkeleton } from "../../../../../../../common/loading";
 import { taskApi } from "../../../../../../../data/apiUrl";
 
 interface TaskProgressResponse {
@@ -29,11 +29,11 @@ interface ProjectProgressProps {
 
 // Colores para cada estado
 const STATUS_COLORS = {
-  completed: "#22c55e",   // green-500
-  inProgress: "#3b82f6",  // blue-500
-  pending: "#f59e0b",     // amber-500
-  cancelled: "#6b7280",   // gray-500
-  overdue: "#ef4444",     // red-500
+  completed: "#22c55e", // green-500
+  inProgress: "#3b82f6", // blue-500
+  pending: "#f59e0b", // amber-500
+  cancelled: "#6b7280", // gray-500
+  overdue: "#ef4444", // red-500
 };
 
 export default function ProjectProgress({
@@ -41,10 +41,11 @@ export default function ProjectProgress({
   projectId,
 }: ProjectProgressProps) {
   // Fetch de estadísticas desde el API
-  const { data: taskStats, loading: statsLoading } = useFetch<TaskProgressResponse>(
-    projectId ? `${taskApi}project/${projectId}/progress` : "",
-    [projectId]
-  );
+  const { data: taskStats, loading: statsLoading } =
+    useFetch<TaskProgressResponse>(
+      projectId ? `${taskApi}project/${projectId}/progress` : "",
+      [projectId],
+    );
 
   const loading = externalLoading || statsLoading;
 
@@ -61,9 +62,9 @@ export default function ProjectProgress({
 
   // Excluir canceladas del cálculo de progreso
   const activeTasks = stats.total - stats.cancelled;
-  const progress = stats.progressPercentage ?? (activeTasks > 0 
-    ? Math.round((stats.completed / activeTasks) * 100) 
-    : 0);
+  const progress =
+    stats.progressPercentage ??
+    (activeTasks > 0 ? Math.round((stats.completed / activeTasks) * 100) : 0);
 
   // Configuración del círculo
   const size = 140;
@@ -84,19 +85,34 @@ export default function ProjectProgress({
 
   // Leyenda de estados
   const legendItems = [
-    { label: "Completadas", count: stats.completed, color: STATUS_COLORS.completed, icon: TbChecks },
-    { label: "En progreso", count: stats.inProgress, color: STATUS_COLORS.inProgress, icon: TbClock },
-    { label: "Pendientes", count: stats.pending, color: STATUS_COLORS.pending, icon: TbCircleFilled },
-    { label: "Canceladas", count: stats.cancelled, color: STATUS_COLORS.cancelled, icon: TbCircleFilled },
+    {
+      label: "Completadas",
+      count: stats.completed,
+      color: STATUS_COLORS.completed,
+      icon: TbChecks,
+    },
+    {
+      label: "En progreso",
+      count: stats.inProgress,
+      color: STATUS_COLORS.inProgress,
+      icon: TbClock,
+    },
+    {
+      label: "Pendientes",
+      count: stats.pending,
+      color: STATUS_COLORS.pending,
+      icon: TbCircleFilled,
+    },
+    {
+      label: "Canceladas",
+      count: stats.cancelled,
+      color: STATUS_COLORS.cancelled,
+      icon: TbCircleFilled,
+    },
   ];
 
   if (loading) {
-    return (
-      <div className="flex flex-col items-center justify-center py-8">
-        <CgSpinner className="animate-spin text-3xl text-gray-400" />
-        <span className="text-xs text-gray-500 mt-2">Cargando...</span>
-      </div>
-    );
+    return <ProjectSummarySkeleton />;
   }
 
   // Si no hay tareas
@@ -105,7 +121,9 @@ export default function ProjectProgress({
       <div className="flex flex-col items-center justify-center py-8 text-gray-400">
         <TbChecks className="text-4xl mb-2" />
         <span className="text-xs">Sin tareas registradas</span>
-        <span className="text-2xs mt-1">Agrega tareas desde el diagrama de Gantt</span>
+        <span className="text-2xs mt-1">
+          Agrega tareas desde el diagrama de Gantt
+        </span>
       </div>
     );
   }
@@ -115,7 +133,10 @@ export default function ProjectProgress({
       {/* Sección superior: Radial + Info rápida */}
       <div className="flex items-center justify-center gap-6">
         {/* Radial Chart */}
-        <div className="relative flex-shrink-0" style={{ width: size, height: size }}>
+        <div
+          className="relative flex-shrink-0"
+          style={{ width: size, height: size }}
+        >
           <svg
             width={size}
             height={size}
@@ -166,20 +187,24 @@ export default function ProjectProgress({
         {/* Resumen rápido */}
         <div className="flex flex-col gap-2">
           <div className="text-center">
-            <span className="text-2xl font-extrabold text-gray-800">{stats.completed}</span>
+            <span className="text-2xl font-extrabold text-gray-800">
+              {stats.completed}
+            </span>
             <span className="text-base text-gray-500">/{activeTasks}</span>
           </div>
           <span className="text-xs text-gray-500">tareas completadas</span>
-          
+
           {/* Alerta de tareas vencidas */}
           {stats.overdue > 0 && (
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, x: -10 }}
               animate={{ opacity: 1, x: 0 }}
               className="flex items-center gap-1 text-red-600 bg-red-50 px-2 py-1 rounded-md mt-1"
             >
               <TbAlertCircle className="text-base" />
-              <span className="text-2xs font-medium">{stats.overdue} vencida{stats.overdue > 1 ? 's' : ''}</span>
+              <span className="text-2xs font-medium">
+                {stats.overdue} vencida{stats.overdue > 1 ? "s" : ""}
+              </span>
             </motion.div>
           )}
         </div>
@@ -201,7 +226,9 @@ export default function ProjectProgress({
             <item.icon className="text-base" style={{ color: item.color }} />
             <div className="flex flex-col">
               <span className="text-2xs text-gray-500">{item.label}</span>
-              <span className="text-xs font-bold text-gray-800">{item.count}</span>
+              <span className="text-xs font-bold text-gray-800">
+                {item.count}
+              </span>
             </div>
           </motion.div>
         ))}
@@ -257,7 +284,9 @@ export default function ProjectProgress({
       <div className="flex justify-between items-center mt-3 text-2xs text-gray-500">
         <span>Total: {stats.total} tareas</span>
         {stats.cancelled > 0 && (
-          <span className="text-gray-400">{stats.cancelled} cancelada{stats.cancelled > 1 ? 's' : ''}</span>
+          <span className="text-gray-400">
+            {stats.cancelled} cancelada{stats.cancelled > 1 ? "s" : ""}
+          </span>
         )}
       </div>
     </div>

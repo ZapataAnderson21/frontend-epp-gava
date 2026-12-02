@@ -176,9 +176,9 @@ export default function RequestTable({
     },
   ] as const;
 
-  if (loading) return <LoadingSkeletonTable />;
+  if (loading && !pagination) return <LoadingSkeletonTable />;
   if (error) return <ErrorMessage errorMessage={error} />;
-  if (!requests?.length)
+  if (!loading && !requests?.length)
     return (
       <div className="text-center text-gray-500">
         No hay requerimientos disponibles.
@@ -209,6 +209,7 @@ export default function RequestTable({
         pagination={pagination}
         onPageChange={setPage}
         onPageSizeChange={setPageSize}
+        loading={loading}
       />
       <Toaster position="top-center" />
     </>

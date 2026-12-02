@@ -3,7 +3,7 @@ import toast from "react-hot-toast";
 import { DeleteButton, SeeButton } from "../../../../../../common/button";
 import { ErrorMessage } from "../../../../../../common/error";
 import { ListToolbar, SearchInput } from "../../../../../../common/list";
-import { LoadingSkeletonTable } from "../../../../../../common/loading";
+import { ProjectTableSkeleton } from "../../../../../../common/loading";
 import { Table } from "../../../../../../common/table";
 import { DeleteConfirmDialog } from "../../../../../../components";
 import { pettyCashApi } from "../../../../../../data/apiUrl";
@@ -130,11 +130,8 @@ export default function PettyCashTable({
     return <div className="text-red-500">Iniciar sesión.</div>;
   }
 
-  if (loading && !pagination) {
-    return <LoadingSkeletonTable />;
-  }
-
-  if (error) {
+  const initialLoading = loading && !pagination;
+  if (error && !pagination) {
     return <ErrorMessage errorMessage={error} />;
   }
 
@@ -182,7 +179,15 @@ export default function PettyCashTable({
         }}
       />
 
-      {processedPettyCashes.length ? (
+      {loading && pagination && (
+        <p className="text-xs font-medium text-gray-500" role="status">
+          Actualizando movimientos…
+        </p>
+      )}
+
+      {initialLoading ? (
+        <ProjectTableSkeleton columnCount={5} rowCount={5} />
+      ) : processedPettyCashes.length ? (
         <Table<PettyCashType>
           data={processedPettyCashes}
           columns={columns}

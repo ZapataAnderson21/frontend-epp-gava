@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import Permission from "../../../../../common/auth/Permission";
 import { ErrorMessage } from "../../../../../common/error";
+import { ProjectPayrollSkeleton } from "../../../../../common/loading";
 import { Pagination } from "../../../../../common/table";
 import { generalPayrollApi } from "../../../../../data/apiUrl";
 import { useCurrentUser, useFetch } from "../../../../../hooks";
@@ -300,12 +301,10 @@ export default function ProjectPayrolls() {
           </p>
         </header>
 
-        {loading && (
-          <div className="h-64 animate-pulse rounded-2xl bg-gray-100" />
-        )}
+        {loading && !data && <ProjectPayrollSkeleton />}
         {error && <ErrorMessage errorMessage={error} />}
 
-        {!loading && data && (
+        {data && (
           <>
             <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
               {[

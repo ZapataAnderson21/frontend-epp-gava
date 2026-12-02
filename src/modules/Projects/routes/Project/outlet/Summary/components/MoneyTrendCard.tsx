@@ -1,5 +1,5 @@
 // components/MoneyTrendCard.tsx
-import { LoaderCircle as CgSpinner } from "lucide-react";
+import { TextSkeleton } from "../../../../../../../common/loading";
 
 export type Currency = "PEN" | "USD" | "EUR";
 
@@ -39,9 +39,13 @@ export default function MoneyTrendCard({
 
   return (
     <div className="w-full rounded-xl">
-      <div className={`flex flex-row justify-between bg-gray-50 p-2  ${index % 2 === 0 ? "bg-sky-50" : "bg-gray-50"}`}>
+      <div
+        className={`flex flex-row justify-between bg-gray-50 p-2  ${index % 2 === 0 ? "bg-sky-50" : "bg-gray-50"}`}
+      >
         <span>{title}</span>
-        <span className="font-semibold">{loading ? <CgSpinner className="animate-spin" /> : displayAmount}</span>
+        <span className="font-semibold">
+          {loading ? <TextSkeleton className="h-4 w-24" /> : displayAmount}
+        </span>
       </div>
     </div>
   );

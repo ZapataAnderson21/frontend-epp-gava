@@ -4,7 +4,7 @@ import { AddButton } from "../../common/button";
 import SeeButton from "../../common/button/SeeButton";
 import { ErrorMessage } from "../../common/error";
 import { ListToolbar, PageHeader, SearchInput } from "../../common/list";
-import { LoadingSkeletonTable } from "../../common/loading";
+import { ProjectTableSkeleton } from "../../common/loading";
 import { StatusBadge } from "../../common/status";
 import { Table } from "../../common/table";
 import Select from "../../components/Select";
@@ -112,34 +112,7 @@ export default function EmergencyTable() {
     />
   );
 
-  if (loading) {
-    return (
-      <div className="flex flex-col max-w-full w-full gap-6">
-        {header}
-        <LoadingSkeletonTable />
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="flex flex-col max-w-full w-full gap-6">
-        {header}
-        <ErrorMessage errorMessage={error} />
-      </div>
-    );
-  }
-
-  if (!emergencies?.length) {
-    return (
-      <div className="flex flex-col max-w-full w-full gap-6">
-        {header}
-        <div className="text-gray-500">No hay emergencias disponibles.</div>
-      </div>
-    );
-  }
-
-  const processedEmergencies = emergencies.map((e) => ({
+  const processedEmergencies = (emergencies ?? []).map((e) => ({
     ...e,
     projectName: e.project?.name ?? "Sin proyecto",
     userName: e.user?.name ?? "Sin responsable",
@@ -190,7 +163,19 @@ export default function EmergencyTable() {
           setStatusFilter("");
         }}
       />
-      {filteredEmergencies.length ? (
+      {loading ? (
+        emergencies ? (
+          <Table<EmergencyType>
+            data={filteredEmergencies}
+            columns={columns}
+            loading
+          />
+        ) : (
+          <ProjectTableSkeleton columnCount={6} rowCount={5} />
+        )
+      ) : error ? (
+        <ErrorMessage errorMessage={error} />
+      ) : filteredEmergencies.length ? (
         <Table<EmergencyType> data={filteredEmergencies} columns={columns} />
       ) : (
         <div className="rounded-md border border-dashed border-gray-300 p-8 text-center text-gray-500">
