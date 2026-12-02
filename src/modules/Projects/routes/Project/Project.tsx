@@ -18,7 +18,7 @@ export default function Project() {
     <Panel>
 
       <div className="w-full flex justify-end mb-4">
-        {projectId && <HeaderActions projectId={Number(projectId)} />}
+        {projectId && <HeaderActions />}
       </div>
 
       <HeaderPanel loading={loading} name={`${project ? project?.name : ""}`} />

@@ -30,7 +30,8 @@ export function AccessProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState("");
   const [revision, setRevision] = useState(0);
   const generation = useRef(0);
-  const verifiedPath = useRef<string | null>(null);
+  const verifiedAdminAccess = useRef(false);
+  const isAdminRoute = pathname.startsWith("/admin");
   const refresh = useCallback(() => setRevision((value) => value + 1), []);
   useEffect(() => {
     window.addEventListener("focus", refresh);
@@ -45,12 +46,14 @@ export function AccessProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const current = ++generation.current;
     const controller = new AbortController();
-    if (!pathname.startsWith("/admin")) {
+    if (!isAdminRoute) {
+      verifiedAdminAccess.current = false;
       setPermissions([]);
       setLoading(false);
+      setError("");
       return;
     }
-    if (verifiedPath.current !== pathname) {
+    if (!verifiedAdminAccess.current) {
       setLoading(true);
     }
     fetch(`${permissionsApi}me`, {
@@ -64,7 +67,7 @@ export function AccessProvider({ children }: { children: ReactNode }) {
       })
       .then((result) => {
         if (current === generation.current) {
-          verifiedPath.current = pathname;
+          verifiedAdminAccess.current = true;
           setPermissions(result.data);
           setError("");
         }
@@ -83,7 +86,7 @@ export function AccessProvider({ children }: { children: ReactNode }) {
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [pathname, revision]);
+  }, [isAdminRoute, revision]);
   const value = useMemo(
     () => ({
       permissions,

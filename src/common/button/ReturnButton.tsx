@@ -12,8 +12,8 @@ export default function ReturnButton({ onClick, disabled }: ReturnButtonProps) {
       icon={<FaArrowLeft />}
       label="Regresar"
       onClick={onClick}
-      bgColor="oklch(57.7% 0.245 27.325)"
-      bgHoverColor="oklch(50.5% 0.213 27.518)"
+      bgColor="#475569"
+      bgHoverColor="#334155"
       type="button"
       disabled={disabled}
     />
