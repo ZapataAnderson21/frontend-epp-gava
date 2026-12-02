@@ -66,4 +66,7 @@ Standardize initial and updating states across every project-detail tab so place
 - Focused regression contracts were observed failing before implementation and now pass.
 - The production build succeeds; Vite only reports the pre-existing large-chunk advisory.
 - RDD: disabled/unmanaged for this work.
-- Next step: create the local work-unit commit without staging pre-existing unrelated UI edits.
+- Work-unit commit: `e8b9e33` (`feat(projects): standardize detail loading states`).
+- Authored change exceeded the initial forecast because the existing project summary and Gantt layouts required structural, content-shaped placeholders; the `exception-ok` strategy was retained rather than splitting an atomic UI behavior.
+- Pre-existing unrelated edits in `PurchaseOrders.tsx`, `NavbarItemProject.tsx`, and `UnitValuesModal.tsx` remain unstaged and untouched by this work unit.
+- Next step: optional manual slow-network visual review before any future push or deployment.
