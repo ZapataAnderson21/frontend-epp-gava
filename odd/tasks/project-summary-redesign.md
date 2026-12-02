@@ -60,5 +60,6 @@ Rebalance the project Summary into a compact responsive three-column dashboard a
 - The existing currency select supports EUR, but this requested Summary control explicitly exposes only PEN and USD; other modules remain unchanged.
 - Browser validation on project 20 confirmed PEN/USD values, keyboard selection, compact empty progress, record navigation, and future timeline messaging.
 - Responsive behavior is encoded as one column by default, two at `lg`, and three at `xl`; no horizontal overflow container was introduced.
-- Work-unit commit: pending.
-- Next step: record the work-unit commit and keep delivery local until the user explicitly requests a push.
+- Work-unit commit: `0389356` (`feat(projects): redesign project summary dashboard`).
+- Review status: receipt-driven development is disabled/unmanaged; ordinary local verification applies.
+- Next step: keep delivery local until the user explicitly requests a push.
