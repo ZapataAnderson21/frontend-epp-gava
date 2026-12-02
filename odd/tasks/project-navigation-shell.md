@@ -50,5 +50,5 @@ AccessProvider reloads permissions for every pathname change, so project tab nav
 - CodeGraph and source inspection confirmed the global loading flash was caused by AccessProvider depending on the complete pathname.
 - A focused regression contract was observed failing before implementation and passing afterward.
 - RDD outcome: `disabled/unmanaged`; no native review was started.
-- Work-unit commit: pending.
-- Next step: commit the verified local work without pushing or deploying it.
+- Work-unit commit: `54b7c9a` (`fix(projects): stabilize project navigation shell`).
+- Next step: keep the verified commits local until the user explicitly authorizes a push or deployment.
