@@ -1,4 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  DEFAULT_PAGE,
+  DEFAULT_PAGE_SIZE,
+} from "../common/table/pagination.constants";
 import type { PaginatedData } from "../common/table/pagination.types";
 import { useFetch } from "./useFetch";
 
@@ -15,8 +19,8 @@ interface UsePaginatedFetchOptions {
 export default function usePaginatedFetch<T>(
   baseUrl: string,
   {
-    initialPage = 1,
-    initialPageSize = 10,
+    initialPage = DEFAULT_PAGE,
+    initialPageSize = DEFAULT_PAGE_SIZE,
     params = {},
     enabled = true,
     extraDeps = [],

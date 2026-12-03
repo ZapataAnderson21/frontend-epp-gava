@@ -5,6 +5,7 @@ import {
   ChevronsRight,
 } from "lucide-react";
 import Select from "../../components/Select";
+import { PAGE_SIZE_OPTIONS } from "./pagination.constants";
 
 interface PaginationProps {
   currentPage: number;
@@ -55,7 +56,7 @@ export default function Pagination({
   pageSize,
   onPageChange,
   onPageSizeChange,
-  pageSizeOptions = [10, 25, 50],
+  pageSizeOptions = PAGE_SIZE_OPTIONS,
   disabled = false,
 }: PaginationProps) {
   if (totalItems === 0) return null;
@@ -65,17 +66,17 @@ export default function Pagination({
   const endItem = Math.min(currentPage * pageSize, totalItems);
   const pageItems = getPageItems(currentPage, safeTotalPages);
   const buttonClass =
-    "cursor-pointer inline-flex h-9 min-w-9 items-center justify-center rounded-md border border-gray-200 px-2 text-xs font-bold text-gray-700 transition hover:border-[#0047a3] hover:text-[#0047a3] disabled:cursor-not-allowed disabled:opacity-40";
+    "cursor-pointer inline-flex h-9 min-w-9 items-center justify-center rounded-md border border-slate-200 px-2 text-xs font-bold text-slate-700 transition hover:border-[#0047a3] hover:text-[#0047a3] disabled:cursor-not-allowed disabled:opacity-40";
 
   return (
     <nav
-      className="mt-4 flex w-full flex-col gap-3 border-t border-gray-100 pt-4 lg:flex-row lg:items-center lg:justify-between"
+      className="mt-4 flex w-full flex-col gap-3 border-t border-slate-100 pt-4 lg:flex-row lg:items-center lg:justify-between"
       aria-label="Paginación de la tabla"
     >
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-gray-600">
         <span>
           Mostrando <strong>{startItem}</strong>–<strong>{endItem}</strong> de{" "}
-          <strong>{totalItems}</strong>
+          <strong>{totalItems}</strong> registros
         </span>
 
         {onPageSizeChange ? (
@@ -88,7 +89,10 @@ export default function Pagination({
               disabled={disabled}
               className="!w-auto min-w-[5rem] text-xs font-bold"
               ariaLabel="Filas por página"
-              options={pageSizeOptions.map((option) => ({ value: option, label: String(option) }))}
+              options={pageSizeOptions.map((option) => ({
+                value: option,
+                label: String(option),
+              }))}
             />
           </label>
         ) : null}
@@ -136,7 +140,10 @@ export default function Pagination({
                 {item}
               </button>
             ) : (
-              <span key={item} className="inline-flex h-9 min-w-7 items-center justify-center text-gray-400">
+              <span
+                key={item}
+                className="inline-flex h-9 min-w-7 items-center justify-center text-gray-400"
+              >
                 …
               </span>
             ),

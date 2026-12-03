@@ -1,5 +1,5 @@
 import type { FormEvent } from "react";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Archive, History, Pencil, RotateCcw } from "lucide-react";
 import Permission from "../../common/auth/Permission";
 import { AddButton } from "../../common/button";
@@ -9,6 +9,7 @@ import { AnimatedTabs } from "../../common/tabs";
 import { ListToolbar, PageHeader, SearchInput } from "../../common/list";
 import { LoadingSkeletonTable } from "../../common/loading";
 import { Panel } from "../../common/panel";
+import { Table, type Column, type PaginationMeta } from "../../common/table";
 import Select from "../../components/Select";
 import IconActionButton from "../../components/ActionButton";
 import { expiringDocumentsApi } from "../../data/apiUrl";
@@ -16,13 +17,13 @@ import type {
   ExpiringDocument,
   ExpiringDocumentCategory,
   ExpiringDocumentHistory,
-  ExpiringDocumentListResponse,
 } from "../../data/types";
 import {
   useApiAction,
   useCurrentUser,
   useDebouncedValue,
   useFetch,
+  usePaginatedFetch,
 } from "../../hooks";
 import { documentExpirationStatusMetadata } from "./documentExpirationStatusConfig";
 
@@ -75,15 +76,6 @@ export default function DocumentExpirations() {
   const [message, setMessage] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
 
-  const listQuery = useMemo(() => {
-    const query = new URLSearchParams({ limit: "200" });
-    if (debouncedSearch.trim()) query.set("search", debouncedSearch.trim());
-    if (categoryFilter) query.set("categoryId", categoryFilter);
-    if (statusFilter) query.set("status", statusFilter);
-    if (includeDeleted) query.set("includeDeleted", "true");
-    return query.toString();
-  }, [debouncedSearch, categoryFilter, statusFilter, includeDeleted]);
-
   const {
     data: categories,
     loading: categoriesLoading,
@@ -94,14 +86,21 @@ export default function DocumentExpirations() {
     [includeDeleted],
   );
   const {
-    data: documents,
+    items: documents,
+    pagination: documentsPagination,
     loading: documentsLoading,
     error: documentsError,
+    setPage: setDocumentsPage,
+    setPageSize: setDocumentsPageSize,
     refetch: refetchDocuments,
-  } = useFetch<ExpiringDocumentListResponse>(
-    `${expiringDocumentsApi}?${listQuery}`,
-    [listQuery],
-  );
+  } = usePaginatedFetch<ExpiringDocument>(expiringDocumentsApi, {
+    params: {
+      search: debouncedSearch.trim(),
+      categoryId: categoryFilter,
+      status: statusFilter,
+      includeDeleted: includeDeleted || undefined,
+    },
+  });
   const { data: history, loading: historyLoading } = useFetch<
     ExpiringDocumentHistory[]
   >(
@@ -298,45 +297,45 @@ export default function DocumentExpirations() {
                 }
                 filters={
                   <>
-                <label className="flex min-w-48 flex-col gap-1 text-xs font-semibold text-gray-600">
-                  Categoría
-                <Select
-                  name="documentCategoryFilter"
-                  value={categoryFilter}
-                  onChange={setCategoryFilter}
-                  options={[
-                    { value: "", label: "Todas las categorías" },
-                    ...(categories ?? []).map((category) => ({
-                      value: String(category.expiringDocumentCategoryId),
-                      label: category.name,
-                    })),
-                  ]}
-                />
-                </label>
-                <label className="flex min-w-44 flex-col gap-1 text-xs font-semibold text-gray-600">
-                  Estado
-                <Select
-                  name="documentStatusFilter"
-                  value={statusFilter}
-                  onChange={setStatusFilter}
-                  options={[
-                    { value: "", label: "Todos los estados" },
-                    { value: "expired", label: "Vencidos" },
-                    { value: "upcoming", label: "Próximos" },
-                    { value: "valid", label: "Vigentes" },
-                  ]}
-                />
-                </label>
-                <label className="flex items-center gap-2 rounded-md border border-gray-200 px-3 py-2 text-xs font-semibold">
-                  <input
-                    type="checkbox"
-                    checked={includeDeleted}
-                    onChange={(event) =>
-                      setIncludeDeleted(event.target.checked)
-                    }
-                  />{" "}
-                  Mostrar archivados
-                </label>
+                    <label className="flex min-w-48 flex-col gap-1 text-xs font-semibold text-gray-600">
+                      Categoría
+                      <Select
+                        name="documentCategoryFilter"
+                        value={categoryFilter}
+                        onChange={setCategoryFilter}
+                        options={[
+                          { value: "", label: "Todas las categorías" },
+                          ...(categories ?? []).map((category) => ({
+                            value: String(category.expiringDocumentCategoryId),
+                            label: category.name,
+                          })),
+                        ]}
+                      />
+                    </label>
+                    <label className="flex min-w-44 flex-col gap-1 text-xs font-semibold text-gray-600">
+                      Estado
+                      <Select
+                        name="documentStatusFilter"
+                        value={statusFilter}
+                        onChange={setStatusFilter}
+                        options={[
+                          { value: "", label: "Todos los estados" },
+                          { value: "expired", label: "Vencidos" },
+                          { value: "upcoming", label: "Próximos" },
+                          { value: "valid", label: "Vigentes" },
+                        ]}
+                      />
+                    </label>
+                    <label className="flex items-center gap-2 rounded-md border border-gray-200 px-3 py-2 text-xs font-semibold">
+                      <input
+                        type="checkbox"
+                        checked={includeDeleted}
+                        onChange={(event) =>
+                          setIncludeDeleted(event.target.checked)
+                        }
+                      />{" "}
+                      Mostrar archivados
+                    </label>
                   </>
                 }
                 hasActiveFilters={
@@ -353,27 +352,26 @@ export default function DocumentExpirations() {
                 }}
               />
 
-              {documentsLoading ? (
-                <LoadingSkeletonTable />
-              ) : documentsError ? (
-                <ErrorMessage errorMessage={documentsError} />
-              ) : (
-                <DocumentTable
-                  documents={documents?.items ?? []}
-                  onEdit={editDocument}
-                  onHistory={setSelectedHistoryId}
-                  onArchive={(id) =>
-                    runAction(() =>
-                      execute(`${expiringDocumentsApi}${id}`, "DELETE"),
-                    )
-                  }
-                  onRestore={(id) =>
-                    runAction(() =>
-                      execute(`${expiringDocumentsApi}${id}/restore`, "POST"),
-                    )
-                  }
-                />
-              )}
+              <DocumentTable
+                documents={documents}
+                pagination={documentsPagination}
+                loading={documentsLoading}
+                error={documentsError}
+                onPageChange={setDocumentsPage}
+                onPageSizeChange={setDocumentsPageSize}
+                onEdit={editDocument}
+                onHistory={setSelectedHistoryId}
+                onArchive={(id) =>
+                  runAction(() =>
+                    execute(`${expiringDocumentsApi}${id}`, "DELETE"),
+                  )
+                }
+                onRestore={(id) =>
+                  runAction(() =>
+                    execute(`${expiringDocumentsApi}${id}/restore`, "POST"),
+                  )
+                }
+              />
             </>
           ) : (
             <div className="grid gap-6 xl:grid-cols-[420px_minmax(0,1fr)]">
@@ -810,118 +808,156 @@ function CategoryForm({
 
 function DocumentTable({
   documents,
+  pagination,
+  loading,
+  error,
+  onPageChange,
+  onPageSizeChange,
   onEdit,
   onHistory,
   onArchive,
   onRestore,
 }: {
   documents: ExpiringDocument[];
+  pagination: PaginationMeta | null;
+  loading: boolean;
+  error: string | null;
+  onPageChange: (page: number) => void;
+  onPageSizeChange: (pageSize: number) => void;
   onEdit: (document: ExpiringDocument) => void;
   onHistory: (id: number) => void;
   onArchive: (id: number) => void;
   onRestore: (id: number) => void;
 }) {
-  return (
-    <div className="overflow-x-auto rounded-md border border-gray-200 bg-white">
-      <table className="w-full min-w-[1250px] text-left text-xs">
-        <thead className="bg-gray-50 text-2xs uppercase text-gray-500">
-          <tr>
-            <th className="px-4 py-3">Vencimiento</th>
-            <th className="px-4 py-3">Documento</th>
-            <th className="px-4 py-3">Categoría</th>
-            <th className="px-4 py-3">Referencia</th>
-            <th className="px-4 py-3">Almacenamiento</th>
-            <th className="px-4 py-3">Estado</th>
-            <th className="px-4 py-3">Acciones</th>
-          </tr>
-        </thead>
-        <tbody>
-          {documents.map((document) => (
-            <tr
-              key={document.expiringDocumentId}
-              className={`border-t border-gray-100 ${document.deletedAt ? "bg-gray-50 opacity-70" : ""}`}
+  const columns: readonly Column<ExpiringDocument>[] = [
+    {
+      label: "Vencimiento",
+      width: "150px",
+      numeric: true,
+      render: (document) => (
+        <div className="font-bold">
+          {formatDate(document.expirationDate)}
+          <p className="text-2xs font-normal text-slate-500">
+            {document.daysRemaining >= 0
+              ? `${document.daysRemaining} días`
+              : `${Math.abs(document.daysRemaining)} días vencido`}
+          </p>
+        </div>
+      ),
+    },
+    {
+      label: "Documento",
+      width: "220px",
+      wrap: true,
+      render: (document) => (
+        <div>
+          <p className="font-bold">{document.title}</p>
+          <p className="text-2xs text-slate-500">
+            {document.documentCode || "Sin código"}
+          </p>
+        </div>
+      ),
+    },
+    {
+      label: "Categoría",
+      width: "150px",
+      wrap: true,
+      render: (document) => document.category.name,
+    },
+    {
+      label: "Referencia",
+      width: "220px",
+      wrap: true,
+      render: (document) => (
+        <div>
+          <p className="font-semibold">{document.referenceType}</p>
+          <p className="text-2xs text-slate-500">
+            {document.referenceDescription}
+          </p>
+        </div>
+      ),
+    },
+    {
+      label: "Almacenamiento",
+      width: "260px",
+      wrap: true,
+      render: (document) => (
+        <div>
+          <p className="font-semibold">{document.storageSpace}</p>
+          <p className="break-words text-2xs text-slate-500">
+            {document.storagePath || document.storageDescription}
+          </p>
+        </div>
+      ),
+    },
+    {
+      label: "Estado",
+      width: "140px",
+      render: (document) => (
+        <StatusBadge
+          label={
+            document.deletedAt
+              ? "Archivado"
+              : documentExpirationStatusMetadata[document.status].label
+          }
+          variant={
+            document.deletedAt
+              ? "neutral"
+              : documentExpirationStatusMetadata[document.status].variant
+          }
+        />
+      ),
+    },
+    {
+      label: "Acciones",
+      width: "190px",
+      render: (document) => (
+        <div className="flex gap-2">
+          {!document.deletedAt ? (
+            <>
+              <ActionButton onClick={() => onEdit(document)}>
+                Editar
+              </ActionButton>
+              <ActionButton
+                danger
+                onClick={() => onArchive(document.expiringDocumentId)}
+              >
+                Archivar
+              </ActionButton>
+            </>
+          ) : (
+            <ActionButton
+              onClick={() => onRestore(document.expiringDocumentId)}
             >
-              <td className="whitespace-nowrap px-4 py-3 font-bold">
-                {formatDate(document.expirationDate)}
-                <p className="text-2xs font-normal text-gray-500">
-                  {document.daysRemaining >= 0
-                    ? `${document.daysRemaining} días`
-                    : `${Math.abs(document.daysRemaining)} días vencido`}
-                </p>
-              </td>
-              <td className="px-4 py-3">
-                <p className="font-bold">{document.title}</p>
-                <p className="text-2xs text-gray-500">
-                  {document.documentCode || "Sin código"}
-                </p>
-              </td>
-              <td className="px-4 py-3">{document.category.name}</td>
-              <td className="px-4 py-3">
-                <p className="font-semibold">{document.referenceType}</p>
-                <p className="max-w-xs text-2xs text-gray-500">
-                  {document.referenceDescription}
-                </p>
-              </td>
-              <td className="px-4 py-3">
-                <p className="font-semibold">{document.storageSpace}</p>
-                <p className="max-w-xs break-words text-2xs text-gray-500">
-                  {document.storagePath || document.storageDescription}
-                </p>
-              </td>
-              <td className="px-4 py-3">
-                <StatusBadge
-                  label={
-                    document.deletedAt
-                      ? "Archivado"
-                      : documentExpirationStatusMetadata[document.status].label
-                  }
-                  variant={
-                    document.deletedAt
-                      ? "neutral"
-                      : documentExpirationStatusMetadata[document.status].variant
-                  }
-                />
-              </td>
-              <td className="px-4 py-3">
-                <div className="flex gap-2">
-                  {!document.deletedAt ? (
-                    <>
-                      <ActionButton onClick={() => onEdit(document)}>
-                        Editar
-                      </ActionButton>
-                      <ActionButton
-                        danger
-                        onClick={() => onArchive(document.expiringDocumentId)}
-                      >
-                        Archivar
-                      </ActionButton>
-                    </>
-                  ) : (
-                    <ActionButton
-                      onClick={() => onRestore(document.expiringDocumentId)}
-                    >
-                      Restaurar
-                    </ActionButton>
-                  )}
-                  <ActionButton
-                    onClick={() => onHistory(document.expiringDocumentId)}
-                  >
-                    Historial
-                  </ActionButton>
-                </div>
-              </td>
-            </tr>
-          ))}
-          {!documents.length ? (
-            <tr>
-              <td colSpan={7} className="px-4 py-10 text-center text-gray-500">
-                No se encontraron documentos.
-              </td>
-            </tr>
-          ) : null}
-        </tbody>
-      </table>
-    </div>
+              Restaurar
+            </ActionButton>
+          )}
+          <ActionButton onClick={() => onHistory(document.expiringDocumentId)}>
+            Historial
+          </ActionButton>
+        </div>
+      ),
+    },
+  ];
+
+  return (
+    <Table
+      data={documents}
+      columns={columns}
+      variant="document"
+      paginationMode="server"
+      pagination={pagination}
+      onPageChange={onPageChange}
+      onPageSizeChange={onPageSizeChange}
+      loading={loading}
+      error={error}
+      emptyMessage="No se encontraron documentos."
+      minWidth="1250px"
+      rowClassName={(document) =>
+        document.deletedAt ? "opacity-70" : undefined
+      }
+      getRowKey={(document) => document.expiringDocumentId}
+    />
   );
 }
 

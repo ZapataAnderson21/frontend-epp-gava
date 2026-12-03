@@ -2,13 +2,17 @@ import { useState } from "react";
 import { Pencil, Settings } from "lucide-react";
 import toast, { Toaster } from "react-hot-toast";
 import { ListToolbar, PageHeader, SearchInput } from "../../common/list";
-import Pagination from "../../common/table/Pagination";
+import { Table, type Column } from "../../common/table";
 import Panel from "../../common/panel/Panel";
 import { StatusBadge } from "../../common/status";
 import ActionButton from "../../components/ActionButton";
 import { staffPayrollApi } from "../../data/apiUrl";
 import type { StaffPayrollPerson } from "../../data/types";
-import { useApiAction, useDebouncedValue, usePaginatedFetch } from "../../hooks";
+import {
+  useApiAction,
+  useDebouncedValue,
+  usePaginatedFetch,
+} from "../../hooks";
 import { useAccess } from "../../permissions/AccessProvider";
 import StaffPayrollAccess from "./StaffPayrollAccess";
 import { formatPen, STAFF_TYPE_LABELS } from "./staffPayrollConfig";
@@ -19,17 +23,10 @@ export default function StaffPeople() {
   const [editing, setEditing] = useState<StaffPayrollPerson | null>(null);
   const [remuneration, setRemuneration] = useState("");
   const debouncedSearch = useDebouncedValue(search);
-  const {
-    items,
-    pagination,
-    loading,
-    error,
-    setPage,
-    setPageSize,
-    refetch,
-  } = usePaginatedFetch<StaffPayrollPerson>(staffPayrollApi + "people", {
-    params: { search: debouncedSearch },
-  });
+  const { items, pagination, loading, error, setPage, setPageSize, refetch } =
+    usePaginatedFetch<StaffPayrollPerson>(staffPayrollApi + "people", {
+      params: { search: debouncedSearch },
+    });
   const { execute, loading: saving } = useApiAction<unknown>();
 
   const openProfile = (person: StaffPayrollPerson) => {
@@ -65,185 +62,151 @@ export default function StaffPeople() {
     );
   };
 
+  const columns: readonly Column<StaffPayrollPerson>[] = [
+    {
+      key: "fullName",
+      label: "Trabajador",
+      cellClassName: "font-semibold text-slate-800",
+    },
+    { key: "dni", label: "DNI", numeric: true },
+    {
+      key: "workerType",
+      label: "Tipo",
+      render: (person) => STAFF_TYPE_LABELS[person.workerType],
+    },
+    {
+      label: "Remuneración mensual",
+      align: "right",
+      numeric: true,
+      cellClassName: "font-semibold",
+      render: (person) =>
+        person.remunerationConfigured
+          ? formatPen(person.monthlyBaseRemuneration)
+          : "—",
+    },
+    {
+      label: "Estado",
+      render: (person) => (
+        <StatusBadge
+          label={
+            person.remunerationConfigured
+              ? "Configurada"
+              : "Remuneración pendiente de configurar"
+          }
+          variant={person.remunerationConfigured ? "success" : "warning"}
+        />
+      ),
+    },
+    {
+      label: "Acción",
+      align: "right",
+      render: (person) =>
+        can("staffPayroll.manage") ? (
+          <ActionButton
+            icon={person.remunerationConfigured ? <Pencil /> : <Settings />}
+            label={
+              person.remunerationConfigured
+                ? "Editar remuneración"
+                : "Configurar remuneración"
+            }
+            variant="ghost"
+            onClick={() => openProfile(person)}
+          />
+        ) : null,
+    },
+  ];
+
   return (
     <StaffPayrollAccess>
       <Panel>
         <main className="flex w-full flex-col gap-6">
-        <PageHeader
-          title="Personal STAFF"
-          description="Ingenieros, administradores y gerentes activos del padrón de trabajadores."
-          action={
-            <a
-              href="/admin/workers"
-              className="inline-flex h-10 items-center rounded-md border border-[#0047a3] px-4 text-sm font-bold text-[#0047a3] hover:bg-blue-50"
-            >
-              Ir al padrón de trabajadores
-            </a>
-          }
-        />
+          <PageHeader
+            title="Personal STAFF"
+            description="Ingenieros, administradores y gerentes activos del padrón de trabajadores."
+            action={
+              <a
+                href="/admin/workers"
+                className="inline-flex h-10 items-center rounded-md border border-[#0047a3] px-4 text-sm font-bold text-[#0047a3] hover:bg-blue-50"
+              >
+                Ir al padrón de trabajadores
+              </a>
+            }
+          />
 
-        <ListToolbar
-          search={
-            <SearchInput
-              value={search}
-              onChange={setSearch}
-              placeholder="Buscar por nombre o DNI"
-              ariaLabel="Buscar personal STAFF"
-            />
-          }
-          hasActiveFilters={Boolean(search)}
-          onClear={() => setSearch("")}
-        />
+          <ListToolbar
+            search={
+              <SearchInput
+                value={search}
+                onChange={setSearch}
+                placeholder="Buscar por nombre o DNI"
+                ariaLabel="Buscar personal STAFF"
+              />
+            }
+            hasActiveFilters={Boolean(search)}
+            onClear={() => setSearch("")}
+          />
 
-        {error && (
-          <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-            {error}
-          </div>
-        )}
-
-        <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
-          <table className="min-w-full text-left text-sm">
-            <thead className="bg-slate-50 text-xs uppercase text-slate-600">
-              <tr>
-                <th className="px-4 py-3">Trabajador</th>
-                <th className="px-4 py-3">DNI</th>
-                <th className="px-4 py-3">Tipo</th>
-                <th className="px-4 py-3">Remuneración mensual</th>
-                <th className="px-4 py-3">Estado</th>
-                <th className="px-4 py-3 text-right">Acción</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              {items.map((person) => (
-                <tr key={person.workerId}>
-                  <td className="px-4 py-3 font-semibold text-slate-800">
-                    {person.fullName}
-                  </td>
-                  <td className="px-4 py-3">{person.dni}</td>
-                  <td className="px-4 py-3">
-                    {STAFF_TYPE_LABELS[person.workerType]}
-                  </td>
-                  <td className="px-4 py-3 font-semibold">
-                    {person.remunerationConfigured
-                      ? formatPen(person.monthlyBaseRemuneration)
-                      : "—"}
-                  </td>
-                  <td className="px-4 py-3">
-                    <StatusBadge
-                      label={
-                        person.remunerationConfigured
-                          ? "Configurada"
-                          : "Remuneración pendiente de configurar"
-                      }
-                      variant={person.remunerationConfigured ? "success" : "warning"}
-                    />
-                  </td>
-                  <td className="px-4 py-3 text-right">
-                    {can("staffPayroll.manage") && (
-                      <ActionButton
-                        icon={
-                          person.remunerationConfigured ? (
-                            <Pencil />
-                          ) : (
-                            <Settings />
-                          )
-                        }
-                        label={
-                          person.remunerationConfigured
-                            ? "Editar remuneración"
-                            : "Configurar remuneración"
-                        }
-                        variant="ghost"
-                        onClick={() => openProfile(person)}
-                      />
-                    )}
-                  </td>
-                </tr>
-              ))}
-              {!loading && items.length === 0 && (
-                <tr>
-                  <td
-                    colSpan={6}
-                    className="px-4 py-10 text-center text-gray-500"
-                  >
-                    No hay personal STAFF que coincida con la búsqueda.
-                  </td>
-                </tr>
-              )}
-              {loading && (
-                <tr>
-                  <td
-                    colSpan={6}
-                    className="px-4 py-10 text-center text-gray-500"
-                  >
-                    Cargando personal STAFF...
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-
-        {pagination && (
-          <Pagination
-            currentPage={pagination.currentPage}
-            totalPages={pagination.totalPages}
-            totalItems={pagination.totalItems}
-            pageSize={pagination.pageSize}
+          <Table
+            data={items}
+            columns={columns}
+            paginationMode="server"
+            pagination={pagination}
             onPageChange={setPage}
             onPageSizeChange={setPageSize}
-            disabled={loading}
+            loading={loading}
+            error={error}
+            emptyMessage="No hay personal STAFF que coincida con la búsqueda."
+            getRowKey={(person) => person.workerId}
           />
-        )}
 
-        {editing && (
-          <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="staff-profile-title"
-          >
-            <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
-              <h2
-                id="staff-profile-title"
-                className="text-lg font-extrabold text-[#0f2545]"
-              >
-                Remuneración mensual
-              </h2>
-              <p className="mt-1 text-sm text-gray-500">{editing.fullName}</p>
-              <label className="mt-5 block text-sm font-bold text-gray-700">
-                Remuneración base (PEN)
-                <input
-                  type="number"
-                  min="0.01"
-                  step="0.01"
-                  value={remuneration}
-                  onChange={(event) => setRemuneration(event.target.value)}
-                  className="mt-2 w-full rounded-lg border border-gray-300 px-3 py-2 outline-none focus:border-[#0047a3]"
-                  autoFocus
-                />
-              </label>
-              <div className="mt-6 flex justify-end gap-3">
-                <button
-                  type="button"
-                  onClick={() => setEditing(null)}
-                  className="rounded-lg border border-gray-300 px-4 py-2 font-bold text-gray-700"
+          {editing && (
+            <div
+              className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="staff-profile-title"
+            >
+              <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
+                <h2
+                  id="staff-profile-title"
+                  className="text-lg font-extrabold text-[#0f2545]"
                 >
-                  Cancelar
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void saveProfile()}
-                  disabled={saving}
-                  className="rounded-lg bg-[#0047a3] px-4 py-2 font-bold text-white disabled:opacity-50"
-                >
-                  {saving ? "Guardando..." : "Guardar"}
-                </button>
+                  Remuneración mensual
+                </h2>
+                <p className="mt-1 text-sm text-gray-500">{editing.fullName}</p>
+                <label className="mt-5 block text-sm font-bold text-gray-700">
+                  Remuneración base (PEN)
+                  <input
+                    type="number"
+                    min="0.01"
+                    step="0.01"
+                    value={remuneration}
+                    onChange={(event) => setRemuneration(event.target.value)}
+                    className="mt-2 w-full rounded-lg border border-gray-300 px-3 py-2 outline-none focus:border-[#0047a3]"
+                    autoFocus
+                  />
+                </label>
+                <div className="mt-6 flex justify-end gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setEditing(null)}
+                    className="rounded-lg border border-gray-300 px-4 py-2 font-bold text-gray-700"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void saveProfile()}
+                    disabled={saving}
+                    className="rounded-lg bg-[#0047a3] px-4 py-2 font-bold text-white disabled:opacity-50"
+                  >
+                    {saving ? "Guardando..." : "Guardar"}
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
-        )}
-        <Toaster position="top-center" />
+          )}
+          <Toaster position="top-center" />
         </main>
       </Panel>
     </StaffPayrollAccess>
