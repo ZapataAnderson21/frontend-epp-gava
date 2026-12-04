@@ -284,6 +284,11 @@ const PurchaseOrderTable = forwardRef<
   };
 
   const confirmStatusChange = (newStatus: PurchaseOrderDashboardStatus) => {
+    if (newStatus === "pending") {
+      return window.confirm(
+        "¿Deseas reabrir esta orden de compra? Volverá a pendiente y podrá modificarse antes de autorizarla nuevamente.",
+      );
+    }
     if (newStatus === "cancelled") {
       return window.confirm(
         "¿Deseas cancelar esta orden de compra? Esta acción cerrará su flujo.",

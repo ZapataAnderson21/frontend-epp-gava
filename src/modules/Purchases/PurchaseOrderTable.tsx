@@ -101,6 +101,11 @@ export default function PurchaseOrderTable({
   };
 
   const confirmStatusChange = (nextStatus: PurchaseOrderStatus) => {
+    if (nextStatus === "pending") {
+      return window.confirm(
+        "¿Deseas reabrir esta orden de compra? Volverá a pendiente y podrá modificarse antes de autorizarla nuevamente.",
+      );
+    }
     if (nextStatus === "cancelled") {
       return window.confirm(
         "¿Deseas cancelar esta orden de compra? Esta acción cerrará su flujo.",

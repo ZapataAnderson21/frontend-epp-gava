@@ -118,6 +118,16 @@ test("purchase order rows share the verified lifecycle and status badge", () => 
   assert.match(config, /cancelled/);
   assert.match(config, /orders\.authorize/);
   assert.match(config, /orders\.manage/);
+  assert.match(
+    config,
+    /current === "authorized"[\s\S]*orders\.authorize[\s\S]*PURCHASE_ORDER_STATUS_METADATA\.pending/,
+  );
+  for (const table of [globalTable, projectTable]) {
+    assert.match(
+      table,
+      /(nextStatus|newStatus) === "pending"[\s\S]*volverá a pendiente/i,
+    );
+  }
 });
 
 test("quotation rows use backend enum values through shared badges", () => {

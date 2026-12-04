@@ -53,6 +53,7 @@ export function getPurchaseOrderStatusOptions(
   }
   if (current === "authorized") {
     return [
+      can("orders.authorize") ? PURCHASE_ORDER_STATUS_METADATA.pending : null,
       can("orders.manage") ? PURCHASE_ORDER_STATUS_METADATA.delivered : null,
       can("orders.authorize") ? PURCHASE_ORDER_STATUS_METADATA.cancelled : null,
     ].filter(
